@@ -278,7 +278,8 @@ fun PoruthamInputsSection(
                             style = MaterialTheme.typography.labelMedium.copy(letterSpacing = capsSpacing),
                             fontWeight = FontWeight.Bold,
                             color = colors.textPrimary,
-                            maxLines = 1,
+                            maxLines = 2,
+                            softWrap = true,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
@@ -717,7 +718,8 @@ private fun PoruthamPersonInputCard(
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Normal,
                             color = colors.textSecondary,
-                            maxLines = 1,
+                            maxLines = 2,
+                            softWrap = true,
                             overflow = TextOverflow.Ellipsis
                         )
                     }

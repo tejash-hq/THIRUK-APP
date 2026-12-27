@@ -382,14 +382,17 @@ fun VimshottariDashaHeaderCard(
                                         letterSpacing = if (lang == AppLanguage.EN) 0.85.sp else 0.sp
                                     ),
                                     fontWeight = FontWeight.Bold,
-                                    color = colors.textSecondary
+                                    color = colors.textSecondary,
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                                 Text(
                                     text = nakshatraText,
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textPrimary,
-                                    maxLines = 2
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                             }
                             Column(
@@ -402,13 +405,17 @@ fun VimshottariDashaHeaderCard(
                                         letterSpacing = if (lang == AppLanguage.EN) 0.85.sp else 0.sp
                                     ),
                                     fontWeight = FontWeight.Bold,
-                                    color = colors.textSecondary
+                                    color = colors.textSecondary,
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                                 Text(
                                     text = balanceText,
                                     style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                             }
                         }
@@ -429,14 +436,17 @@ fun VimshottariDashaHeaderCard(
                                         letterSpacing = if (lang == AppLanguage.EN) 0.85.sp else 0.sp
                                     ),
                                     fontWeight = FontWeight.Bold,
-                                    color = colors.textSecondary
+                                    color = colors.textSecondary,
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                                 Text(
                                     text = nakshatraText,
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textPrimary,
-                                    maxLines = 2
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                             }
                             Column(
@@ -451,14 +461,18 @@ fun VimshottariDashaHeaderCard(
                                     ),
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textSecondary,
-                                    textAlign = TextAlign.End
+                                    textAlign = TextAlign.End,
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                                 Text(
                                     text = balanceText,
                                     style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
-                                    textAlign = TextAlign.End
+                                    textAlign = TextAlign.End,
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                             }
                         }

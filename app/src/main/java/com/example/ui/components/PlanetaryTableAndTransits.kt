@@ -107,7 +107,8 @@ fun PlanetaryPositionsTableCard(
                     style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary,
-                    maxLines = 1,
+                    maxLines = 2,
+                    softWrap = true,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .weight(1f)
@@ -219,9 +220,12 @@ fun PlanetaryPositionsTableCard(
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Normal,
                                     color = colors.textSecondary,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    modifier = Modifier.width(colNakshatra)
+                                    maxLines = 2,
+                                    softWrap = true,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .width(colNakshatra)
+                                        .padding(end = 6.dp)
                                 )
 
                                 // Pada (1–4)
@@ -425,9 +429,11 @@ private fun TableHeaderCell(label: String, width: androidx.compose.ui.unit.Dp, l
         ),
         fontWeight = FontWeight.SemiBold,
         color = colors.textSecondary,
-        maxLines = 1,
-        softWrap = false,
-        modifier = Modifier.width(width)
+        maxLines = if (lang == AppLanguage.TA) 2 else 1,
+        softWrap = lang == AppLanguage.TA,
+        modifier = Modifier
+            .width(width)
+            .padding(end = 4.dp)
     )
 }
 
@@ -719,7 +725,10 @@ private fun TransitPlanetCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .padding(end = 4.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -733,7 +742,8 @@ private fun TransitPlanetCard(
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary,
                         maxLines = 1,
-                        softWrap = false
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 if (pos.isRetrograde) {
@@ -761,7 +771,8 @@ private fun TransitPlanetCard(
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Normal,
                 color = colors.textSecondary,
-                maxLines = 1,
+                maxLines = 2,
+                softWrap = true,
                 overflow = TextOverflow.Ellipsis
             )
 

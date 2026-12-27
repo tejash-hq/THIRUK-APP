@@ -65,7 +65,7 @@ import com.example.ui.BilingualStrings.t
 import com.example.ui.StudyChartsUiState
 import com.example.ui.theme.LocalJyotishColors
 import com.example.ui.theme.ArrakisDisplayFontFamily
-import com.example.ui.theme.NotoSansTamilFontFamily
+import com.example.ui.theme.DuneTamilFontFamily
 import java.util.Locale
 
 private val RoddenGold = Color(0xFFF59E0B)
@@ -83,7 +83,7 @@ fun ActiveStudyChartBanner(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalJyotishColors.current
-    val titleFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else ArrakisDisplayFontFamily
+    val titleFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily
     val capsSpacing = if (lang == AppLanguage.EN) 0.75.sp else 0.sp
     val displayTitle = if (lang == AppLanguage.TA) {
         "ஆராய்ச்சி ஜாதகம்: ${record.nameTa}"
@@ -236,7 +236,7 @@ private fun ReturnToStudyListPill(
     onClick: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
-    val titleFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else ArrakisDisplayFontFamily
+    val titleFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily
     Surface(
         shape = RoundedCornerShape(999.dp),
         color = colors.accentGold,
@@ -278,7 +278,7 @@ private fun ClearStudyChartPill(
     onClick: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
-    val titleFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else ArrakisDisplayFontFamily
+    val titleFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily
     val clearAccent = MaterialTheme.colorScheme.error
     Surface(
         shape = RoundedCornerShape(999.dp),
@@ -328,7 +328,7 @@ fun StudyChartsFilterHeaderCard(
     onClearFilters: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
-    val titleFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else ArrakisDisplayFontFamily
+    val titleFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily
     var showLagnaMenu by remember { mutableStateOf(false) }
 
     val totalCount = if (state.allCards.isNotEmpty()) state.allCards.size else 36
@@ -644,7 +644,7 @@ fun StudyChartItemCard(
     val colors = LocalJyotishColors.current
     val record = card.record
     val categoryColor = Color(record.category.accentHex)
-    val titleFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else ArrakisDisplayFontFamily
+    val titleFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -773,8 +773,8 @@ fun StudyChartItemCard(
                         style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                         fontWeight = FontWeight.Normal,
                         color = colors.textPrimary,
-                        maxLines = 1,
-                        softWrap = false,
+                        maxLines = 2,
+                        softWrap = true,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }

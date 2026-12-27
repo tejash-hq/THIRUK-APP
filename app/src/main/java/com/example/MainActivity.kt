@@ -14,6 +14,9 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,27 +24,27 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,13 +56,18 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -167,9 +175,37 @@ private fun ThirukanidhaAppRoot(
     val appMode by viewModel.appModeState.collectAsStateWithLifecycle()
     val colors = LocalJyotishColors.current
     val snackbarHostState = remember { SnackbarHostState() }
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val drawerAnim = remember { Animatable(0f) }
+    var isDrawerOpen by remember { mutableStateOf(false) }
+    var isDrawerMounted by remember { mutableStateOf(false) }
+    var drawerWidthPx by remember { mutableFloatStateOf(0f) }
+    val density = LocalDensity.current
     val coroutineScope = rememberCoroutineScope()
     val studyChartsListState = rememberLazyListState()
+
+    val drawerSlideSpec = remember {
+        tween<Float>(durationMillis = 180, easing = FastOutSlowInEasing)
+    }
+
+    val openDrawer: () -> Unit = {
+        isDrawerMounted = true
+        isDrawerOpen = true
+        coroutineScope.launch {
+            drawerAnim.animateTo(1f, animationSpec = drawerSlideSpec)
+        }
+    }
+
+    val closeDrawer: (onClosed: (() -> Unit)?) -> Unit = { onClosed ->
+        isDrawerOpen = false
+        coroutineScope.launch {
+            try {
+                drawerAnim.animateTo(0f, animationSpec = drawerSlideSpec)
+            } finally {
+                isDrawerMounted = false
+            }
+            onClosed?.invoke()
+        }
+    }
 
     val rootGraphicsLayer = rememberGraphicsLayer()
     val circlePath = remember { Path() }
@@ -229,10 +265,10 @@ private fun ThirukanidhaAppRoot(
     var poruthamProfilePickerForBride by remember { mutableStateOf<Boolean?>(null) }
 
     // Back closes navigation drawer first; otherwise returns smoothly to Mode 1 Birth Chart
-    BackHandler(enabled = drawerState.isOpen) {
-        coroutineScope.launch { drawerState.close() }
+    BackHandler(enabled = isDrawerOpen) {
+        closeDrawer(null)
     }
-    BackHandler(enabled = !drawerState.isOpen && appMode != AppMode.BIRTH_CHART) {
+    BackHandler(enabled = !isDrawerOpen && appMode != AppMode.BIRTH_CHART) {
         viewModel.setAppMode(AppMode.BIRTH_CHART)
     }
 
@@ -257,50 +293,34 @@ private fun ThirukanidhaAppRoot(
                     drawLayer(rootGraphicsLayer)
                 }
         ) {
-            ModalNavigationDrawer(
-                drawerState = drawerState,
-                gesturesEnabled = true,
-        drawerContent = {
-            DrawerSheetHost(
-                viewModel = viewModel,
-                activeMode = appMode,
-                lang = appearance.language,
-                onSelectMode = { nextMode ->
-                    coroutineScope.launch { drawerState.close() }
-                    viewModel.setAppMode(nextMode)
-                },
-                onOpenSavedCharts = {
-                    coroutineScope.launch { drawerState.close() }
-                    showProfilesSheet = true
-                }
-            )
-        }
-    ) {
-        Scaffold(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(colors.background)
-                .then(if (isLandscape) Modifier.displayCutoutPadding() else Modifier),
-            containerColor = colors.background,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            snackbarHost = {
-                SnackbarHost(
-                    hostState = snackbarHostState,
-                    modifier = Modifier.navigationBarsPadding()
-                )
-            },
-            topBar = {
-                TopAppBarSection(
-                    viewModel = viewModel,
-                    appMode = appMode,
-                    appearance = appearance,
-                    onOpenDrawer = { coroutineScope.launch { drawerState.open() } },
-                    onOpenSettings = { showSettingsSheet = true },
-                    onToggleTheme = onToggleThemeWithReveal,
-                    onToggleButtonPositioned = { center -> toggleButtonOrigin = center }
-                )
-            }
-        ) { innerPadding ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                // Underlying Scaffold isolated on its own GPU layer so sliding the drawer causes zero re-renders
+                Scaffold(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer()
+                        .background(colors.background)
+                        .then(if (isLandscape) Modifier.displayCutoutPadding() else Modifier),
+                    containerColor = colors.background,
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                    snackbarHost = {
+                        SnackbarHost(
+                            hostState = snackbarHostState,
+                            modifier = Modifier.navigationBarsPadding()
+                        )
+                    },
+                    topBar = {
+                        TopAppBarSection(
+                            viewModel = viewModel,
+                            appMode = appMode,
+                            appearance = appearance,
+                            onOpenDrawer = openDrawer,
+                            onOpenSettings = { showSettingsSheet = true },
+                            onToggleTheme = onToggleThemeWithReveal,
+                            onToggleButtonPositioned = { center -> toggleButtonOrigin = center }
+                        )
+                    }
+                ) { innerPadding ->
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -357,7 +377,121 @@ private fun ThirukanidhaAppRoot(
                 }
             }
         }
-        }
+
+                // Lightweight left-edge swipe-to-open trigger (below top app bar so menu button always receives taps cleanly)
+                if (!isDrawerMounted) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .fillMaxHeight()
+                            .width(24.dp)
+                            .padding(top = 80.dp)
+                            .pointerInput(Unit) {
+                                detectHorizontalDragGestures(
+                                    onDragStart = {
+                                        isDrawerMounted = true
+                                    },
+                                    onDragEnd = {
+                                        if (drawerAnim.value > 0.25f) {
+                                            isDrawerOpen = true
+                                            coroutineScope.launch {
+                                                drawerAnim.animateTo(1f, animationSpec = drawerSlideSpec)
+                                            }
+                                        } else {
+                                            closeDrawer(null)
+                                        }
+                                    },
+                                    onDragCancel = {
+                                        closeDrawer(null)
+                                    }
+                                ) { change, dragAmount ->
+                                    if (dragAmount > 0f || drawerAnim.value > 0f) {
+                                        change.consume()
+                                        val w = if (drawerWidthPx > 0f) drawerWidthPx else with(density) { 310.dp.toPx() }
+                                        val next = (drawerAnim.value + dragAmount / w).coerceIn(0f, 1f)
+                                        coroutineScope.launch { drawerAnim.snapTo(next) }
+                                    }
+                                }
+                            }
+                    )
+                }
+
+                // GPU-isolated flat scrim & custom sliding drawer (180ms FastOutSlowInEasing, zero Scaffold re-layout)
+                if (isDrawerMounted) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer { alpha = drawerAnim.value }
+                            .background(Color.Black.copy(alpha = 0.62f))
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { closeDrawer(null) }
+                            )
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .align(Alignment.CenterStart)
+                            .onSizeChanged { sz ->
+                                if (sz.width > 0) drawerWidthPx = sz.width.toFloat()
+                            }
+                            .graphicsLayer {
+                                val w = if (drawerWidthPx > 0f) drawerWidthPx else with(density) { 310.dp.toPx() }
+                                translationX = -w * (1f - drawerAnim.value)
+                            }
+                            .pointerInput(Unit) {
+                                detectHorizontalDragGestures(
+                                    onDragEnd = {
+                                        if (drawerAnim.value < 0.60f) {
+                                            closeDrawer(null)
+                                        } else {
+                                            isDrawerOpen = true
+                                            coroutineScope.launch {
+                                                drawerAnim.animateTo(1f, animationSpec = drawerSlideSpec)
+                                            }
+                                        }
+                                    },
+                                    onDragCancel = {
+                                        if (drawerAnim.value < 0.60f) {
+                                            closeDrawer(null)
+                                        } else {
+                                            coroutineScope.launch {
+                                                drawerAnim.animateTo(1f, animationSpec = drawerSlideSpec)
+                                            }
+                                        }
+                                    }
+                                ) { change, dragAmount ->
+                                    val w = if (drawerWidthPx > 0f) drawerWidthPx else with(density) { 310.dp.toPx() }
+                                    if (dragAmount < 0f || drawerAnim.value < 1f) {
+                                        change.consume()
+                                        val next = (drawerAnim.value + dragAmount / w).coerceIn(0f, 1f)
+                                        coroutineScope.launch { drawerAnim.snapTo(next) }
+                                    }
+                                }
+                            }
+                    ) {
+                        DrawerSheetHost(
+                            viewModel = viewModel,
+                            activeMode = appMode,
+                            lang = appearance.language,
+                            onSelectMode = { nextMode ->
+                                closeDrawer {
+                                    if (nextMode != appMode) {
+                                        viewModel.setAppMode(nextMode)
+                                    }
+                                }
+                            },
+                            onOpenSavedCharts = {
+                                closeDrawer {
+                                    showProfilesSheet = true
+                                }
+                            }
+                        )
+                    }
+                }
+            }
         }
 
         // Hardware-accelerated single-snapshot radial wipe overlay (zero pointer modifiers = 100% pass-through)

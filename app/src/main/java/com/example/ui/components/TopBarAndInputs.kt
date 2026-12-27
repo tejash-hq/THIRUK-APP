@@ -105,6 +105,7 @@ import java.util.TimeZone
 
 import androidx.compose.foundation.layout.navigationBarsPadding
 import com.example.ui.theme.ArrakisDisplayFontFamily
+import com.example.ui.theme.DuneTamilFontFamily
 import com.example.ui.theme.NotoSansTamilFontFamily
 import com.example.ui.theme.PlusJakartaSansFontFamily
 
@@ -190,7 +191,7 @@ fun JyotishTopAppBar(
                             Text(
                                 text = t(lang, "THIRUKANIDHAM", "திருக்கணிதம்"),
                                 style = MaterialTheme.typography.titleLarge.copy(
-                                    fontFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else ArrakisDisplayFontFamily,
+                                    fontFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily,
                                     fontSize = fittedFontSize,
                                     lineHeight = fittedFontSize * 1.15f,
                                     fontWeight = FontWeight.Bold,
@@ -321,51 +322,54 @@ fun JyotishNavigationDrawerSheet(
     onOpenSavedCharts: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
-    val titleFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else ArrakisDisplayFontFamily
+    val titleFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily
     val subtitleFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else PlusJakartaSansFontFamily
 
-    ModalDrawerSheet(
-        drawerContainerColor = colors.elevated,
-        drawerContentColor = colors.textPrimary,
-        windowInsets = WindowInsets(0, 0, 0, 0),
-        modifier = Modifier.widthIn(max = 310.dp)
+    Surface(
+        color = colors.elevated,
+        contentColor = colors.textPrimary,
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
+        shape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp),
+        modifier = Modifier
+            .fillMaxHeight()
+            .fillMaxWidth(0.84f)
+            .widthIn(max = 310.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
+            // Brand Header
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = 12.dp),
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Brand Header
-                Column(
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = t(lang, "MENU", "பட்டியல்"),
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontFamily = titleFamily,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = if (lang == AppLanguage.EN) 1.0.sp else 0.sp
-                        ),
-                        color = colors.accentGold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    HorizontalDivider(color = colors.border.copy(alpha = 0.55f), thickness = 0.6.dp)
-                }
+                Text(
+                    text = t(lang, "MENU", "பட்டியல்"),
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontFamily = titleFamily,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = if (lang == AppLanguage.EN) 1.2.sp else 0.sp
+                    ),
+                    color = colors.accentGold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                HorizontalDivider(
+                    color = colors.textPrimary.copy(alpha = 0.08f),
+                    thickness = 0.6.dp
+                )
+            }
 
-                Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(14.dp))
 
+            // Primary navigation modes
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DrawerModeItem(
                     icon = Icons.Default.AutoAwesome,
                     title = t(lang, "BIRTH CHART", "ஜாதகக் கட்டம்"),
@@ -427,65 +431,99 @@ fun JyotishNavigationDrawerSheet(
                 )
             }
 
-            // Bottom Divider + Saved Charts Shortcut
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                HorizontalDivider(color = colors.border.copy(alpha = 0.55f), thickness = 0.6.dp)
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = colors.card,
+            // Generous rhythm gap + ultra-subtle horizontally inset divider above Saved Charts
+            Spacer(Modifier.height(22.dp))
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 4.dp),
+                color = colors.textPrimary.copy(alpha = 0.08f),
+                thickness = 0.6.dp
+            )
+            Spacer(Modifier.height(16.dp))
+
+            // Elevated Saved Charts Shortcut (noticeably higher than bottom edge)
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = colors.card.copy(alpha = if (colors.isDark) 0.72f else 0.90f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = onOpenSavedCharts)
+                    .testTag("drawer_item_saved_charts")
+            ) {
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClick = onOpenSavedCharts)
-                        .testTag("drawer_item_saved_charts")
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.weight(1f)
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(colors.accentGold.copy(alpha = if (colors.isDark) 0.14f else 0.10f)),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Bookmark,
                                 contentDescription = null,
                                 tint = colors.accentGold,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = t(lang, "SAVED CHARTS", "சேமித்த ஜாதகங்கள்"),
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontFamily = titleFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
-                                ),
-                                color = colors.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                modifier = Modifier.size(17.dp)
                             )
                         }
-                        if (savedProfilesCount > 0) {
-                            Surface(
-                                shape = RoundedCornerShape(999.dp),
-                                color = colors.accentGold.copy(alpha = 0.16f)
-                            ) {
-                                Text(
-                                    text = savedProfilesCount.toString(),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.accentGold,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                )
-                            }
+                        Text(
+                            text = t(lang, "SAVED CHARTS", "சேமித்த ஜாதகங்கள்"),
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontFamily = titleFamily,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
+                            ),
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (savedProfilesCount > 0) {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = colors.accentGold.copy(alpha = 0.16f)
+                        ) {
+                            Text(
+                                text = savedProfilesCount.toString(),
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                fontWeight = FontWeight.Bold,
+                                color = colors.accentGold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
                         }
                     }
                 }
             }
+
+            // Minimum 16.dp breathing room above signature, expanding smoothly on tall screens
+            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.weight(1f))
+
+            // Restrained luxury colophon signature left-aligned with menu cards
+            Text(
+                text = "CRAFTED BY TEJASH",
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = PlusJakartaSansFontFamily,
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 2.2.sp
+                ),
+                color = colors.textPrimary.copy(alpha = 0.38f),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(start = 2.dp, bottom = 12.dp)
+            )
         }
     }
 }
@@ -505,8 +543,12 @@ private fun DrawerModeItem(
     val colors = LocalJyotishColors.current
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = if (selected) colors.accentGold.copy(alpha = if (colors.isDark) 0.16f else 0.12f) else colors.card,
-        border = if (selected) BorderStroke(1.2.dp, colors.accentGold.copy(alpha = 0.8f)) else null,
+        color = if (selected) {
+            colors.accentGold.copy(alpha = if (colors.isDark) 0.14f else 0.11f)
+        } else {
+            androidx.compose.ui.graphics.Color.Transparent
+        },
+        border = if (selected) BorderStroke(1.dp, colors.accentGold.copy(alpha = 0.55f)) else null,
         modifier = Modifier
             .fillMaxWidth()
             .testTag(testTag)
@@ -516,7 +558,7 @@ private fun DrawerModeItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+                .padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -524,13 +566,16 @@ private fun DrawerModeItem(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(if (selected) colors.accentGold else colors.elevated),
+                    .background(
+                        if (selected) colors.accentGold
+                        else colors.card.copy(alpha = if (colors.isDark) 0.72f else 0.90f)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (selected) colors.onAccentPrimary else colors.accentGold,
+                    tint = if (selected) colors.onAccentPrimary else colors.accentGold.copy(alpha = 0.85f),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -992,7 +1037,8 @@ private fun InputSelectorBox(
                     fontWeight = FontWeight.SemiBold,
                     color = colors.textPrimary,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }

@@ -318,7 +318,8 @@ fun PanchangamDateAndCityCard(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.accentGold,
-                                maxLines = 1,
+                                maxLines = 2,
+                                softWrap = true,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier
                                     .padding(end = 8.dp)
@@ -478,7 +479,8 @@ fun PanchangamLiveHoraBannerCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary,
-                        maxLines = 1,
+                        maxLines = 2,
+                        softWrap = true,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -736,13 +738,17 @@ private fun HoraScheduleRow(
                     .clip(CircleShape)
                     .background(planetDotColor)
             )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 Text(
                     text = slot.lord.displayName(lang),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
                     color = colors.textPrimary,
-                    maxLines = 1,
+                    maxLines = 2,
+                    softWrap = true,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
@@ -952,7 +958,8 @@ private fun LimbRow(
                 modifier = Modifier
                     .padding(end = 8.dp)
                     .align(Alignment.CenterVertically),
-                maxLines = 1,
+                maxLines = 2,
+                softWrap = true,
                 overflow = TextOverflow.Ellipsis
             )
             Text(

@@ -87,6 +87,7 @@ import com.example.ui.ImmutableMap
 import com.example.ui.emptyImmutableList
 import com.example.ui.emptyImmutableMap
 import com.example.ui.theme.LocalJyotishColors
+import com.example.ui.theme.NotoSansTamilFontFamily
 import com.example.ui.theme.grahaPillPalette
 
 /**
@@ -714,8 +715,9 @@ private fun RasiCell(
         Text(
             text = capsIfEn(lang, AstroConstants.RASIS[rasiIndex].shortName(lang)),
             style = MaterialTheme.typography.titleSmall.copy(
-                fontSize = 8.sp,
-                lineHeight = 9.sp,
+                fontFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else MaterialTheme.typography.titleSmall.fontFamily,
+                fontSize = if (lang == AppLanguage.TA) 7.5.sp else 8.sp,
+                lineHeight = 9.5.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = if (lang == AppLanguage.EN) 0.55.sp else 0.sp
             ),

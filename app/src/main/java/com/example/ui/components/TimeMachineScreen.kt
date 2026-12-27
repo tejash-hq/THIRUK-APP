@@ -223,9 +223,12 @@ fun TimeMachineSandboxCard(
                             style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
                             color = colors.textSecondary,
                             fontWeight = FontWeight.Bold,
-                            maxLines = 1,
+                            maxLines = 2,
+                            softWrap = true,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 6.dp)
                         )
                         if (unassigned.isEmpty()) {
                             Text(
@@ -750,7 +753,9 @@ fun TimeMachineControlsCard(
                         text = caps(lang, "Find Matching Dates", "பொருந்தும் தேதிகளைக் கண்டறி"),
                         style = MaterialTheme.typography.labelLarge.copy(letterSpacing = capsSpacing),
                         fontWeight = FontWeight.Bold,
-                        color = colors.onAccentPrimary
+                        color = colors.onAccentPrimary,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center
                     )
                 }
                 if (state.tmIsSearching) {
@@ -831,7 +836,12 @@ fun TimeMachineResultsHeaderCard(
                     },
                     style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                     fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary
+                    color = colors.textPrimary,
+                    maxLines = 2,
+                    softWrap = true,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
                 )
                 Text(
                     text = caps(lang, "Duration", "காலம்"),

@@ -160,25 +160,21 @@ object ExportEngine {
     private class Fonts(context: Context, language: AppLanguage) {
         private val arrakisBold = ResourcesCompat.getFont(context, R.font.arrakis_display_bold) ?: Typeface.SANS_SERIF
         private val arrakisMedium = ResourcesCompat.getFont(context, R.font.arrakis_display_medium) ?: Typeface.SANS_SERIF
+        private val duneBold = ResourcesCompat.getFont(context, R.font.dune_tamil_bold) ?: Typeface.SANS_SERIF
+        private val duneMedium = ResourcesCompat.getFont(context, R.font.dune_tamil_medium) ?: Typeface.SANS_SERIF
         private val jakarta = ResourcesCompat.getFont(context, R.font.plus_jakarta_sans) ?: Typeface.SANS_SERIF
         private val tamil = ResourcesCompat.getFont(context, R.font.noto_sans_tamil) ?: Typeface.SANS_SERIF
 
         val isTamil: Boolean = language == AppLanguage.TA
 
-        val displayBold: Typeface = if (isTamil) {
-            Typeface.create(tamil, Typeface.BOLD)
-        } else {
-            Typeface.create(arrakisBold, Typeface.NORMAL)
-        }
-        val displayMedium: Typeface = if (isTamil) {
-            Typeface.create(tamil, Typeface.NORMAL)
-        } else {
-            Typeface.create(arrakisMedium, Typeface.NORMAL)
-        }
+        val displayBold: Typeface = Typeface.create(if (isTamil) duneBold else arrakisBold, Typeface.NORMAL)
+        val displayMedium: Typeface = Typeface.create(if (isTamil) duneMedium else arrakisMedium, Typeface.NORMAL)
         val bodyNormal: Typeface = Typeface.create(if (isTamil) tamil else jakarta, Typeface.NORMAL)
         val bodyBold: Typeface = Typeface.create(if (isTamil) tamil else jakarta, Typeface.BOLD)
         val numericNormal: Typeface = Typeface.create(jakarta, Typeface.NORMAL)
         val numericBold: Typeface = Typeface.create(jakarta, Typeface.BOLD)
+
+        fun displaySize(enSizePx: Float): Float = if (isTamil) (enSizePx - 1.5f).coerceAtLeast(10f) else enSizePx
     }
 
     private data class LedgerRowData(
@@ -660,7 +656,7 @@ object ExportEngine {
         val profileSuffix = payload.profileName?.trim()?.takeIf { it.isNotBlank() }?.let { " — $it" }.orEmpty()
         dc.text.typeface = fonts.displayBold
         dc.text.color = PdfPalette.antiqueGold
-        dc.text.textSize = 13f
+        dc.text.textSize = fonts.displaySize(13f)
         dc.text.textAlign = Paint.Align.CENTER
         dc.text.letterSpacing = if (fonts.isTamil) 0f else 0.2f
         canvas.drawText(
@@ -674,7 +670,7 @@ object ExportEngine {
         y += 32f
         dc.text.typeface = fonts.displayBold
         dc.text.color = PdfPalette.inkPrimary
-        dc.text.textSize = 23f
+        dc.text.textSize = fonts.displaySize(23f)
         val p2Heading = if (lang == AppLanguage.TA) {
             "விம்ஷோத்தரி தசை & புக்தி$profileSuffix"
         } else {
@@ -817,8 +813,8 @@ object ExportEngine {
             val chain = "${activePath.maha.lord.displayName(lang)}  →  ${activePath.bhukti.lord.displayName(lang)}  →  ${activePath.antaram.lord.displayName(lang)}"
             dc.text.typeface = fonts.displayBold
             dc.text.color = PdfPalette.inkPrimary
-            dc.text.textSize = 18.5f
-            canvas.drawText(chain, left + 22f, calloutTop + 56f, dc.text)
+            dc.text.textSize = fonts.displaySize(18.5f)
+            canvas.drawText(ellipsize(chain, dc.text, (right - left) - 40f), left + 22f, calloutTop + 56f, dc.text)
 
             val rangeText = "${dc.fmtDate(activePath.antaram.startMillis, payload.utcOffsetMinutes)}  –  ${dc.fmtDate(activePath.antaram.endMillis, payload.utcOffsetMinutes)}"
             val spanStr = formatSpanYmd(activePath.antaram.durationMillis, payload.dashaYearType, lang)
@@ -928,7 +924,7 @@ object ExportEngine {
         dc.text.textAlign = Paint.Align.CENTER
         dc.text.typeface = fonts.displayBold
         dc.text.color = PdfPalette.antiqueGold
-        dc.text.textSize = if (isPng) 16f else 14f
+        dc.text.textSize = fonts.displaySize(if (isPng) 16f else 14f)
         dc.text.letterSpacing = if (fonts.isTamil) 0f else if (isPng) 0.28f else 0.22f
         canvas.drawText(brandText, centerX, y, dc.text)
         dc.text.letterSpacing = 0f
@@ -939,7 +935,7 @@ object ExportEngine {
             y += if (isPng) 44f else 38f
             dc.text.typeface = fonts.displayBold
             dc.text.color = PdfPalette.inkPrimary
-            dc.text.textSize = if (isPng) 34f else 28f
+            dc.text.textSize = fonts.displaySize(if (isPng) 34f else 28f)
             canvas.drawText(ellipsize(profile, dc.text, maxW), centerX, y, dc.text)
             y += if (isPng) 28f else 24f
         } else {
@@ -1010,7 +1006,7 @@ object ExportEngine {
         dc.text.textAlign = Paint.Align.LEFT
         dc.text.typeface = fonts.displayBold
         dc.text.color = PdfPalette.antiqueGold
-        dc.text.textSize = fontSizePx
+        dc.text.textSize = fonts.displaySize(fontSizePx)
         dc.text.letterSpacing = if (fonts.isTamil) 0f else 0.14f
         canvas.drawText(text, left, baselineY, dc.text)
         dc.text.letterSpacing = 0f
@@ -1170,7 +1166,7 @@ object ExportEngine {
         dc.text.textAlign = Paint.Align.CENTER
         dc.text.typeface = fonts.displayBold
         dc.text.color = PdfPalette.antiqueGold
-        dc.text.textSize = courtyardTitlePx
+        dc.text.textSize = fonts.displaySize(courtyardTitlePx)
         canvas.drawText(ellipsize(varga.title(lang), dc.text, courtyardMaxW), midX, midY - courtyardMetaPx * 2.1f, dc.text)
 
         dc.text.typeface = fonts.numericBold
@@ -1681,9 +1677,9 @@ object ExportEngine {
 
         dc.text.typeface = fonts.displayMedium
         dc.text.color = PdfPalette.inkSecondary
-        dc.text.textSize = colophonSizePx
+        dc.text.textSize = fonts.displaySize(colophonSizePx)
         dc.text.letterSpacing = if (fonts.isTamil) 0f else 0.08f
-        canvas.drawText(colophonText, centerX, y, dc.text)
+        canvas.drawText(ellipsize(colophonText, dc.text, right - left), centerX, y, dc.text)
         dc.text.letterSpacing = 0f
     }
 
