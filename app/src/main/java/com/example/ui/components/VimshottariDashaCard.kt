@@ -77,7 +77,9 @@ import com.example.ui.BilingualStrings.t
 import com.example.ui.DashaUiState
 import com.example.ui.FlatDashaRow
 import com.example.ui.theme.LocalJyotishColors
+import com.example.ui.theme.cardHairlineBorder
 import com.example.ui.theme.grahaPillPalette
+import com.example.ui.theme.jyotishFilledTextFieldColors
 import java.util.Locale
 
 /**
@@ -146,7 +148,7 @@ fun VimshottariDashaHeaderCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("vimshottari_dasha_card")
@@ -199,16 +201,18 @@ fun VimshottariDashaHeaderCard(
                     style = MaterialTheme.typography.labelMedium.copy(
                         letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
                     ),
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = colors.accentGold,
-                    modifier = Modifier.testTag("dasha_current_active_chain")
+                    modifier = Modifier
+                        .padding(vertical = 4.dp)
+                        .testTag("dasha_current_active_chain")
                 )
             }
 
             // Action Controls Row: D1 SPOTLIGHT + Jump to Current Dasha
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 // Compact D1 SPOTLIGHT toggle chip
@@ -220,15 +224,15 @@ fun VimshottariDashaHeaderCard(
                         color = if (isSpotlightEnabled) colors.accentGold else colors.accentGold.copy(alpha = 0.6f)
                     ),
                     modifier = Modifier
-                        .height(34.dp)
+                        .height(36.dp)
                         .clip(RoundedCornerShape(999.dp))
                         .clickable(onClick = onToggleSpotlight)
                         .testTag("d1_spotlight_toggle_button")
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
@@ -241,7 +245,7 @@ fun VimshottariDashaHeaderCard(
                             style = MaterialTheme.typography.labelSmall.copy(
                                 letterSpacing = if (lang == AppLanguage.EN) 0.65.sp else 0.sp
                             ),
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.SemiBold,
                             color = if (isSpotlightEnabled) colors.onAccentPrimary else colors.accentGold,
                             maxLines = 1,
                             softWrap = false
@@ -249,27 +253,35 @@ fun VimshottariDashaHeaderCard(
                     }
                 }
 
-                OutlinedButton(
-                    onClick = onJumpToCurrent,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    border = BorderStroke(1.dp, colors.accentIndigo.copy(alpha = 0.65f)),
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = colors.elevated,
                     modifier = Modifier
-                        .height(34.dp)
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .clickable(onClick = onJumpToCurrent)
                         .testTag("jump_current_dasha_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.MyLocation,
-                        contentDescription = null,
-                        tint = colors.accentIndigo,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = t(lang, "Jump to Current Dasha", "நடப்பு தசைக்கு செல்"),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.accentIndigo
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MyLocation,
+                            contentDescription = null,
+                            tint = colors.accentGold,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = t(lang, "Jump to Current Dasha", "நடப்பு தசைக்கு செல்"),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
                 }
             }
 
@@ -300,7 +312,7 @@ fun VimshottariDashaHeaderCard(
                                 Text(
                                     text = "$dateStr:",
                                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                    fontWeight = FontWeight.ExtraBold,
+                                    fontWeight = FontWeight.Bold,
                                     color = colors.accentGold
                                 )
                             }
@@ -314,7 +326,7 @@ fun VimshottariDashaHeaderCard(
                         Spacer(Modifier.width(6.dp))
                         Box(
                             modifier = Modifier
-                                .size(24.dp)
+                                .size(32.dp)
                                 .clip(RoundedCornerShape(6.dp))
                                 .clickable(onClick = onClearLookup)
                                 .testTag("clear_dasha_lookup_button"),
@@ -358,15 +370,15 @@ fun VimshottariDashaHeaderCard(
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 12.dp)
+                        .padding(horizontal = 14.dp, vertical = 12.dp)
                 ) {
-                    val stacked = maxWidth < 320.dp || LocalDensity.current.fontScale > 1.25f
+                    val stacked = maxWidth < 210.dp
                     val balanceText = if (lang == AppLanguage.TA) {
                         "${bal.lord.taName}: ${bal.years}ஆ ${bal.months}மா ${bal.days}நா"
                     } else {
                         "${bal.lord.enName}: ${bal.years}y ${bal.months}m ${bal.days}d"
                     }
-                    val nakshatraText = "${state.dashaTree.birthNakshatra.name(lang)} (${t(lang, "Pada", "பாதம்")} ${state.dashaTree.birthPada})"
+                    val nakshatraText = "${state.dashaTree.birthNakshatra.name(lang)}-${state.dashaTree.birthPada}"
                     if (stacked) {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
@@ -383,16 +395,16 @@ fun VimshottariDashaHeaderCard(
                                     ),
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textSecondary,
-                                    maxLines = 2,
-                                    softWrap = true
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = nakshatraText,
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textPrimary,
-                                    maxLines = 2,
-                                    softWrap = true
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Column(
@@ -406,23 +418,23 @@ fun VimshottariDashaHeaderCard(
                                     ),
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textSecondary,
-                                    maxLines = 2,
-                                    softWrap = true
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = balanceText,
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 2,
-                                    softWrap = true
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
                     } else {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.Top
                         ) {
                             Column(
@@ -433,20 +445,20 @@ fun VimshottariDashaHeaderCard(
                                 Text(
                                     text = caps(lang, "Birth Nakshatra", "ஜென்ம நட்சத்திரம்"),
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.85.sp else 0.sp
+                                        letterSpacing = if (lang == AppLanguage.EN) 0.75.sp else 0.sp
                                     ),
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textSecondary,
-                                    maxLines = 2,
-                                    softWrap = true
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = nakshatraText,
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textPrimary,
-                                    maxLines = 2,
-                                    softWrap = true
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Column(
@@ -457,22 +469,22 @@ fun VimshottariDashaHeaderCard(
                                 Text(
                                     text = caps(lang, "Balance at Birth", "ஜென்ம தசை இருப்பு"),
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.85.sp else 0.sp
+                                        letterSpacing = if (lang == AppLanguage.EN) 0.75.sp else 0.sp
                                     ),
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textSecondary,
                                     textAlign = TextAlign.End,
-                                    maxLines = 2,
-                                    softWrap = true
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = balanceText,
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
                                     textAlign = TextAlign.End,
-                                    maxLines = 2,
-                                    softWrap = true
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -529,6 +541,7 @@ private fun DashaLookupInputBar(
             },
             singleLine = true,
             isError = hasError,
+            shape = RoundedCornerShape(12.dp),
             visualTransformation = dateMask,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
@@ -542,12 +555,7 @@ private fun DashaLookupInputBar(
                 fontWeight = FontWeight.Bold,
                 fontFeatureSettings = "tnum"
             ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colors.accentGold,
-                unfocusedBorderColor = colors.border,
-                focusedTextColor = colors.textPrimary,
-                unfocusedTextColor = colors.textPrimary
-            ),
+            colors = jyotishFilledTextFieldColors(colors),
             modifier = Modifier
                 .weight(1f)
                 .height(50.dp)
@@ -592,13 +600,13 @@ fun DashaFlatRowItem(
     val containerColor = when {
         row.isLookupMatch -> colors.accentGold.copy(alpha = if (colors.isDark) 0.16f else 0.11f)
         row.isFocusHighlight -> colors.accentGold.copy(alpha = if (colors.isDark) 0.14f else 0.10f)
-        row.isActiveNow -> colors.accentIndigo.copy(alpha = if (colors.isDark) 0.14f else 0.08f)
+        row.isActiveNow -> colors.accentGold.copy(alpha = if (colors.isDark) 0.10f else 0.07f)
         row.level == 1 -> colors.card
         else -> colors.elevated
     }
     val borderStroke = when {
-        row.isLookupMatch || row.isFocusHighlight -> BorderStroke(1.2.dp, colors.accentGold)
-        row.isActiveNow -> BorderStroke(1.2.dp, colors.accentIndigo.copy(alpha = 0.75f))
+        row.isLookupMatch || row.isFocusHighlight -> BorderStroke(1.dp, colors.accentGold)
+        row.isActiveNow -> BorderStroke(0.8.dp, colors.accentGold.copy(alpha = 0.45f))
         else -> null
     }
 

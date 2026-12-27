@@ -2340,6 +2340,7 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
             varga: VargaType
         ): Pair<ImmutableMap<Int, ImmutableList<PlanetaryPosition>>, Int> {
             val grouped = chart.positions
+                .filter { it.graha != Graha.LAGNA }
                 .groupBy { pos -> VargaAndDignityEngine.computeVargaRasi(pos.siderealLongitude, varga) }
                 .mapValues { (_, list) -> list.toImmutableList() }
                 .toImmutableMap()

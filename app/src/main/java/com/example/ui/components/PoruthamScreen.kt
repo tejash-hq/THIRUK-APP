@@ -109,7 +109,10 @@ import com.example.ui.PoruthamPersonState
 import com.example.ui.PoruthamUiState
 import com.example.ui.emptyImmutableList
 import com.example.ui.theme.LocalJyotishColors
+import com.example.ui.theme.cardHairlineBorder
+import com.example.ui.theme.chartHairlineColor
 import com.example.ui.theme.grahaPillPalette
+import com.example.ui.theme.jyotishFilledTextFieldColors
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -252,7 +255,7 @@ fun PoruthamInputsSection(
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = colors.card),
-            border = BorderStroke(1.dp, colors.border),
+            border = colors.cardHairlineBorder(),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -412,7 +415,7 @@ fun PoruthamInputsSection(
                         Icon(
                             imageVector = Icons.Default.GridView,
                             contentDescription = null,
-                            tint = colors.accentIndigo,
+                            tint = colors.accentGold,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -466,7 +469,7 @@ private fun PoruthamPersonInputCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = modifier.testTag(if (isBride) "porutham_bride_card" else "porutham_groom_card")
     ) {
         Column(
@@ -646,7 +649,7 @@ private fun PoruthamPersonInputCard(
                 modifier = Modifier.testTag(if (isBride) "porutham_bride_age_badge" else "porutham_groom_age_badge")
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -840,7 +843,7 @@ private fun PoruthamTimeDialog(
             Text(
                 text = t(lang, "Set Birth Time (24h)", "பிறப்பு நேரம் (24 மணி)"),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = colors.textPrimary
             )
         },
@@ -854,6 +857,8 @@ private fun PoruthamTimeDialog(
                     onValueChange = { hText = it.filter(Char::isDigit).take(2) },
                     label = { Text(t(lang, "HH", "மணி")) },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = jyotishFilledTextFieldColors(colors),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
                 )
@@ -862,6 +867,8 @@ private fun PoruthamTimeDialog(
                     onValueChange = { mText = it.filter(Char::isDigit).take(2) },
                     label = { Text(t(lang, "MM", "நிமி")) },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = jyotishFilledTextFieldColors(colors),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
                 )
@@ -870,6 +877,8 @@ private fun PoruthamTimeDialog(
                     onValueChange = { sText = it.filter(Char::isDigit).take(2) },
                     label = { Text(t(lang, "SS", "வினா")) },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = jyotishFilledTextFieldColors(colors),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
                 )
@@ -920,8 +929,8 @@ fun PoruthamSideBySideChartsCard(
     val drawCache = remember(density) {
         with(density) {
             MiniGridDrawCache(
-                borderStroke = Stroke(width = 0.8.dp.toPx()),
-                lagnaStrokeWidthPx = 1.3.dp.toPx()
+                borderStroke = Stroke(width = 0.5.dp.toPx()),
+                lagnaStrokeWidthPx = 1.2.dp.toPx()
             )
         }
     }
@@ -929,7 +938,7 @@ fun PoruthamSideBySideChartsCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("porutham_side_by_side_charts")
@@ -938,8 +947,8 @@ fun PoruthamSideBySideChartsCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 CompactSouthIndianD1Grid(
@@ -971,8 +980,8 @@ fun PoruthamSideBySideChartsCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top
             ) {
                 CompactSouthIndianD1Grid(
@@ -1024,7 +1033,7 @@ private fun CompactSouthIndianD1Grid(
             .aspectRatio(1f)
             .graphicsLayer()
             .clip(RoundedCornerShape(8.dp))
-            .border(1.2.dp, accentColor.copy(alpha = 0.65f), RoundedCornerShape(8.dp))
+            .border(0.8.dp, accentColor.copy(alpha = 0.50f), RoundedCornerShape(8.dp))
             .background(colors.background)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -1053,7 +1062,7 @@ private fun CompactSouthIndianD1Grid(
                         .weight(2f)
                         .fillMaxHeight()
                         .background(colors.elevated.copy(alpha = 0.65f))
-                        .border(0.5.dp, colors.border)
+                        .border(0.5.dp, colors.chartHairlineColor())
                         .padding(4.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -1061,7 +1070,7 @@ private fun CompactSouthIndianD1Grid(
                         Text(
                             text = title,
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.Bold,
                             color = accentColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1110,11 +1119,12 @@ private fun MiniRasiCell(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalJyotishColors.current
+    val cellHairline = colors.chartHairlineColor()
     Box(
         modifier = modifier
             .background(colors.card)
             .drawBehind {
-                drawRect(color = colors.border, style = drawCache.borderStroke)
+                drawRect(color = cellHairline, style = drawCache.borderStroke)
                 if (isLagna) {
                     val d1 = size.minDimension * 0.24f
                     val d2 = size.minDimension * 0.36f
@@ -1122,23 +1132,33 @@ private fun MiniRasiCell(
                     drawLine(colors.lagnaStroke, Offset(0f, d2), Offset(d2, 0f), strokeWidth = drawCache.lagnaStrokeWidthPx)
                 }
             }
-            .padding(2.dp),
+            .padding(4.dp),
         contentAlignment = Alignment.Center
     ) {
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(1.5.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically)
+            horizontalArrangement = Arrangement.spacedBy(2.5.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(1.5.dp, Alignment.CenterVertically)
         ) {
             bodies.items.forEach { pos ->
-                val pal = grahaPillPalette(pos.graha, colors.isDark)
-                Text(
-                    text = pos.graha.shortLabel(lang),
-                    fontSize = if (bodies.size <= 2) 8.sp else 7.sp,
-                    lineHeight = 9.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = pal.content,
-                    maxLines = 1
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(3.5.dp)
+                            .clip(CircleShape)
+                            .background(Color(pos.graha.badgeColorHex))
+                    )
+                    Text(
+                        text = pos.graha.shortLabel(lang),
+                        fontSize = if (bodies.size <= 2) 8.sp else 7.sp,
+                        lineHeight = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textPrimary,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }
@@ -1168,7 +1188,7 @@ fun PoruthamSummaryAndSignaturesCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("porutham_summary_card")
@@ -1177,7 +1197,7 @@ fun PoruthamSummaryAndSignaturesCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val stacked = maxWidth < 420.dp
@@ -1363,9 +1383,9 @@ private fun SummaryMetricTile(
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
                 text = title,
@@ -1515,7 +1535,7 @@ fun PoruthamClashHeaderCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -1560,7 +1580,7 @@ fun PoruthamClashCheckRow(
         border = if (check.status == PoruthamStatus.CLASH) {
             BorderStroke(1.2.dp, statusCol.copy(alpha = 0.55f))
         } else {
-            BorderStroke(1.dp, colors.border)
+            colors.cardHairlineBorder()
         },
         modifier = Modifier
             .fillMaxWidth()
@@ -1658,7 +1678,7 @@ fun PoruthamTimelineAndSandhiCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("porutham_timeline_card")
@@ -1667,7 +1687,7 @@ fun PoruthamTimelineAndSandhiCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
@@ -2067,9 +2087,9 @@ private fun StatusPill(label: String, color: Color) {
         modifier = Modifier.wrapContentWidth()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Box(
                 modifier = Modifier

@@ -60,6 +60,7 @@ import com.example.ui.FormattedTransitCard
 import com.example.ui.ImmutableList
 import com.example.ui.TransitsUiState
 import com.example.ui.theme.LocalJyotishColors
+import com.example.ui.theme.cardHairlineBorder
 import com.example.ui.theme.dignityPillPalette
 import com.example.ui.theme.grahaPillPalette
 
@@ -84,12 +85,12 @@ fun PlanetaryPositionsTableCard(
     val colPada = if (isTablet) 56.dp else 50.dp
     val colLord = if (isTablet) 92.dp else 84.dp
     val colDignity = if (isTablet) 182.dp else 168.dp
-    val tableTotalWidth = colPlanet + colRasi + colDegree + colNakshatra + colPada + colLord + colDignity + 24.dp
+    val tableTotalWidth = colPlanet + colRasi + colDegree + colNakshatra + colPada + colLord + colDignity + 32.dp
 
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("planetary_positions_table")
@@ -98,17 +99,20 @@ fun PlanetaryPositionsTableCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                    .padding(horizontal = 16.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = caps(lang, "Planetary Positions", "கிரக நிலைகள் (ஸ்புடம்)"),
-                    style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
+                    text = caps(lang, "Planetary Positions", "கிரக நிலைகள்"),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = if (lang == AppLanguage.TA) 14.sp else 14.5.sp,
+                        letterSpacing = if (lang == AppLanguage.EN) 0.45.sp else 0.sp
+                    ),
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary,
-                    maxLines = 2,
-                    softWrap = true,
+                    maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .weight(1f)
@@ -116,8 +120,10 @@ fun PlanetaryPositionsTableCard(
                 )
                 if (selectedVarga == VargaType.D1) {
                     Text(
-                        text = t(lang, "Tap row for Drishti", "பார்வைக்கு வரிசையைத் தொடவும்"),
-                        style = MaterialTheme.typography.labelSmall,
+                        text = t(lang, "Tap for Drishti", "பார்வைக்கு தொடவும்"),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.5.sp
+                        ),
                         fontWeight = FontWeight.Normal,
                         color = colors.textSecondary,
                         maxLines = 1,
@@ -137,7 +143,7 @@ fun PlanetaryPositionsTableCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(colors.elevated)
-                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TableHeaderCell(caps(lang, "Planet", "கிரகம்"), colPlanet, lang)
@@ -166,7 +172,7 @@ fun PlanetaryPositionsTableCard(
                                     .clickable(enabled = selectedVarga == VargaType.D1 && pos.graha.isPhysicalDrishti) {
                                         onTapGrahaRow(pos.graha)
                                     }
-                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 // Planet Dot (7.dp) + Name + Retrograde Tag
@@ -296,6 +302,7 @@ fun PlanetaryPositionsTableCard(
                                         PlanetaryMicroBadge(
                                             text = t(lang, "C", "அ"),
                                             dotColor = Color(0xFFEA580C),
+                                            lang = lang,
                                             testTag = "badge_combust_${pos.graha.id}"
                                         )
                                     }
@@ -303,6 +310,7 @@ fun PlanetaryPositionsTableCard(
                                         PlanetaryMicroBadge(
                                             text = t(lang, "V", "வ"),
                                             dotColor = Color(0xFF10B981),
+                                            lang = lang,
                                             testTag = "badge_vargottama_${pos.graha.id}"
                                         )
                                     }
@@ -310,6 +318,7 @@ fun PlanetaryPositionsTableCard(
                                         PlanetaryMicroBadge(
                                             text = t(lang, "P", "ப"),
                                             dotColor = Color(0xFF8B5CF6),
+                                            lang = lang,
                                             testTag = "badge_parivartana_${pos.graha.id}"
                                         )
                                     }
@@ -387,6 +396,7 @@ fun PlanetaryPositionsTableCard(
 private fun PlanetaryMicroBadge(
     text: String,
     dotColor: Color,
+    lang: AppLanguage,
     testTag: String
 ) {
     val colors = LocalJyotishColors.current
@@ -395,9 +405,9 @@ private fun PlanetaryMicroBadge(
             .testTag(testTag)
             .clip(RoundedCornerShape(6.dp))
             .background(colors.elevated)
-            .padding(horizontal = 5.dp, vertical = 3.dp),
+            .padding(horizontal = 6.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(3.dp)
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Box(
             modifier = Modifier
@@ -409,7 +419,7 @@ private fun PlanetaryMicroBadge(
             text = text,
             style = MaterialTheme.typography.labelSmall.copy(
                 fontSize = 9.5.sp,
-                lineHeight = 11.sp
+                lineHeight = if (lang == AppLanguage.TA) 13.5.sp else 11.sp
             ),
             fontWeight = FontWeight.SemiBold,
             color = colors.textPrimary,
@@ -452,7 +462,7 @@ fun MajorTransitsStrip(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("major_transits_strip")
@@ -539,8 +549,8 @@ fun MajorTransitsStrip(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(999.dp),
-                            color = colors.accentIndigo.copy(alpha = 0.16f),
-                            border = BorderStroke(1.dp, colors.accentIndigo.copy(alpha = 0.5f)),
+                            color = colors.accentGold.copy(alpha = if (colors.isDark) 0.14f else 0.10f),
+                            border = BorderStroke(0.6.dp, colors.accentGold.copy(alpha = 0.45f)),
                             modifier = Modifier
                                 .weight(1f, fill = false)
                                 .padding(end = 8.dp)
@@ -552,7 +562,7 @@ fun MajorTransitsStrip(
                                     "கோச்சாரம்: ${state.transitTargetDateLabel}"
                                 ),
                                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                color = colors.accentIndigo,
+                                color = colors.accentGold,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -563,7 +573,7 @@ fun MajorTransitsStrip(
                         Surface(
                             shape = RoundedCornerShape(999.dp),
                             color = colors.elevated,
-                            border = BorderStroke(1.dp, colors.border),
+                            border = colors.cardHairlineBorder(),
                             modifier = Modifier
                                 .wrapContentWidth()
                                 .testTag("reset_transits_today_button")
@@ -794,7 +804,7 @@ private fun TransitPlanetCard(
                     Text(
                         text = data.saniTag.label(lang),
                         fontSize = 9.5.sp,
-                        lineHeight = 12.sp,
+                        lineHeight = if (lang == AppLanguage.TA) 13.5.sp else 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (colors.isDark) tagCol.copy(alpha = 0.96f) else tagCol,
                         maxLines = 2

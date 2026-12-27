@@ -163,16 +163,18 @@ object ExportEngine {
         private val duneBold = ResourcesCompat.getFont(context, R.font.dune_tamil_bold) ?: Typeface.SANS_SERIF
         private val duneMedium = ResourcesCompat.getFont(context, R.font.dune_tamil_medium) ?: Typeface.SANS_SERIF
         private val jakarta = ResourcesCompat.getFont(context, R.font.plus_jakarta_sans) ?: Typeface.SANS_SERIF
+        private val jakartaBold = ResourcesCompat.getFont(context, R.font.plus_jakarta_sans_bold) ?: jakarta
         private val tamil = ResourcesCompat.getFont(context, R.font.noto_sans_tamil) ?: Typeface.SANS_SERIF
+        private val tamilBold = ResourcesCompat.getFont(context, R.font.noto_sans_tamil_bold) ?: tamil
 
         val isTamil: Boolean = language == AppLanguage.TA
 
         val displayBold: Typeface = Typeface.create(if (isTamil) duneBold else arrakisBold, Typeface.NORMAL)
         val displayMedium: Typeface = Typeface.create(if (isTamil) duneMedium else arrakisMedium, Typeface.NORMAL)
         val bodyNormal: Typeface = Typeface.create(if (isTamil) tamil else jakarta, Typeface.NORMAL)
-        val bodyBold: Typeface = Typeface.create(if (isTamil) tamil else jakarta, Typeface.BOLD)
+        val bodyBold: Typeface = Typeface.create(if (isTamil) tamilBold else jakartaBold, Typeface.NORMAL)
         val numericNormal: Typeface = Typeface.create(jakarta, Typeface.NORMAL)
-        val numericBold: Typeface = Typeface.create(jakarta, Typeface.BOLD)
+        val numericBold: Typeface = Typeface.create(jakartaBold, Typeface.NORMAL)
 
         fun displaySize(enSizePx: Float): Float = if (isTamil) (enSizePx - 1.5f).coerceAtLeast(10f) else enSizePx
     }
@@ -1038,7 +1040,10 @@ object ExportEngine {
         var lagnaRasi = payload.chart.lagna.rasiIndex
         for (pos in payload.chart.positions) {
             val targetRasi = VargaAndDignityEngine.computeVargaRasi(pos.siderealLongitude, varga)
-            if (pos.graha == Graha.LAGNA) lagnaRasi = targetRasi
+            if (pos.graha == Graha.LAGNA) {
+                lagnaRasi = targetRasi
+                continue
+            }
             byRasi.getOrPut(targetRasi) { ArrayList(4) }.add(pos)
         }
 

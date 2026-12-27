@@ -3,8 +3,11 @@ package com.example.ui.theme
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -16,6 +19,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.example.astro.AppLanguage
 import com.example.data.ThemePalette
 import com.example.data.ThemePreference
@@ -34,6 +38,29 @@ data class JyotishColors(
     val onAccentPrimary: Color,  // High-contrast ink on accentPrimary fills
     val lagnaStroke: Color
 )
+
+/** Whisper-thin architectural specular hairline border for top-level cards. */
+fun JyotishColors.cardHairlineBorder(): BorderStroke =
+    BorderStroke(0.5.dp, if (isDark) Color.White.copy(alpha = 0.06f) else border.copy(alpha = 0.55f))
+
+/** Crisp architectural hairline color for internal Rasi chart cell divisions. */
+fun JyotishColors.chartHairlineColor(): Color =
+    border.copy(alpha = if (isDark) 0.65f else 0.85f)
+
+/** Sleek borderless filled text field palette matching InputSelectorBox tiles. */
+@Composable
+fun jyotishFilledTextFieldColors(colors: JyotishColors = LocalJyotishColors.current): TextFieldColors =
+    OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = colors.elevated,
+        unfocusedContainerColor = colors.elevated,
+        disabledContainerColor = colors.elevated.copy(alpha = 0.6f),
+        errorContainerColor = colors.elevated,
+        unfocusedBorderColor = Color.Transparent,
+        focusedBorderColor = colors.accentGold.copy(alpha = 0.65f),
+        disabledBorderColor = Color.Transparent,
+        focusedTextColor = colors.textPrimary,
+        unfocusedTextColor = colors.textPrimary
+    )
 
 private val DefaultDarkSpec = resolvePaletteSpec(ThemePalette.CELESTIAL_GOLD, isDark = true)
 

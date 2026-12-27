@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -64,7 +65,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -108,6 +108,8 @@ import com.example.ui.theme.ArrakisDisplayFontFamily
 import com.example.ui.theme.DuneTamilFontFamily
 import com.example.ui.theme.NotoSansTamilFontFamily
 import com.example.ui.theme.PlusJakartaSansFontFamily
+import com.example.ui.theme.cardHairlineBorder
+import com.example.ui.theme.jyotishFilledTextFieldColors
 
 @Composable
 fun JyotishTopAppBar(
@@ -238,7 +240,7 @@ fun JyotishTopAppBar(
                             Box(
                                 modifier = Modifier
                                     .fillMaxHeight()
-                                    .padding(horizontal = 8.dp),
+                                    .padding(horizontal = 12.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -336,19 +338,31 @@ fun JyotishNavigationDrawerSheet(
             .fillMaxWidth(0.84f)
             .widthIn(max = 310.dp)
     ) {
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
-            // Brand Header
+            val minSheetHeight = maxHeight
             Column(
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = minSheetHeight)
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        // Brand Header
+                        Column(
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                 Text(
                     text = t(lang, "MENU", "பட்டியல்"),
                     style = MaterialTheme.typography.headlineSmall.copy(
@@ -431,99 +445,103 @@ fun JyotishNavigationDrawerSheet(
                 )
             }
 
-            // Generous rhythm gap + ultra-subtle horizontally inset divider above Saved Charts
-            Spacer(Modifier.height(22.dp))
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 4.dp),
-                color = colors.textPrimary.copy(alpha = 0.08f),
-                thickness = 0.6.dp
-            )
-            Spacer(Modifier.height(16.dp))
-
-            // Elevated Saved Charts Shortcut (noticeably higher than bottom edge)
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = colors.card.copy(alpha = if (colors.isDark) 0.72f else 0.90f),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClick = onOpenSavedCharts)
-                    .testTag("drawer_item_saved_charts")
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(colors.accentGold.copy(alpha = if (colors.isDark) 0.14f else 0.10f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Bookmark,
-                                contentDescription = null,
-                                tint = colors.accentGold,
-                                modifier = Modifier.size(17.dp)
-                            )
-                        }
-                        Text(
-                            text = t(lang, "SAVED CHARTS", "சேமித்த ஜாதகங்கள்"),
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontFamily = titleFamily,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
-                            ),
-                            color = colors.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Spacer(Modifier.height(22.dp))
                     }
-                    if (savedProfilesCount > 0) {
+
+                    // Bottom-anchored group: subtle inset divider, Saved Charts, and signature footer
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                            color = colors.textPrimary.copy(alpha = 0.08f),
+                            thickness = 0.6.dp
+                        )
+                        Spacer(Modifier.height(16.dp))
+
+                        // Elevated Saved Charts Shortcut
                         Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color = colors.accentGold.copy(alpha = 0.16f)
+                            shape = RoundedCornerShape(12.dp),
+                            color = colors.card.copy(alpha = if (colors.isDark) 0.72f else 0.90f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(onClick = onOpenSavedCharts)
+                                .testTag("drawer_item_saved_charts")
                         ) {
-                            Text(
-                                text = savedProfilesCount.toString(),
-                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                fontWeight = FontWeight.Bold,
-                                color = colors.accentGold,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(RoundedCornerShape(9.dp))
+                                            .background(colors.accentGold.copy(alpha = if (colors.isDark) 0.14f else 0.10f)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Bookmark,
+                                            contentDescription = null,
+                                            tint = colors.accentGold,
+                                            modifier = Modifier.size(17.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = t(lang, "SAVED CHARTS", "சேமித்த ஜாதகங்கள்"),
+                                        style = MaterialTheme.typography.titleSmall.copy(
+                                            fontFamily = titleFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
+                                        ),
+                                        color = colors.textPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                                if (savedProfilesCount > 0) {
+                                    Surface(
+                                        shape = RoundedCornerShape(999.dp),
+                                        color = colors.accentGold.copy(alpha = 0.16f)
+                                    ) {
+                                        Text(
+                                            text = savedProfilesCount.toString(),
+                                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                            fontWeight = FontWeight.Bold,
+                                            color = colors.accentGold,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+                            }
                         }
+
+                        Spacer(Modifier.height(16.dp))
+
+                        // Restrained luxury colophon signature left-aligned with menu cards
+                        Text(
+                            text = "CRAFTED BY TEJASH",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = PlusJakartaSansFontFamily,
+                                fontSize = 10.sp,
+                                lineHeight = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                letterSpacing = 2.2.sp
+                            ),
+                            color = colors.textPrimary.copy(alpha = 0.38f),
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+                        )
                     }
                 }
             }
-
-            // Minimum 16.dp breathing room above signature, expanding smoothly on tall screens
-            Spacer(Modifier.height(16.dp))
-            Spacer(Modifier.weight(1f))
-
-            // Restrained luxury colophon signature left-aligned with menu cards
-            Text(
-                text = "CRAFTED BY TEJASH",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontFamily = PlusJakartaSansFontFamily,
-                    fontSize = 10.sp,
-                    lineHeight = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 2.2.sp
-                ),
-                color = colors.textPrimary.copy(alpha = 0.38f),
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.padding(start = 2.dp, bottom = 12.dp)
-            )
         }
     }
 }
@@ -634,7 +652,7 @@ fun BirthInputsCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -671,9 +689,9 @@ fun BirthInputsCard(
                         modifier = Modifier.testTag("birth_details_age_badge")
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Cake,
@@ -837,17 +855,13 @@ fun BirthInputsCard(
                         )
                     },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                         fontFeatureSettings = "tnum"
                     ),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colors.accentGold,
-                        unfocusedBorderColor = colors.border,
-                        focusedTextColor = colors.textPrimary,
-                        unfocusedTextColor = colors.textPrimary
-                    ),
+                    colors = jyotishFilledTextFieldColors(colors),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("latitude_input")
@@ -867,17 +881,13 @@ fun BirthInputsCard(
                         )
                     },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                         fontFeatureSettings = "tnum"
                     ),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colors.accentGold,
-                        unfocusedBorderColor = colors.border,
-                        focusedTextColor = colors.textPrimary,
-                        unfocusedTextColor = colors.textPrimary
-                    ),
+                    colors = jyotishFilledTextFieldColors(colors),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("longitude_input")
@@ -1081,6 +1091,8 @@ private fun ExactTimePickerDialog(
                     onValueChange = { hText = it.filter(Char::isDigit).take(2) },
                     label = { Text(t(lang, "HH", "மணி")) },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = jyotishFilledTextFieldColors(colors),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
                 )
@@ -1089,6 +1101,8 @@ private fun ExactTimePickerDialog(
                     onValueChange = { mText = it.filter(Char::isDigit).take(2) },
                     label = { Text(t(lang, "MM", "நிமி")) },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = jyotishFilledTextFieldColors(colors),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
                 )
@@ -1097,6 +1111,8 @@ private fun ExactTimePickerDialog(
                     onValueChange = { sText = it.filter(Char::isDigit).take(2) },
                     label = { Text(t(lang, "SS", "வினா")) },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = jyotishFilledTextFieldColors(colors),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
                 )

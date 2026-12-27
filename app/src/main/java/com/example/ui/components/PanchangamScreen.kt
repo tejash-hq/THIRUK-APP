@@ -78,6 +78,7 @@ import com.example.ui.BilingualStrings.capsIfEn
 import com.example.ui.BilingualStrings.t
 import com.example.ui.PanchangamUiState
 import com.example.ui.theme.LocalJyotishColors
+import com.example.ui.theme.cardHairlineBorder
 import com.example.ui.theme.grahaPillPalette
 import java.util.Calendar
 import java.util.TimeZone
@@ -102,7 +103,7 @@ fun PanchangamDateAndCityCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("panchangam_date_city_card")
@@ -305,8 +306,8 @@ fun PanchangamDateAndCityCard(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
@@ -444,7 +445,7 @@ fun PanchangamLiveHoraBannerCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("panchangam_hora_card")
@@ -534,8 +535,8 @@ fun PanchangamLiveHoraBannerCard(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -677,7 +678,7 @@ private fun HoraSectionHeader(isDay: Boolean, title: String, lang: AppLanguage) 
         Icon(
             imageVector = if (isDay) Icons.Default.WbSunny else Icons.Default.NightsStay,
             contentDescription = null,
-            tint = if (isDay) colors.accentGold else colors.accentIndigo,
+            tint = if (isDay) colors.accentGold else colors.textSecondary,
             modifier = Modifier.size(15.dp)
         )
         Text(
@@ -784,7 +785,7 @@ fun PanchangamFiveLimbsCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("panchangam_five_limbs_card")
@@ -994,7 +995,7 @@ fun PanchangamDailyTimingsCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("panchangam_daily_timings_card")

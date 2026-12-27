@@ -66,6 +66,8 @@ import com.example.ui.StudyChartsUiState
 import com.example.ui.theme.LocalJyotishColors
 import com.example.ui.theme.ArrakisDisplayFontFamily
 import com.example.ui.theme.DuneTamilFontFamily
+import com.example.ui.theme.cardHairlineBorder
+import com.example.ui.theme.jyotishFilledTextFieldColors
 import java.util.Locale
 
 private val RoddenGold = Color(0xFFF59E0B)
@@ -346,7 +348,7 @@ fun StudyChartsFilterHeaderCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("study_charts_header_card")
@@ -407,12 +409,8 @@ fun StudyChartsFilterHeaderCard(
                     }
                 },
                 singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = colors.accentGold,
-                    unfocusedBorderColor = colors.border,
-                    focusedTextColor = colors.textPrimary,
-                    unfocusedTextColor = colors.textPrimary
-                ),
+                shape = RoundedCornerShape(12.dp),
+                colors = jyotishFilledTextFieldColors(colors),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("study_charts_search_input")
@@ -649,7 +647,7 @@ fun StudyChartItemCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
@@ -914,7 +912,7 @@ fun StudyChartsLoadingCard(lang: AppLanguage) {
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -953,7 +951,7 @@ fun StudyChartsEmptyResultCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

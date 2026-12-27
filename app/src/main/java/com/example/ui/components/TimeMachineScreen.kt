@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -84,7 +85,10 @@ import com.example.ui.TimeMachineUiState
 import com.example.ui.emptyImmutableList
 import com.example.ui.toImmutableList
 import com.example.ui.theme.LocalJyotishColors
+import com.example.ui.theme.cardHairlineBorder
+import com.example.ui.theme.chartHairlineColor
 import com.example.ui.theme.grahaPillPalette
+import com.example.ui.theme.jyotishFilledTextFieldColors
 
 @Immutable
 private data class SandboxDrawCache(
@@ -109,8 +113,8 @@ fun TimeMachineSandboxCard(
     val drawCache = remember(density) {
         with(density) {
             SandboxDrawCache(
-                cellBorderStroke = Stroke(width = 1.dp.toPx()),
-                lagnaStrokeWidthPx = 1.5.dp.toPx()
+                cellBorderStroke = Stroke(width = 0.5.dp.toPx()),
+                lagnaStrokeWidthPx = 1.25.dp.toPx()
             )
         }
     }
@@ -129,7 +133,7 @@ fun TimeMachineSandboxCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -309,7 +313,7 @@ fun TimeMachineSandboxCard(
                     .aspectRatio(1f)
                     .graphicsLayer()
                     .clip(RoundedCornerShape(10.dp))
-                    .border(1.5.dp, colors.accentIndigo.copy(alpha = 0.65f), RoundedCornerShape(10.dp))
+                    .border(0.8.dp, colors.accentGold.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
                     .background(colors.background)
                     .testTag("sandbox_rasi_grid")
             ) {
@@ -373,7 +377,7 @@ fun TimeMachineSandboxCard(
                                 .weight(2f)
                                 .fillMaxHeight()
                                 .background(colors.elevated.copy(alpha = 0.65f))
-                                .border(0.5.dp, colors.border)
+                                .border(0.5.dp, colors.chartHairlineColor())
                                 .padding(12.dp),
                             contentAlignment = Alignment.Center
                         ) {
@@ -422,8 +426,8 @@ fun TimeMachineSandboxCard(
                                 Text(
                                     text = state.tmLocation.name,
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.accentIndigo
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.textSecondary
                                 )
                             }
                         }
@@ -504,7 +508,7 @@ fun TimeMachineControlsCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -530,17 +534,13 @@ fun TimeMachineControlsCard(
                         )
                     },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                         fontFeatureSettings = "tnum"
                     ),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colors.accentGold,
-                        unfocusedBorderColor = colors.border,
-                        focusedTextColor = colors.textPrimary,
-                        unfocusedTextColor = colors.textPrimary
-                    ),
+                    colors = jyotishFilledTextFieldColors(colors),
                     modifier = Modifier
                         .weight(0.85f)
                         .testTag("tm_start_year_input")
@@ -557,17 +557,13 @@ fun TimeMachineControlsCard(
                         )
                     },
                     singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                         fontFeatureSettings = "tnum"
                     ),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colors.accentGold,
-                        unfocusedBorderColor = colors.border,
-                        focusedTextColor = colors.textPrimary,
-                        unfocusedTextColor = colors.textPrimary
-                    ),
+                    colors = jyotishFilledTextFieldColors(colors),
                     modifier = Modifier
                         .weight(0.85f)
                         .testTag("tm_end_year_input")
@@ -812,7 +808,7 @@ fun TimeMachineResultsHeaderCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("tm_results_card")
@@ -884,7 +880,7 @@ fun TimeMachineMatchRowItem(
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = colors.card,
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -972,15 +968,16 @@ private fun SandboxRasiCell(
 ) {
     val colors = LocalJyotishColors.current
     val highlightTarget = selectedPoolGraha != null
+    val cellHairline = colors.chartHairlineColor()
 
     Box(
         modifier = modifier
             .background(
-                if (highlightTarget) colors.accentIndigo.copy(alpha = if (colors.isDark) 0.10f else 0.06f)
+                if (highlightTarget) colors.accentGold.copy(alpha = if (colors.isDark) 0.08f else 0.05f)
                 else colors.card
             )
             .drawBehind {
-                drawRect(color = colors.border, style = drawCache.cellBorderStroke)
+                drawRect(color = cellHairline, style = drawCache.cellBorderStroke)
                 if (isLagna) {
                     val d1 = size.minDimension * 0.22f
                     val d2 = size.minDimension * 0.34f
@@ -1033,29 +1030,33 @@ private fun SandboxRasiCell(
             ) {
                 bodies.items.forEach { g ->
                     key(g) {
-                        val pal = grahaPillPalette(g, colors.isDark)
                         Row(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(5.dp))
-                                .background(pal.container)
-                                .border(0.8.dp, pal.border, RoundedCornerShape(5.dp))
+                                .background(colors.elevated)
                                 .clickable { onSelectForMove(g) }
                                 .padding(horizontal = hPad, vertical = vPad),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            horizontalArrangement = Arrangement.spacedBy(2.5.dp)
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(4.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(g.badgeColorHex))
+                            )
                             Text(
                                 text = g.shortLabel(lang),
                                 fontSize = fontSize,
                                 lineHeight = (fontSize.value + 1.5f).sp,
-                                fontWeight = FontWeight.Bold,
-                                color = pal.content,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.textPrimary,
                                 maxLines = 1
                             )
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Remove ${g.enName}",
-                                tint = pal.content,
+                                tint = colors.textSecondary,
                                 modifier = Modifier
                                     .size(if (count <= 2) 12.dp else 10.dp)
                                     .clickable { onRemoveGraha(g) }

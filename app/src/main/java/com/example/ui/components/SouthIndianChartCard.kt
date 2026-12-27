@@ -88,6 +88,8 @@ import com.example.ui.emptyImmutableList
 import com.example.ui.emptyImmutableMap
 import com.example.ui.theme.LocalJyotishColors
 import com.example.ui.theme.NotoSansTamilFontFamily
+import com.example.ui.theme.cardHairlineBorder
+import com.example.ui.theme.chartHairlineColor
 import com.example.ui.theme.grahaPillPalette
 
 /**
@@ -132,8 +134,8 @@ fun SouthIndianChartCard(
             val drishtiDash = PathEffect.dashPathEffect(floatArrayOf(10f, 6f), 0f)
             val transitDash = PathEffect.dashPathEffect(floatArrayOf(5f, 3f), 0f)
             ChartDrawCache(
-                cellBorderStroke = Stroke(width = 1.dp.toPx()),
-                lagnaStrokeWidthPx = 1.5.dp.toPx(),
+                cellBorderStroke = Stroke(width = 0.5.dp.toPx()),
+                lagnaStrokeWidthPx = 1.25.dp.toPx(),
                 drishtiInsetPx = 2.dp.toPx(),
                 drishtiCornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
                 drishtiSourceStroke = Stroke(width = 2.2.dp.toPx()),
@@ -173,7 +175,7 @@ fun SouthIndianChartCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        border = BorderStroke(1.dp, colors.border),
+        border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -224,7 +226,7 @@ fun SouthIndianChartCard(
                 Box {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = colors.accentIndigo.copy(alpha = if (colors.isDark) 0.18f else 0.11f),
+                        color = colors.elevated,
                         modifier = Modifier
                             .height(36.dp)
                             .testTag("varga_dropdown")
@@ -247,7 +249,7 @@ fun SouthIndianChartCard(
                             Icon(
                                 imageVector = Icons.Default.KeyboardArrowDown,
                                 contentDescription = "Select Divisional Chart",
-                                tint = colors.accentIndigo,
+                                tint = colors.accentGold,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -317,7 +319,7 @@ fun SouthIndianChartCard(
                     .aspectRatio(1f)
                     .graphicsLayer()
                     .clip(RoundedCornerShape(10.dp))
-                    .border(1.5.dp, colors.accentGold.copy(alpha = 0.65f), RoundedCornerShape(10.dp))
+                    .border(0.8.dp, colors.accentGold.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
                     .background(colors.background)
                     .testTag("south_indian_rasi_grid")
             ) {
@@ -388,17 +390,17 @@ fun SouthIndianChartCard(
                                 .weight(2f)
                                 .fillMaxHeight()
                                 .background(colors.elevated.copy(alpha = 0.65f))
-                                .border(0.5.dp, colors.border)
+                                .border(0.5.dp, colors.chartHairlineColor())
                                 .clickable(enabled = hasTopFloatingPill) {
                                     if (activeDrishti != null) onClearDrishti() else onClearDashaSpotlight()
                                 }
-                                .padding(12.dp)
+                                .padding(16.dp)
                                 .testTag("chart_center_courtyard")
                         ) {
                             Column(
                                 modifier = Modifier.align(Alignment.Center),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
                                     text = state.selectedVarga.title(lang),
@@ -429,7 +431,7 @@ fun SouthIndianChartCard(
                                 Text(
                                     text = if (lang == AppLanguage.TA) state.ayanamsa.taShort else state.ayanamsa.enShort,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = colors.accentIndigo,
+                                    color = colors.textSecondary,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 if (state.selectedVarga == VargaType.D1 && !hasTopFloatingPill) {
@@ -448,7 +450,9 @@ fun SouthIndianChartCard(
                                 visible = activeDrishti != null,
                                 enter = fadeIn(),
                                 exit = fadeOut(),
-                                modifier = Modifier.align(Alignment.TopCenter)
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 4.dp)
                             ) {
                                 activeDrishti?.let { g ->
                                     val pillPal = grahaPillPalette(g, colors.isDark)
@@ -503,7 +507,9 @@ fun SouthIndianChartCard(
                                 visible = activeSpotlight != null,
                                 enter = fadeIn(),
                                 exit = fadeOut(),
-                                modifier = Modifier.align(Alignment.TopCenter)
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .padding(top = 4.dp)
                             ) {
                                 activeSpotlight?.let { spot ->
                                     val relCol = Color(spot.relationColorHex)
@@ -528,7 +534,7 @@ fun SouthIndianChartCard(
                                                     fontSize = 9.5.sp,
                                                     letterSpacing = if (lang == AppLanguage.EN) 0.5.sp else 0.sp
                                                 ),
-                                                fontWeight = FontWeight.ExtraBold,
+                                                fontWeight = FontWeight.Bold,
                                                 color = relCol,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
@@ -634,11 +640,12 @@ private fun RasiCell(
     val isMdOwned = activeSpotlight != null && rasiIndex in activeSpotlight.mdOwnedRasis.set
     val isBdOwned = activeSpotlight != null && rasiIndex in activeSpotlight.bdOwnedRasis.set
 
+    val cellHairline = colors.chartHairlineColor()
     val cellBg = when {
         isDrishtiSource -> drishtiColor.copy(alpha = if (colors.isDark) 0.16f else 0.12f)
         isDrishtiTarget -> drishtiColor.copy(alpha = if (colors.isDark) 0.11f else 0.08f)
         isMdOwned -> colors.accentGold.copy(alpha = if (colors.isDark) 0.10f else 0.06f)
-        isBdOwned -> colors.accentIndigo.copy(alpha = if (colors.isDark) 0.10f else 0.06f)
+        isBdOwned -> colors.textPrimary.copy(alpha = if (colors.isDark) 0.07f else 0.04f)
         else -> colors.card
     }
 
@@ -648,7 +655,7 @@ private fun RasiCell(
             .alpha(if (isDimmed) 0.7f else 1f)
             .drawBehind {
                 drawRect(
-                    color = colors.border,
+                    color = cellHairline,
                     style = drawCache.cellBorderStroke
                 )
                 if (isLagna) {
@@ -671,14 +678,13 @@ private fun RasiCell(
                     )
                 }
             }
-            .padding(4.dp)
+            .padding(6.dp)
     ) {
         // House number (1–12) anchored at bottom-left, followed by MD/BD ownership dots when D1 Spotlight is active
         val houseNumber = ((rasiIndex - lagnaRasiIndex + 12) % 12) + 1
         Row(
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 2.dp, bottom = 1.dp),
+                .align(Alignment.BottomStart),
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -707,7 +713,7 @@ private fun RasiCell(
                     modifier = Modifier
                         .size(6.dp)
                         .clip(CircleShape)
-                        .background(colors.accentIndigo)
+                        .background(colors.textSecondary)
                 )
             }
         }
@@ -717,7 +723,7 @@ private fun RasiCell(
             style = MaterialTheme.typography.titleSmall.copy(
                 fontFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else MaterialTheme.typography.titleSmall.fontFamily,
                 fontSize = if (lang == AppLanguage.TA) 7.5.sp else 8.sp,
-                lineHeight = 9.5.sp,
+                lineHeight = if (lang == AppLanguage.TA) 11.5.sp else 9.5.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = if (lang == AppLanguage.EN) 0.55.sp else 0.sp
             ),
@@ -748,7 +754,7 @@ private fun RasiCell(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = 14.dp),
+                .padding(top = 12.dp),
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -758,9 +764,10 @@ private fun RasiCell(
                     .fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
+                val pillGap = if (count <= 2) 4.dp else 2.dp
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
+                    horizontalArrangement = Arrangement.spacedBy(pillGap, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(pillGap, Alignment.CenterVertically)
                 ) {
                     bodies.items.forEach { pos ->
                         key(pos.graha) {
@@ -777,12 +784,13 @@ private fun RasiCell(
                                 null
                             }
                             val isSpotlightParticipant = spotTag != null
-                            val pillAlpha = if (activeSpotlight != null && !isSpotlightParticipant) 0.38f else 1f
+                            val pillAlpha = if (activeSpotlight != null && !isSpotlightParticipant) 0.35f else 1f
                             val spotGlowColor = when {
                                 activeSpotlight?.mdLord == pos.graha -> colors.accentGold
-                                activeSpotlight?.bdLord == pos.graha -> colors.accentIndigo
+                                activeSpotlight?.bdLord == pos.graha -> colors.textPrimary.copy(alpha = 0.85f)
                                 else -> Color(0xFF10B981)
                             }
+                            val hasActivePill = isSelectedDrishti || isSpotlightParticipant
 
                             val label = pos.graha.shortLabel(lang) +
                                 if (pos.isRetrograde) BilingualStrings.retroShort(lang) else ""
@@ -790,39 +798,48 @@ private fun RasiCell(
                                 modifier = Modifier
                                     .alpha(pillAlpha)
                                     .clip(RoundedCornerShape(5.dp))
-                                    .background(
-                                        when {
-                                            isSelectedDrishti -> Color(pos.graha.badgeColorHex)
-                                            isSpotlightParticipant -> spotGlowColor.copy(alpha = if (colors.isDark) 0.28f else 0.18f)
-                                            else -> pal.container
+                                    .then(
+                                        if (hasActivePill) {
+                                            Modifier
+                                                .background(
+                                                    if (isSelectedDrishti) Color(pos.graha.badgeColorHex).copy(alpha = if (colors.isDark) 0.28f else 0.18f)
+                                                    else spotGlowColor.copy(alpha = if (colors.isDark) 0.18f else 0.11f)
+                                                )
+                                                .border(
+                                                    width = if (isSpotlightParticipant) 1.dp else 0.9.dp,
+                                                    color = if (isSpotlightParticipant) spotGlowColor.copy(alpha = 0.78f) else pal.border,
+                                                    shape = RoundedCornerShape(5.dp)
+                                                )
+                                        } else {
+                                            Modifier
                                         }
-                                    )
-                                    .border(
-                                        width = when {
-                                            isSpotlightParticipant -> 1.5.dp
-                                            isSelectedDrishti -> 1.2.dp
-                                            else -> 0.8.dp
-                                        },
-                                        color = if (isSpotlightParticipant) spotGlowColor else pal.border,
-                                        shape = RoundedCornerShape(5.dp)
                                     )
                                     .clickable(enabled = pos.graha.isPhysicalDrishti) {
                                         onTapGraha(pos.graha)
                                     }
-                                    .padding(horizontal = hPad, vertical = vPad)
+                                    .padding(
+                                        horizontal = if (hasActivePill) hPad else (hPad - 1.dp).coerceAtLeast(2.dp),
+                                        vertical = if (hasActivePill) vPad else (vPad - 0.5.dp).coerceAtLeast(1.dp)
+                                    )
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(if (count <= 2) 3.5.dp else 2.5.dp)
                                 ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(4.5.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(pos.graha.badgeColorHex))
+                                    )
                                     Text(
                                         text = label,
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontSize = fontSize,
                                             lineHeight = (fontSize.value + 1.5f).sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.SemiBold
                                         ),
-                                        color = if (isSelectedDrishti) Color.White else pal.content,
+                                        color = colors.textPrimary,
                                         maxLines = 1
                                     )
                                     if (spotTag != null) {
@@ -830,7 +847,7 @@ private fun RasiCell(
                                             text = spotTag,
                                             fontSize = 7.sp,
                                             lineHeight = 8.sp,
-                                            fontWeight = FontWeight.Black,
+                                            fontWeight = FontWeight.SemiBold,
                                             color = spotGlowColor,
                                             maxLines = 1,
                                             softWrap = false

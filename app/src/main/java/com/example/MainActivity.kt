@@ -601,6 +601,7 @@ private fun Mode1BirthChartLazyList(
     }
 
     val horizontalMargin = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
+    val sectionGap = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 20.dp
 
     LazyColumn(
         state = lazyListState,
@@ -608,10 +609,10 @@ private fun Mode1BirthChartLazyList(
             .fillMaxWidth()
             .widthIn(max = 840.dp),
         contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         item(key = "birth_inputs", contentType = "birth_inputs") {
-            Box(modifier = Modifier.padding(bottom = 8.dp)) {
+            Box(modifier = Modifier.padding(bottom = sectionGap)) {
                 BirthInputsSection(
                     viewModel = viewModel,
                     lang = lang,
@@ -621,7 +622,7 @@ private fun Mode1BirthChartLazyList(
         }
 
         item(key = "south_indian_chart", contentType = "south_indian_chart") {
-            Box(modifier = Modifier.padding(bottom = 8.dp)) {
+            Box(modifier = Modifier.padding(bottom = sectionGap)) {
                 SouthIndianChartSection(
                     viewModel = viewModel,
                     lang = lang,
@@ -631,7 +632,7 @@ private fun Mode1BirthChartLazyList(
         }
 
         item(key = "planetary_table", contentType = "planetary_table") {
-            Box(modifier = Modifier.padding(bottom = 8.dp)) {
+            Box(modifier = Modifier.padding(bottom = sectionGap)) {
                 PlanetaryTableSection(
                     viewModel = viewModel,
                     lang = lang
@@ -640,7 +641,7 @@ private fun Mode1BirthChartLazyList(
         }
 
         item(key = "major_transits", contentType = "major_transits") {
-            Box(modifier = Modifier.padding(bottom = 8.dp)) {
+            Box(modifier = Modifier.padding(bottom = sectionGap)) {
                 MajorTransitsSection(
                     viewModel = viewModel,
                     lang = lang
@@ -649,11 +650,13 @@ private fun Mode1BirthChartLazyList(
         }
 
         item(key = "dasha_header", contentType = "dasha_header") {
-            DashaHeaderSection(
-                viewModel = viewModel,
-                dashaState = dashaState,
-                lang = lang
-            )
+            Box(modifier = Modifier.padding(bottom = 12.dp)) {
+                DashaHeaderSection(
+                    viewModel = viewModel,
+                    dashaState = dashaState,
+                    lang = lang
+                )
+            }
         }
 
         // Virtualized flat Dasha hierarchy (Mahadasha -> Bhukti -> Antaram -> Sookshma -> Prana)
@@ -662,15 +665,17 @@ private fun Mode1BirthChartLazyList(
             key = { it.id },
             contentType = { "dasha_row" }
         ) { row ->
-            DashaFlatRowItem(
-                row = row,
-                lang = lang,
-                onToggleNode = viewModel::toggleDashaNode
-            )
+            Box(modifier = Modifier.padding(bottom = 8.dp)) {
+                DashaFlatRowItem(
+                    row = row,
+                    lang = lang,
+                    onToggleNode = viewModel::toggleDashaNode
+                )
+            }
         }
 
         item(key = "bottom_spacer", contentType = "spacer") {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(32.dp))
         }
     }
 }
@@ -710,6 +715,7 @@ private fun Mode4PanchangamLazyList(
     }
 
     val horizontalMargin = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
+    val sectionGap = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 20.dp
 
     LazyColumn(
         state = lazyListState,
@@ -717,7 +723,7 @@ private fun Mode4PanchangamLazyList(
             .fillMaxWidth()
             .widthIn(max = 840.dp),
         contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(sectionGap)
     ) {
         item(key = "panchangam_date_city", contentType = "panchangam_date_city") {
             PanchangamDateAndCityCard(
@@ -764,7 +770,7 @@ private fun Mode4PanchangamLazyList(
         }
 
         item(key = "panchangam_bottom_spacer", contentType = "spacer") {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(32.dp))
         }
     }
 }
@@ -781,6 +787,7 @@ private fun Mode2TimeMachineLazyList(
     val lazyListState = rememberLazyListState()
 
     val horizontalMargin = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
+    val sectionGap = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 20.dp
 
     LazyColumn(
         state = lazyListState,
@@ -788,7 +795,7 @@ private fun Mode2TimeMachineLazyList(
             .fillMaxWidth()
             .widthIn(max = 840.dp),
         contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(sectionGap)
     ) {
         item(key = "tm_sandbox", contentType = "tm_sandbox") {
             TimeMachineSandboxCard(
@@ -836,7 +843,7 @@ private fun Mode2TimeMachineLazyList(
         }
 
         item(key = "tm_bottom_spacer", contentType = "spacer") {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(32.dp))
         }
     }
 }
@@ -858,6 +865,7 @@ private fun Mode3PoruthamLazyList(
     }
 
     val horizontalMargin = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
+    val sectionGap = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 20.dp
 
     LazyColumn(
         state = lazyListState,
@@ -865,7 +873,7 @@ private fun Mode3PoruthamLazyList(
             .fillMaxWidth()
             .widthIn(max = 840.dp),
         contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(sectionGap)
     ) {
         item(key = "porutham_inputs", contentType = "porutham_inputs") {
             PoruthamInputsSection(
@@ -938,7 +946,7 @@ private fun Mode3PoruthamLazyList(
         }
 
         item(key = "porutham_bottom_spacer", contentType = "spacer") {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(32.dp))
         }
     }
 }
@@ -956,6 +964,7 @@ private fun Mode5StudyChartsLazyList(
     val studyState by viewModel.studyChartsState.collectAsStateWithLifecycle()
 
     val horizontalMargin = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
+    val sectionGap = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 20.dp
 
     LazyColumn(
         state = lazyListState,
@@ -963,7 +972,7 @@ private fun Mode5StudyChartsLazyList(
             .fillMaxWidth()
             .widthIn(max = 840.dp),
         contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(sectionGap)
     ) {
         item(key = "study_filter_header", contentType = "study_filter_header") {
             StudyChartsFilterHeaderCard(
@@ -1002,7 +1011,7 @@ private fun Mode5StudyChartsLazyList(
         }
 
         item(key = "study_bottom_spacer", contentType = "spacer") {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(32.dp))
         }
     }
 }

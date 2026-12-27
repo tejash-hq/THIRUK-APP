@@ -31,7 +31,7 @@ fun resolvePaletteSpec(palette: ThemePalette, isDark: Boolean): PaletteSpec = wh
             accentPrimary = Color(0xFFF59E0B),
             accentSecondary = Color(0xFF818CF8),
             onAccentPrimary = Color(0xFF0B0F19),
-            lagnaStroke = Color(0xFF22D3EE)
+            lagnaStroke = Color(0xFFF59E0B)
         )
     } else {
         PaletteSpec(
@@ -44,7 +44,7 @@ fun resolvePaletteSpec(palette: ThemePalette, isDark: Boolean): PaletteSpec = wh
             accentPrimary = Color(0xFFD97706),
             accentSecondary = Color(0xFF4338CA),
             onAccentPrimary = Color.White,
-            lagnaStroke = Color(0xFF0891B2)
+            lagnaStroke = Color(0xFFD97706)
         )
     }
 
@@ -59,7 +59,7 @@ fun resolvePaletteSpec(palette: ThemePalette, isDark: Boolean): PaletteSpec = wh
             accentPrimary = Color(0xFFFB923C),
             accentSecondary = Color(0xFFF87171),
             onAccentPrimary = Color(0xFF140C0B),
-            lagnaStroke = Color(0xFFFBBF24)
+            lagnaStroke = Color(0xFFFB923C)
         )
     } else {
         PaletteSpec(
@@ -72,7 +72,7 @@ fun resolvePaletteSpec(palette: ThemePalette, isDark: Boolean): PaletteSpec = wh
             accentPrimary = Color(0xFFEA580C),
             accentSecondary = Color(0xFFDC2626),
             onAccentPrimary = Color.White,
-            lagnaStroke = Color(0xFFC2410C)
+            lagnaStroke = Color(0xFFEA580C)
         )
     }
 
@@ -87,7 +87,7 @@ fun resolvePaletteSpec(palette: ThemePalette, isDark: Boolean): PaletteSpec = wh
             accentPrimary = Color(0xFF10B981),
             accentSecondary = Color(0xFF2DD4BF),
             onAccentPrimary = Color(0xFF051A13),
-            lagnaStroke = Color(0xFF34D399)
+            lagnaStroke = Color(0xFF10B981)
         )
     } else {
         PaletteSpec(
@@ -100,7 +100,7 @@ fun resolvePaletteSpec(palette: ThemePalette, isDark: Boolean): PaletteSpec = wh
             accentPrimary = Color(0xFF059669),
             accentSecondary = Color(0xFF0D9488),
             onAccentPrimary = Color.White,
-            lagnaStroke = Color(0xFF0F766E)
+            lagnaStroke = Color(0xFF059669)
         )
     }
 
@@ -115,7 +115,7 @@ fun resolvePaletteSpec(palette: ThemePalette, isDark: Boolean): PaletteSpec = wh
             accentPrimary = Color(0xFF3B82F6),
             accentSecondary = Color(0xFF22D3EE),
             onAccentPrimary = Color.White,
-            lagnaStroke = Color(0xFF38BDF8)
+            lagnaStroke = Color(0xFF3B82F6)
         )
     } else {
         PaletteSpec(
@@ -128,7 +128,7 @@ fun resolvePaletteSpec(palette: ThemePalette, isDark: Boolean): PaletteSpec = wh
             accentPrimary = Color(0xFF2563EB),
             accentSecondary = Color(0xFF0891B2),
             onAccentPrimary = Color.White,
-            lagnaStroke = Color(0xFF0284C7)
+            lagnaStroke = Color(0xFF2563EB)
         )
     }
 
@@ -143,7 +143,7 @@ fun resolvePaletteSpec(palette: ThemePalette, isDark: Boolean): PaletteSpec = wh
             accentPrimary = Color(0xFFA855F7),
             accentSecondary = Color(0xFFF472B6),
             onAccentPrimary = Color.White,
-            lagnaStroke = Color(0xFFE879F9)
+            lagnaStroke = Color(0xFFA855F7)
         )
     } else {
         PaletteSpec(
@@ -156,7 +156,7 @@ fun resolvePaletteSpec(palette: ThemePalette, isDark: Boolean): PaletteSpec = wh
             accentPrimary = Color(0xFF7C3AED),
             accentSecondary = Color(0xFFDB2777),
             onAccentPrimary = Color.White,
-            lagnaStroke = Color(0xFF9333EA)
+            lagnaStroke = Color(0xFF7C3AED)
         )
     }
 }

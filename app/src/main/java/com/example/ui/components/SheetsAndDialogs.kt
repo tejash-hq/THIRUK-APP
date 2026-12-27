@@ -91,6 +91,7 @@ import com.example.ui.BilingualStrings.t
 import com.example.ui.ImmutableList
 import com.example.ui.ImmutableMap
 import com.example.ui.theme.LocalJyotishColors
+import com.example.ui.theme.jyotishFilledTextFieldColors
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,23 +118,18 @@ fun CitySearchBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
                 text = t(lang, "Search Worldwide Birth City", "பிறந்த ஊர் தேடல் (உலகளாவிய)"),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = colors.textPrimary
             )
 
             val searchInteractionSource = remember { MutableInteractionSource() }
-            val searchColors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colors.accentGold,
-                unfocusedBorderColor = colors.border,
-                focusedTextColor = colors.textPrimary,
-                unfocusedTextColor = colors.textPrimary
-            )
+            val searchColors = jyotishFilledTextFieldColors(colors)
             BasicTextField(
                 value = query,
                 onValueChange = onQueryChange,
@@ -223,7 +219,7 @@ fun CitySearchBottomSheet(
                         Text(
                             text = caps(lang, "Global Hubs", "உலகளாவிய நகரங்கள்"),
                             style = MaterialTheme.typography.labelMedium.copy(letterSpacing = capsSpacing),
-                            color = colors.accentIndigo,
+                            color = colors.textSecondary,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(vertical = 4.dp)
                         )
@@ -281,7 +277,7 @@ private fun CityRowItem(
                 Icon(
                     imageVector = if (isGlobal) Icons.Default.Public else Icons.Default.LocationCity,
                     contentDescription = null,
-                    tint = if (isGlobal) colors.accentIndigo else colors.accentGold,
+                    tint = if (isGlobal) colors.textSecondary else colors.accentGold,
                     modifier = Modifier.size(18.dp)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -373,13 +369,13 @@ fun SavedProfilesBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
                 text = t(lang, "Saved Charts & Profiles", "சேமிக்கப்பட்ட ஜாதகங்கள்"),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = colors.textPrimary
             )
 
@@ -426,12 +422,15 @@ fun SavedProfilesBottomSheet(
                         )
                     }
 
-                    OutlinedButton(
+                    Button(
                         onClick = {
                             restoreLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                         },
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                        border = BorderStroke(1.dp, colors.accentIndigo.copy(alpha = 0.65f)),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.elevated,
+                            contentColor = colors.textPrimary
+                        ),
                         modifier = Modifier
                             .weight(1f)
                             .height(38.dp)
@@ -440,7 +439,7 @@ fun SavedProfilesBottomSheet(
                         Icon(
                             imageVector = Icons.Default.FileDownload,
                             contentDescription = null,
-                            tint = colors.accentIndigo,
+                            tint = colors.accentGold,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.width(5.dp))
@@ -448,7 +447,7 @@ fun SavedProfilesBottomSheet(
                             text = t(lang, "Restore (.json)", "மீட்டெடு"),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = colors.accentIndigo,
+                            color = colors.textPrimary,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -470,6 +469,8 @@ fun SavedProfilesBottomSheet(
                             onValueChange = { newName = it },
                             label = { Text(t(lang, "Profile Name", "பெயர்")) },
                             singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = jyotishFilledTextFieldColors(colors),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("profile_name_input")
@@ -479,6 +480,8 @@ fun SavedProfilesBottomSheet(
                             onValueChange = { newNotes = it },
                             label = { Text(t(lang, "Optional Notes", "குறிப்புகள் (விருப்பம்)")) },
                             singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = jyotishFilledTextFieldColors(colors),
                             modifier = Modifier.fillMaxWidth()
                         )
                         Button(
@@ -564,12 +567,8 @@ fun SavedProfilesBottomSheet(
                         }
                     },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colors.accentGold,
-                        unfocusedBorderColor = colors.border,
-                        focusedTextColor = colors.textPrimary,
-                        unfocusedTextColor = colors.textPrimary
-                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = jyotishFilledTextFieldColors(colors),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("saved_profiles_search_input")
@@ -634,7 +633,7 @@ fun SavedProfilesBottomSheet(
                                         IconButton(
                                             onClick = { onTogglePinProfile(profile.id) },
                                             modifier = Modifier
-                                                .size(38.dp)
+                                                .size(40.dp)
                                                 .testTag("pin_profile_${profile.id}")
                                         ) {
                                             Icon(
@@ -688,7 +687,7 @@ fun SavedProfilesBottomSheet(
                                             Text(
                                                 text = profile.notes,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = colors.accentIndigo,
+                                                color = colors.textSecondary,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -698,18 +697,18 @@ fun SavedProfilesBottomSheet(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             IconButton(
                                                 onClick = { editingProfile = profile },
-                                                modifier = Modifier.size(38.dp)
+                                                modifier = Modifier.size(40.dp)
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.Edit,
                                                     contentDescription = "Rename or update profile",
-                                                    tint = colors.accentIndigo,
+                                                    tint = colors.textSecondary,
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                             }
                                             IconButton(
                                                 onClick = { onDeleteProfile(profile.id) },
-                                                modifier = Modifier.size(38.dp)
+                                                modifier = Modifier.size(40.dp)
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.Delete,
@@ -741,7 +740,7 @@ fun SavedProfilesBottomSheet(
                 Text(
                     text = t(lang, "Rename / Update Profile", "பெயர் மாற்றம் / புதுப்பி"),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = colors.textPrimary
                 )
             },
@@ -751,13 +750,17 @@ fun SavedProfilesBottomSheet(
                         value = editName,
                         onValueChange = { editName = it },
                         label = { Text(t(lang, "Profile Name", "பெயர்")) },
-                        singleLine = true
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = jyotishFilledTextFieldColors(colors)
                     )
                     OutlinedTextField(
                         value = editNotes,
                         onValueChange = { editNotes = it },
                         label = { Text(t(lang, "Notes", "குறிப்புகள்")) },
-                        singleLine = true
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = jyotishFilledTextFieldColors(colors)
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
@@ -821,7 +824,7 @@ fun ExportChoiceDialog(
             Text(
                 text = formatTitle,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = colors.textPrimary
             )
         },
@@ -866,9 +869,12 @@ fun ExportChoiceDialog(
                             fontWeight = FontWeight.Bold
                         )
                     }
-                    OutlinedButton(
+                    Button(
                         onClick = onShare,
-                        border = BorderStroke(1.dp, colors.accentIndigo),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.elevated,
+                            contentColor = colors.textPrimary
+                        ),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("export_share_button")
@@ -876,13 +882,13 @@ fun ExportChoiceDialog(
                         Icon(
                             imageVector = Icons.Default.Share,
                             contentDescription = null,
-                            tint = colors.accentIndigo,
+                            tint = colors.accentGold,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
                             text = t(lang, "Share", "பகிர்"),
-                            color = colors.accentIndigo,
+                            color = colors.textPrimary,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -930,7 +936,7 @@ fun CalculationAndThemeBottomSheet(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
