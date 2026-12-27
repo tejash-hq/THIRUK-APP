@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -136,8 +137,8 @@ fun SouthIndianChartCard(
             val drishtiDash = PathEffect.dashPathEffect(floatArrayOf(10f, 6f), 0f)
             val transitDash = PathEffect.dashPathEffect(floatArrayOf(5f, 3f), 0f)
             ChartDrawCache(
-                cellBorderStroke = Stroke(width = 0.5.dp.toPx()),
-                lagnaStrokeWidthPx = 1.25.dp.toPx(),
+                cellBorderStroke = Stroke(width = 0.9.dp.toPx()),
+                lagnaStrokeWidthPx = 1.35.dp.toPx(),
                 drishtiInsetPx = 2.dp.toPx(),
                 drishtiCornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
                 drishtiSourceStroke = Stroke(width = 2.2.dp.toPx()),
@@ -183,15 +184,17 @@ fun SouthIndianChartCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(top = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Active Profile Name Banner (borderless luxury tinted strip)
             if (!state.activeProfileName.isNullOrBlank()) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = colors.accentGold.copy(alpha = if (colors.isDark) 0.14f else 0.10f),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -204,13 +207,13 @@ fun SouthIndianChartCard(
                             tint = colors.accentGold,
                             modifier = Modifier.size(16.dp)
                         )
-                        Text(
+                        AutoFitSingleLineText(
                             text = state.activeProfileName,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = colors.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            maxFontSize = 16.sp,
+                            minFontSize = 10.sp,
                             modifier = Modifier.weight(1f, fill = false)
                         )
                     }
@@ -221,7 +224,8 @@ fun SouthIndianChartCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -312,21 +316,26 @@ fun SouthIndianChartCard(
                 )
             }
 
-            // Strict 1:1 Square South Indian 4x4 Fixed Clockwise Rasi Grid (adaptive max side & GPU-cached)
+            // Strict 1:1 Square South Indian 4x4 Fixed Clockwise Rasi Grid (edge-to-edge 6.dp framing & GPU-cached)
             val adaptiveMaxChartSide = minOf(
-                460.dp,
-                (LocalConfiguration.current.screenHeightDp.dp - 136.dp).coerceAtLeast(260.dp)
+                560.dp,
+                (LocalConfiguration.current.screenHeightDp.dp - 132.dp).coerceAtLeast(260.dp)
             )
             Box(
                 modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
+                    .fillMaxWidth()
+                    .padding(start = 6.dp, end = 6.dp, bottom = 6.dp),
+                contentAlignment = Alignment.Center
+            ) {
+            Box(
+                modifier = Modifier
                     .widthIn(max = adaptiveMaxChartSide)
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .graphicsLayer()
                     .clip(RoundedCornerShape(10.dp))
-                    .border(0.8.dp, colors.accentGold.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
-                    .background(colors.background)
+                    .border(1.2.dp, colors.accentGold.copy(alpha = 0.55f), RoundedCornerShape(10.dp))
+                    .background(if (colors.isDark) Color(0xFF070A12) else colors.background)
                     .testTag("south_indian_rasi_grid")
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
@@ -395,8 +404,8 @@ fun SouthIndianChartCard(
                             modifier = Modifier
                                 .weight(2f)
                                 .fillMaxHeight()
-                                .background(colors.elevated.copy(alpha = 0.65f))
-                                .border(0.5.dp, colors.chartHairlineColor())
+                                .background(colors.elevated.copy(alpha = 0.78f))
+                                .border(0.9.dp, if (colors.isDark) Color(0xFF263248) else colors.border)
                                 .clickable(enabled = hasTopFloatingPill) {
                                     if (activeDrishti != null) onClearDrishti() else onClearDashaSpotlight()
                                 }
@@ -616,6 +625,7 @@ fun SouthIndianChartCard(
                     }
                 }
             }
+            }
         }
     }
 }
@@ -644,13 +654,13 @@ private fun RasiCell(
     val isMdOwned = activeSpotlight != null && rasiIndex in activeSpotlight.mdOwnedRasis.set
     val isBdOwned = activeSpotlight != null && rasiIndex in activeSpotlight.bdOwnedRasis.set
 
-    val cellHairline = colors.chartHairlineColor()
+    val cellHairline = if (colors.isDark) Color(0xFF263248) else colors.border
     val cellBg = when {
-        isDrishtiSource -> drishtiColor.copy(alpha = if (colors.isDark) 0.16f else 0.12f)
-        isDrishtiTarget -> drishtiColor.copy(alpha = if (colors.isDark) 0.11f else 0.08f)
-        isMdOwned -> colors.accentGold.copy(alpha = if (colors.isDark) 0.10f else 0.06f)
+        isDrishtiSource -> drishtiColor.copy(alpha = if (colors.isDark) 0.18f else 0.12f)
+        isDrishtiTarget -> drishtiColor.copy(alpha = if (colors.isDark) 0.12f else 0.08f)
+        isMdOwned -> colors.accentGold.copy(alpha = if (colors.isDark) 0.11f else 0.06f)
         isBdOwned -> colors.textPrimary.copy(alpha = if (colors.isDark) 0.07f else 0.04f)
-        else -> colors.card
+        else -> if (colors.isDark) Color(0xFF070A12) else colors.card
     }
 
     BoxWithConstraints(
@@ -799,56 +809,57 @@ private fun RasiCell(
                                 activeSpotlight?.bdLord == pos.graha -> colors.textPrimary.copy(alpha = 0.85f)
                                 else -> Color(0xFF10B981)
                             }
-                            val hasActivePill = isSelectedDrishti || isSpotlightParticipant
+                            val pillShape = RoundedCornerShape(6.dp)
+                            val baseJewel = Color(pos.graha.badgeColorHex)
+                            val pillBg = if (colors.isDark) {
+                                val blendRatio = when {
+                                    isSelectedDrishti -> 0.34f
+                                    isSpotlightParticipant -> 0.24f
+                                    else -> 0.16f
+                                }
+                                lerp(Color(0xFF0B101B), baseJewel, blendRatio)
+                            } else {
+                                when {
+                                    isSelectedDrishti -> baseJewel.copy(alpha = 0.22f)
+                                    isSpotlightParticipant -> spotGlowColor.copy(alpha = 0.14f)
+                                    else -> pal.container
+                                }
+                            }
+                            val pillBorderColor = when {
+                                isSpotlightParticipant -> spotGlowColor.copy(alpha = 0.85f)
+                                isSelectedDrishti -> pal.border
+                                else -> pal.border.copy(alpha = if (colors.isDark) 0.72f else 0.65f)
+                            }
 
                             val label = pos.graha.shortLabel(lang) +
                                 if (pos.isRetrograde) BilingualStrings.retroShort(lang) else ""
                             Box(
                                 modifier = Modifier
                                     .alpha(pillAlpha)
-                                    .clip(RoundedCornerShape(5.dp))
-                                    .then(
-                                        if (hasActivePill) {
-                                            Modifier
-                                                .background(
-                                                    if (isSelectedDrishti) Color(pos.graha.badgeColorHex).copy(alpha = if (colors.isDark) 0.28f else 0.18f)
-                                                    else spotGlowColor.copy(alpha = if (colors.isDark) 0.18f else 0.11f)
-                                                )
-                                                .border(
-                                                    width = if (isSpotlightParticipant) 1.dp else 0.9.dp,
-                                                    color = if (isSpotlightParticipant) spotGlowColor.copy(alpha = 0.78f) else pal.border,
-                                                    shape = RoundedCornerShape(5.dp)
-                                                )
-                                        } else {
-                                            Modifier
-                                        }
+                                    .clip(pillShape)
+                                    .background(pillBg)
+                                    .border(
+                                        width = if (isSpotlightParticipant || isSelectedDrishti) 1.dp else 0.9.dp,
+                                        color = pillBorderColor,
+                                        shape = pillShape
                                     )
                                     .clickable(enabled = pos.graha.isPhysicalDrishti) {
                                         onTapGraha(pos.graha)
                                     }
-                                    .padding(
-                                        horizontal = if (hasActivePill) hPad else (hPad - 1.dp).coerceAtLeast(2.dp),
-                                        vertical = if (hasActivePill) vPad else (vPad - 0.5.dp).coerceAtLeast(1.dp)
-                                    )
+                                    .padding(horizontal = hPad, vertical = vPad)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(if (count <= 2) 3.5.dp else 2.5.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(if (count <= 2) 3.dp else 2.dp)
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(4.5.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(pos.graha.badgeColorHex))
-                                    )
                                     Text(
                                         text = label,
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontSize = fontSize,
                                             lineHeight = (fontSize.value + 1.5f).sp,
-                                            fontWeight = FontWeight.SemiBold
+                                            fontWeight = FontWeight.Bold
                                         ),
-                                        color = colors.textPrimary,
+                                        color = pal.content,
                                         maxLines = 1
                                     )
                                     if (spotTag != null) {
@@ -856,7 +867,7 @@ private fun RasiCell(
                                             text = spotTag,
                                             fontSize = 7.sp,
                                             lineHeight = 8.sp,
-                                            fontWeight = FontWeight.SemiBold,
+                                            fontWeight = FontWeight.Bold,
                                             color = spotGlowColor,
                                             maxLines = 1,
                                             softWrap = false

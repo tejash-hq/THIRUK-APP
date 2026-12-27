@@ -143,7 +143,7 @@ fun VimshottariDashaHeaderCard(
 ) {
     val colors = LocalJyotishColors.current
     val bal = state.dashaTree.balanceAtBirth
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -181,7 +181,7 @@ fun VimshottariDashaHeaderCard(
                     Text(
                         text = caps(lang, "Active Now", "நடப்பு"),
                         fontSize = 9.5.sp,
-                        letterSpacing = if (lang == AppLanguage.EN) 0.85.sp else 0.sp,
+                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp,
                         fontWeight = FontWeight.Bold,
                         color = colors.accentGold,
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
@@ -388,46 +388,50 @@ fun VimshottariDashaHeaderCard(
                                 horizontalAlignment = Alignment.Start,
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                Text(
+                                AutoFitSingleLineText(
                                     text = caps(lang, "Birth Nakshatra", "ஜென்ம நட்சத்திரம்"),
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.85.sp else 0.sp
+                                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
                                     ),
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textSecondary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxFontSize = 11.sp,
+                                    minFontSize = 8.5.sp,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
-                                Text(
+                                AutoFitSingleLineText(
                                     text = nakshatraText,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxFontSize = 14.sp,
+                                    minFontSize = 9.5.sp,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
                             Column(
                                 horizontalAlignment = Alignment.Start,
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                Text(
+                                AutoFitSingleLineText(
                                     text = caps(lang, "Balance at Birth", "ஜென்ம தசை இருப்பு"),
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.85.sp else 0.sp
+                                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
                                     ),
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textSecondary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxFontSize = 11.sp,
+                                    minFontSize = 8.5.sp,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
-                                Text(
+                                AutoFitSingleLineText(
                                     text = balanceText,
                                     style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxFontSize = 14.sp,
+                                    minFontSize = 9.5.sp,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
                         }
@@ -442,23 +446,25 @@ fun VimshottariDashaHeaderCard(
                                 horizontalAlignment = Alignment.Start,
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                Text(
+                                AutoFitSingleLineText(
                                     text = caps(lang, "Birth Nakshatra", "ஜென்ம நட்சத்திரம்"),
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.75.sp else 0.sp
+                                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
                                     ),
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textSecondary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxFontSize = 11.sp,
+                                    minFontSize = 8.5.sp,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
-                                Text(
+                                AutoFitSingleLineText(
                                     text = nakshatraText,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxFontSize = 14.sp,
+                                    minFontSize = 9.5.sp,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
                             Column(
@@ -466,25 +472,29 @@ fun VimshottariDashaHeaderCard(
                                 horizontalAlignment = Alignment.End,
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                Text(
+                                AutoFitSingleLineText(
                                     text = caps(lang, "Balance at Birth", "ஜென்ம தசை இருப்பு"),
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.75.sp else 0.sp
+                                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
                                     ),
                                     fontWeight = FontWeight.Bold,
                                     color = colors.textSecondary,
                                     textAlign = TextAlign.End,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxFontSize = 11.sp,
+                                    minFontSize = 8.5.sp,
+                                    contentAlignment = Alignment.CenterEnd,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
-                                Text(
+                                AutoFitSingleLineText(
                                     text = balanceText,
                                     style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
                                     textAlign = TextAlign.End,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    maxFontSize = 14.sp,
+                                    minFontSize = 9.5.sp,
+                                    contentAlignment = Alignment.CenterEnd,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
                         }
@@ -509,7 +519,7 @@ private fun DashaLookupInputBar(
 ) {
     val colors = LocalJyotishColors.current
     val dateMask = remember { DateMaskVisualTransformation() }
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
     var rawDigits by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(resetToken) {

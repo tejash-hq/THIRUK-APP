@@ -120,7 +120,6 @@ fun JyotishTopAppBar(
     onOpenDrawer: () -> Unit,
     onOpenSettings: () -> Unit,
     onToggleTheme: (Boolean) -> Unit,
-    onToggleLanguage: () -> Unit,
     onToggleButtonPositioned: (Offset) -> Unit = {}
 ) {
     val colors = LocalJyotishColors.current
@@ -180,83 +179,47 @@ fun JyotishTopAppBar(
                         }
                     }
 
-                    // Stacked brand/context lockup
-                    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-                    BoxWithConstraints(
+                    // Stacked brand/context lockup (full width freed with language toggle moved to Settings sheet)
+                    val titleFontSize = if (lang == AppLanguage.TA) 16.5.sp else 17.sp
+                    Column(
                         modifier = Modifier
                             .weight(1f)
-                            .padding(end = 8.dp),
-                        contentAlignment = Alignment.CenterStart
+                            .padding(end = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
                     ) {
-                        val fittedFontSize = (maxWidth.value / (10.2f * fontScale)).coerceIn(13f, 17f).sp
-                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                            Text(
-                                text = t(lang, "THIRUKANIDHAM", "திருக்கணிதம்"),
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily,
-                                    fontSize = fittedFontSize,
-                                    lineHeight = fittedFontSize * 1.15f,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = if (lang == AppLanguage.EN) 0.15.sp else 0.sp
-                                ),
-                                color = colors.textPrimary,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = microSubtitle,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.5.sp,
-                                    lineHeight = 13.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    letterSpacing = if (lang == AppLanguage.EN) 0.45.sp else 0.sp
-                                ),
-                                color = colors.textSecondary,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.testTag("active_screen_badge")
-                            )
-                        }
+                        AutoFitSingleLineText(
+                            text = t(lang, "THIRUKANIDHAM", "திருக்கணிதம்"),
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily,
+                                letterSpacing = if (lang == AppLanguage.EN) 0.15.sp else 0.sp
+                            ),
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary,
+                            maxFontSize = titleFontSize,
+                            minFontSize = 10.sp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        AutoFitSingleLineText(
+                            text = microSubtitle,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Medium,
+                                letterSpacing = if (lang == AppLanguage.EN) 0.4.sp else 0.sp
+                            ),
+                            color = colors.textSecondary,
+                            maxFontSize = 10.5.sp,
+                            minFontSize = 7.5.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("active_screen_badge")
+                        )
                     }
 
-                    // Right: Three uniform 36.dp controls
+                    // Right: Two uniform 36.dp controls (Tune + Theme Toggle)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        // 1. Compact language toggle
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = colors.elevated,
-                            modifier = Modifier
-                                .testTag("language_toggle_button")
-                                .height(36.dp)
-                                .widthIn(min = 36.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable(onClick = onToggleLanguage)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .padding(horizontal = 12.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = if (lang == AppLanguage.EN) "தமிழ்" else "EN",
-                                    style = MaterialTheme.typography.labelMedium.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                        letterSpacing = 0.sp
-                                    ),
-                                    color = colors.textPrimary,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                        }
-
-                        // 2. Calculation & Appearance Settings trigger
+                        // 1. Calculation & Appearance Settings trigger
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = colors.elevated,
@@ -279,7 +242,7 @@ fun JyotishTopAppBar(
                             }
                         }
 
-                        // 3. Dark / Light Theme Toggle (keeps onGloballyPositioned for Circular Reveal wipe)
+                        // 2. Dark / Light Theme Toggle (keeps onGloballyPositioned for Circular Reveal wipe)
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = colors.elevated,
@@ -368,7 +331,7 @@ fun JyotishNavigationDrawerSheet(
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontFamily = titleFamily,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = if (lang == AppLanguage.EN) 1.2.sp else 0.sp
+                        letterSpacing = if (lang == AppLanguage.EN) 0.35.sp else 0.sp
                     ),
                     color = colors.accentGold,
                     maxLines = 1,
@@ -498,7 +461,7 @@ fun JyotishNavigationDrawerSheet(
                                         style = MaterialTheme.typography.titleSmall.copy(
                                             fontFamily = titleFamily,
                                             fontWeight = FontWeight.Bold,
-                                            letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
+                                            letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
                                         ),
                                         color = colors.textPrimary,
                                         maxLines = 1,
@@ -607,7 +570,7 @@ private fun DrawerModeItem(
                         fontFamily = titleFamily,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                         fontSize = 13.sp,
-                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
+                        letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
                     ),
                     color = if (selected) colors.accentGold else colors.textPrimary,
                     maxLines = 1,
@@ -647,7 +610,8 @@ fun BirthInputsCard(
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimeDialog by remember { mutableStateOf(false) }
     var showUtcMenu by remember { mutableStateOf(false) }
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
+    val microCapsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -732,7 +696,7 @@ fun BirthInputsCard(
                         )
                         Text(
                             text = caps(lang, "Now", "தற்போது"),
-                            style = MaterialTheme.typography.labelMedium.copy(letterSpacing = capsSpacing),
+                            style = MaterialTheme.typography.labelMedium.copy(letterSpacing = microCapsSpacing),
                             color = colors.accentGold,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -740,9 +704,9 @@ fun BirthInputsCard(
                 }
             }
 
-            // Adaptive 2-column input grid (stacks vertically on ultra-compact widths < 310.dp)
+            // Adaptive 2-column input grid (keeps 3 compact rows on phones >= 235dp, stacks only in ultra-narrow split-screen)
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val stackInputs = maxWidth < 310.dp
+                val stackInputs = maxWidth < 235.dp
 
                 val dobBox: @Composable (Modifier) -> Unit = { mod ->
                     InputSelectorBox(
@@ -941,11 +905,10 @@ fun BirthInputsCard(
                     text = timezoneSummary,
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    softWrap = true,
                     modifier = Modifier.padding(end = 8.dp)
                 )
-                Text(
+                AutoFitSingleLineText(
                     text = "${caps(lang, "Ayanamsa", "அயனாம்சம்")}: ${state.ayanamsaDisplayText}",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFeatureSettings = "tnum",
@@ -953,8 +916,8 @@ fun BirthInputsCard(
                     ),
                     color = colors.accentGold,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    softWrap = false
+                    maxFontSize = 11.sp,
+                    minFontSize = 8.5.sp
                 )
             }
         }

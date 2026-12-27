@@ -563,6 +563,8 @@ private fun ThirukanidhaAppRoot(
         CalculationSettingsSheetHost(
             viewModel = viewModel,
             appearance = appearance,
+            isDarkTheme = colors.isDark,
+            onToggleTheme = onToggleThemeWithReveal,
             onDismiss = { showSettingsSheet = false }
         )
     }
@@ -1059,7 +1061,6 @@ private fun TopAppBarSection(
         onOpenDrawer = onOpenDrawer,
         onOpenSettings = onOpenSettings,
         onToggleTheme = onToggleTheme,
-        onToggleLanguage = viewModel::toggleLanguage,
         onToggleButtonPositioned = onToggleButtonPositioned
     )
 }
@@ -1068,6 +1069,8 @@ private fun TopAppBarSection(
 private fun CalculationSettingsSheetHost(
     viewModel: JyotishViewModel,
     appearance: AppearanceUiState,
+    isDarkTheme: Boolean,
+    onToggleTheme: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     val chartState by viewModel.chartState.collectAsStateWithLifecycle()
@@ -1076,11 +1079,14 @@ private fun CalculationSettingsSheetHost(
         dashaYearType = chartState.dashaYearType,
         nodeType = chartState.nodeType,
         selectedPalette = appearance.themePalette,
+        isDarkTheme = isDarkTheme,
         lang = appearance.language,
         onAyanamsaChange = viewModel::setAyanamsa,
         onDashaYearTypeChange = viewModel::setDashaYearType,
         onNodeTypeChange = viewModel::setNodeType,
         onSelectPalette = viewModel::selectThemePalette,
+        onToggleLanguage = viewModel::toggleLanguage,
+        onToggleTheme = onToggleTheme,
         onDismiss = onDismiss
     )
 }

@@ -76,7 +76,7 @@ fun PlanetaryPositionsTableCard(
     onTapGrahaRow: (Graha) -> Unit
 ) {
     val colors = LocalJyotishColors.current
-    val capsSpacing = if (lang == AppLanguage.EN) 0.95.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
     val isTablet = LocalConfiguration.current.screenWidthDp >= 600
 
     val basePlanet = if (isTablet) 130.dp else 118.dp
@@ -105,31 +105,28 @@ fun PlanetaryPositionsTableCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                AutoFitSingleLineText(
                     text = caps(lang, "Planetary Positions", "கிரக நிலைகள்"),
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = if (lang == AppLanguage.TA) 14.sp else 14.5.sp,
-                        letterSpacing = if (lang == AppLanguage.EN) 0.45.sp else 0.sp
+                        letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
                     ),
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
+                    maxFontSize = if (lang == AppLanguage.TA) 14.sp else 14.5.sp,
+                    minFontSize = 10.sp,
                     modifier = Modifier
                         .weight(1f)
                         .padding(end = 8.dp)
                 )
                 if (selectedVarga == VargaType.D1) {
-                    Text(
+                    AutoFitSingleLineText(
                         text = t(lang, "Tap for Drishti", "பார்வைக்கு தொடவும்"),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 10.5.sp
-                        ),
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Normal,
                         color = colors.textSecondary,
-                        maxLines = 1,
-                        softWrap = false
+                        maxFontSize = 10.5.sp,
+                        minFontSize = 8.5.sp,
+                        contentAlignment = Alignment.CenterEnd
                     )
                 }
             }
@@ -474,7 +471,7 @@ fun MajorTransitsStrip(
     onResetToToday: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
     val isWideGrid = LocalConfiguration.current.screenWidthDp >= 640
 
     Card(
@@ -507,22 +504,27 @@ fun MajorTransitsStrip(
                             .weight(1f)
                             .padding(end = 8.dp)
                     ) {
-                        Text(
-                            text = caps(lang, "Major Transits (Gochara)", "முக்கிய கோச்சாரங்கள் (பெயர்ச்சி)"),
+                        AutoFitSingleLineText(
+                            text = caps(lang, "Major Transits", "முக்கிய கோச்சாரம்"),
                             style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                             fontWeight = FontWeight.Bold,
                             color = colors.textPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            maxFontSize = 16.sp,
+                            minFontSize = 11.sp,
+                            modifier = Modifier.fillMaxWidth()
                         )
                         if (state.transitTargetDateLabel == null) {
                             Text(
-                                text = t(lang, "Live Today • From Natal Moon", "இன்றைய நிலை • ஜென்ம ராசியிலிருந்து"),
+                                text = t(
+                                    lang,
+                                    "Gochara • Live Today • From Natal Moon",
+                                    "கோச்சாரம் • இன்றைய நிலை • ஜென்ம ராசியிலிருந்து"
+                                ),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Normal,
                                 color = colors.textSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                maxLines = 2,
+                                softWrap = true
                             )
                         }
                     }
@@ -764,14 +766,13 @@ private fun TransitPlanetCard(
                             .clip(CircleShape)
                             .background(Color(data.graha.badgeColorHex))
                     )
-                    Text(
+                    AutoFitSingleLineText(
                         text = data.graha.displayName(lang),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
+                        maxFontSize = 14.sp,
+                        minFontSize = 10.sp
                     )
                 }
                 if (pos.isRetrograde) {
@@ -785,13 +786,14 @@ private fun TransitPlanetCard(
             }
 
             // Pre-formatted Transit Rasi + Exact Degree
-            Text(
+            AutoFitSingleLineText(
                 text = "${pos.rasi.name(lang)}  ${card.compactDegText}",
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                maxFontSize = 14.sp,
+                minFontSize = 9.5.sp,
+                modifier = Modifier.fillMaxWidth()
             )
 
             Text(
@@ -832,27 +834,36 @@ private fun TransitPlanetCard(
 
             if (data.graha == Graha.RAHU && data.ketuSubNoteRasiIndex != null && card.ketuDegText != null) {
                 val ketuRasi = AstroConstants.RASIS[data.ketuSubNoteRasiIndex]
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(Color(Graha.KETU.badgeColorHex))
-                    )
-                    Text(
-                        text = "${Graha.KETU.displayName(lang)}: ${ketuRasi.name(lang)} ${card.ketuDegText}",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 10.sp,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        color = colors.textSecondary,
-                        fontWeight = FontWeight.Normal,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val ketuPrefix = if (maxWidth < 150.dp) {
+                        t(lang, "Ke", "கேது")
+                    } else {
+                        Graha.KETU.displayName(lang)
+                    }
+                    Row(
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .padding(top = 4.dp)
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(Color(Graha.KETU.badgeColorHex))
+                        )
+                        Text(
+                            text = "$ketuPrefix: ${ketuRasi.name(lang)} ${card.ketuDegText}",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.sp,
+                                lineHeight = 13.5.sp,
+                                fontFeatureSettings = "tnum"
+                            ),
+                            color = colors.textSecondary,
+                            fontWeight = FontWeight.Normal,
+                            maxLines = 2,
+                            softWrap = true
+                        )
+                    }
                 }
             }
 

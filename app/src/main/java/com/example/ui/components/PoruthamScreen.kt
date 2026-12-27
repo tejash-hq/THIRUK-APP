@@ -134,7 +134,7 @@ fun PoruthamInputsSection(
 ) {
     val colors = LocalJyotishColors.current
     val isWide = LocalConfiguration.current.screenWidthDp >= 640
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
     var showYearMenu by remember { mutableStateOf(false) }
 
     Column(
@@ -455,7 +455,7 @@ private fun PoruthamPersonInputCard(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalJyotishColors.current
-    val capsSpacing = if (lang == AppLanguage.EN) 0.85.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
     val roleAccent = if (isBride) Color(0xFFEC4899) else Color(0xFF3B82F6)
     val roleTitle = if (isBride) {
         caps(lang, "Bride", "பெண்")
@@ -546,16 +546,18 @@ private fun PoruthamPersonInputCard(
                             }
                         }
                         if (!person.profileName.isNullOrBlank()) {
-                            Text(
+                            AutoFitSingleLineText(
                                 text = person.profileName,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.accentGold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.testTag(
-                                    if (isBride) "porutham_bride_profile_name" else "porutham_groom_profile_name"
-                                )
+                                maxFontSize = 14.sp,
+                                minFontSize = 9.5.sp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag(
+                                        if (isBride) "porutham_bride_profile_name" else "porutham_groom_profile_name"
+                                    )
                             )
                         }
                     }
@@ -592,17 +594,20 @@ private fun PoruthamPersonInputCard(
                             contentAlignment = Alignment.Center
                         ) {
                             if (!person.profileName.isNullOrBlank()) {
-                                Text(
+                                AutoFitSingleLineText(
                                     text = person.profileName,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.accentGold,
                                     textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.testTag(
-                                        if (isBride) "porutham_bride_profile_name" else "porutham_groom_profile_name"
-                                    )
+                                    maxFontSize = 14.sp,
+                                    minFontSize = 9.5.sp,
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag(
+                                            if (isBride) "porutham_bride_profile_name" else "porutham_groom_profile_name"
+                                        )
                                 )
                             }
                         }
@@ -1067,13 +1072,14 @@ private fun CompactSouthIndianD1Grid(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
+                        AutoFitSingleLineText(
                             text = title,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = accentColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            maxFontSize = 12.sp,
+                            minFontSize = 8.5.sp,
+                            contentAlignment = Alignment.Center
                         )
                         Text(
                             text = subtitle,
@@ -1175,7 +1181,7 @@ fun PoruthamSummaryAndSignaturesCard(
     lang: AppLanguage
 ) {
     val colors = LocalJyotishColors.current
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
     val overallCol = Color(analysis.overallStatus.colorHex)
     val lagnaCol = Color(analysis.lagnaHarmonyStatus.colorHex)
     val dashaCol = when {
@@ -1206,13 +1212,14 @@ fun PoruthamSummaryAndSignaturesCard(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
+                        AutoFitSingleLineText(
                             text = caps(lang, "Structural Compatibility Summary", "லக்ன & தசா பொருத்த சுருக்கம்"),
                             style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                             fontWeight = FontWeight.Bold,
                             color = colors.textPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            maxFontSize = 16.sp,
+                            minFontSize = 10.sp,
+                            modifier = Modifier.fillMaxWidth()
                         )
                         Text(
                             text = analysis.overallHeadline(lang),
@@ -1244,13 +1251,14 @@ fun PoruthamSummaryAndSignaturesCard(
                                 .weight(1f)
                                 .padding(end = 8.dp)
                         ) {
-                            Text(
+                            AutoFitSingleLineText(
                                 text = caps(lang, "Structural Compatibility Summary", "லக்ன & தசா பொருத்த சுருக்கம்"),
                                 style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                                 fontWeight = FontWeight.Bold,
                                 color = colors.textPrimary,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
+                                maxFontSize = 16.sp,
+                                minFontSize = 10.5.sp,
+                                modifier = Modifier.fillMaxWidth()
                             )
                             Text(
                                 text = analysis.overallHeadline(lang),
@@ -1316,7 +1324,7 @@ fun PoruthamSummaryAndSignaturesCard(
             // Side-by-Side Lagna Influence Signatures
             Text(
                 text = caps(lang, "Lagna Influence Signatures", "லக்ன இயல்பு & பார்வை அமைப்பு"),
-                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = capsSpacing),
+                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp),
                 fontWeight = FontWeight.SemiBold,
                 color = colors.textSecondary
             )
@@ -1387,31 +1395,37 @@ private fun SummaryMetricTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(
+            AutoFitSingleLineText(
                 text = title,
-                fontSize = 9.5.sp,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Normal,
                 color = colors.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center
+                maxFontSize = 9.5.sp,
+                minFontSize = 7.5.sp,
+                textAlign = TextAlign.Center,
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth()
             )
-            Text(
+            AutoFitSingleLineText(
                 text = value,
                 style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
                 fontWeight = FontWeight.Bold,
                 color = accent,
-                maxLines = 1,
-                softWrap = false
+                maxFontSize = 16.sp,
+                minFontSize = 10.sp,
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth()
             )
-            Text(
+            AutoFitSingleLineText(
                 text = subtitle,
-                fontSize = 10.sp,
+                style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Normal,
                 color = colors.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center
+                maxFontSize = 10.sp,
+                minFontSize = 7.5.sp,
+                textAlign = TextAlign.Center,
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -1531,7 +1545,7 @@ fun PoruthamClashHeaderCard(
     lang: AppLanguage
 ) {
     val colors = LocalJyotishColors.current
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
@@ -1544,11 +1558,14 @@ fun PoruthamClashHeaderCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
+            AutoFitSingleLineText(
                 text = caps(lang, "Lagna Character & Aspect Clashes", "லக்ன இயல்பு & பார்வை மோதல்கள்"),
                 style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                 fontWeight = FontWeight.Bold,
-                color = colors.textPrimary
+                color = colors.textPrimary,
+                maxFontSize = 16.sp,
+                minFontSize = 10.sp,
+                modifier = Modifier.fillMaxWidth()
             )
             Text(
                 text = "${analysis.lagnaAxisLabel(lang)} • ${t(lang, "Lagna Lords", "லக்னாதிபதிகள்")}: ${analysis.lordFriendship.label(lang)}",
@@ -1673,7 +1690,7 @@ fun PoruthamTimelineAndSandhiCard(
     lang: AppLanguage
 ) {
     val colors = LocalJyotishColors.current
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -1690,11 +1707,14 @@ fun PoruthamTimelineAndSandhiCard(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
+                AutoFitSingleLineText(
                     text = caps(lang, "30-Year Parallel Dasha", "30 ஆண்டு தசா ஒத்திசைவு"),
                     style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                     fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary
+                    color = colors.textPrimary,
+                    maxFontSize = 16.sp,
+                    minFontSize = 10.sp,
+                    modifier = Modifier.fillMaxWidth()
                 )
                 Text(
                     text = t(
@@ -1863,7 +1883,7 @@ fun PoruthamTimelineAndSandhiCard(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = caps(lang, "Dasha Sandhi Overlaps (< 12 Months)", "தசா சந்தி பொருத்த எச்சரிக்கை (< 12 மாதம்)"),
-                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = capsSpacing),
+                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp),
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary
                 )

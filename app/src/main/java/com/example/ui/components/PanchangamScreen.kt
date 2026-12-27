@@ -270,13 +270,13 @@ fun PanchangamDateAndCityCard(
                             tint = colors.accentGold,
                             modifier = Modifier.size(18.dp)
                         )
-                        Text(
+                        AutoFitSingleLineText(
                             text = state.cityName,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            maxFontSize = 14.sp,
+                            minFontSize = 10.sp,
                             modifier = Modifier.weight(1f, fill = false)
                         )
                     }
@@ -321,7 +321,6 @@ fun PanchangamDateAndCityCard(
                                 color = colors.accentGold,
                                 maxLines = 2,
                                 softWrap = true,
-                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier
                                     .padding(end = 8.dp)
                                     .align(Alignment.CenterVertically)
@@ -475,14 +474,13 @@ fun PanchangamLiveHoraBannerCard(
                         tint = colors.accentGold,
                         modifier = Modifier.size(18.dp)
                     )
-                    Text(
+                    AutoFitSingleLineText(
                         text = caps(lang, "Planetary Hora", "கிரக ஓரை"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary,
-                        maxLines = 2,
-                        softWrap = true,
-                        overflow = TextOverflow.Ellipsis
+                        maxFontSize = 16.sp,
+                        minFontSize = 10.5.sp
                     )
                 }
 
@@ -1107,20 +1105,21 @@ private fun SunHorizonPill(
             modifier = Modifier.size(18.dp)
         )
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
+            AutoFitSingleLineText(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Normal,
                 color = colors.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                maxFontSize = 11.sp,
+                minFontSize = 8.5.sp
             )
-            Text(
+            AutoFitSingleLineText(
                 text = timeText,
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary,
-                maxLines = 1
+                maxFontSize = 14.sp,
+                minFontSize = 10.sp
             )
         }
     }
@@ -1157,13 +1156,13 @@ private fun TimingSlotTile(
                     .clip(CircleShape)
                     .background(accent)
             )
-            Text(
+            AutoFitSingleLineText(
                 text = slot.title(lang),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium,
                 color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                maxFontSize = 12.sp,
+                minFontSize = 9.sp
             )
         }
         Text(
@@ -1217,11 +1216,14 @@ fun PanchangamChandrashtamaCard(
                     tint = roseAlert,
                     modifier = Modifier.size(18.dp)
                 )
-                Text(
+                AutoFitSingleLineText(
                     text = caps(lang, "Chandrashtama Alert", "சந்திராஷ்டம எச்சரிக்கை"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary
+                    color = colors.textPrimary,
+                    maxFontSize = 16.sp,
+                    minFontSize = 10.5.sp,
+                    modifier = Modifier.weight(1f)
                 )
             }
 

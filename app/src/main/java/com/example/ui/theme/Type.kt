@@ -42,30 +42,30 @@ fun buildJyotishTypography(language: AppLanguage): Typography {
         headlineMedium = TextStyle(
             fontFamily = headingFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = if (isTa) 24.sp else 26.sp,
-            lineHeight = if (isTa) 34.sp else 32.sp,
-            letterSpacing = if (isTa) 0.sp else (-0.3).sp
+            fontSize = if (isTa) 21.sp else 22.sp,
+            lineHeight = 28.sp,
+            letterSpacing = if (isTa) 0.sp else (-0.2).sp
         ),
         headlineSmall = TextStyle(
             fontFamily = headingFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = if (isTa) 19.sp else 20.sp,
-            lineHeight = if (isTa) 28.sp else 26.sp,
-            letterSpacing = if (isTa) 0.sp else 0.2.sp
+            fontSize = if (isTa) 17.sp else 17.5.sp,
+            lineHeight = if (isTa) 25.sp else 23.sp,
+            letterSpacing = if (isTa) 0.sp else 0.1.sp
         ),
         titleLarge = TextStyle(
             fontFamily = headingFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = if (isTa) 17.sp else 18.sp,
-            lineHeight = if (isTa) 25.sp else 23.sp,
-            letterSpacing = if (isTa) 0.sp else 0.4.sp
+            fontSize = if (isTa) 15.sp else 15.5.sp,
+            lineHeight = if (isTa) 22.sp else 20.sp,
+            letterSpacing = if (isTa) 0.sp else 0.25.sp
         ),
         titleMedium = TextStyle(
             fontFamily = headingFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = if (isTa) 15.sp else 16.sp,
-            lineHeight = if (isTa) 23.sp else 22.sp,
-            letterSpacing = if (isTa) 0.sp else 0.8.sp
+            fontSize = if (isTa) 13.5.sp else 14.sp,
+            lineHeight = if (isTa) 21.sp else 19.sp,
+            letterSpacing = if (isTa) 0.sp else 0.25.sp
         ),
         titleSmall = TextStyle(
             fontFamily = bodyFamily,

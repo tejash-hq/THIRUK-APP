@@ -86,7 +86,7 @@ fun ActiveStudyChartBanner(
 ) {
     val colors = LocalJyotishColors.current
     val titleFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily
-    val capsSpacing = if (lang == AppLanguage.EN) 0.75.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
     val displayTitle = if (lang == AppLanguage.TA) {
         "ஆராய்ச்சி ஜாதகம்: ${record.nameTa}"
     } else {
@@ -194,7 +194,7 @@ private fun StudyBannerIdentityRow(
                 tint = colors.accentGold,
                 modifier = Modifier.size(15.dp)
             )
-            Text(
+            AutoFitSingleLineText(
                 text = displayTitle,
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontFamily = titleFamily,
@@ -202,8 +202,9 @@ private fun StudyBannerIdentityRow(
                     letterSpacing = capsSpacing
                 ),
                 color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                maxFontSize = 14.sp,
+                minFontSize = 9.5.sp,
+                modifier = Modifier.weight(1f, fill = false)
             )
         }
         Row(
@@ -666,16 +667,15 @@ fun StudyChartItemCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
+                AutoFitSingleLineText(
                     text = record.name(lang),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontFamily = titleFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
+                        fontWeight = FontWeight.Bold
                     ),
                     color = colors.textPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    maxFontSize = 15.sp,
+                    minFontSize = 10.sp,
                     modifier = Modifier
                         .padding(end = 8.dp)
                         .align(Alignment.CenterVertically)
@@ -751,13 +751,13 @@ fun StudyChartItemCard(
                     shape = RoundedCornerShape(8.dp),
                     color = colors.elevated
                 ) {
-                    Text(
+                    AutoFitSingleLineText(
                         text = "${t(lang, "LAGNA", "லக்னம்")}: ${card.lagnaRasi.name(lang)} ${card.lagnaDegText}",
                         style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                         fontWeight = FontWeight.Bold,
                         color = colors.accentGold,
-                        maxLines = 1,
-                        softWrap = false,
+                        maxFontSize = 11.sp,
+                        minFontSize = 8.5.sp,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -832,7 +832,7 @@ fun StudyChartItemCard(
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontFamily = titleFamily,
                                         fontWeight = FontWeight.Bold,
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.5.sp else 0.sp
+                                        letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
                                     ),
                                     color = colors.onAccentPrimary,
                                     maxLines = 1,
@@ -885,7 +885,7 @@ fun StudyChartItemCard(
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontFamily = titleFamily,
                                         fontWeight = FontWeight.Bold,
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.5.sp else 0.sp
+                                        letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
                                     ),
                                     color = colors.onAccentPrimary,
                                     maxLines = 1,

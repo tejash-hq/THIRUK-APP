@@ -110,7 +110,7 @@ fun TimeMachineSandboxCard(
 ) {
     val colors = LocalJyotishColors.current
     val density = LocalDensity.current
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
 
     val drawCache = remember(density) {
         with(density) {
@@ -191,7 +191,7 @@ fun TimeMachineSandboxCard(
                         )
                         Text(
                             text = caps(lang, "Clear", "அழி"),
-                            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
+                            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp),
                             fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary
                         )
@@ -224,26 +224,26 @@ fun TimeMachineSandboxCard(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
+                        AutoFitSingleLineText(
                             text = caps(lang, "Unassigned Pool (Any Rasi)", "ஒதுக்கப்படாத கிரகங்கள் (எந்த ராசியும்)"),
-                            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
+                            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp),
                             color = colors.textSecondary,
                             fontWeight = FontWeight.Bold,
-                            maxLines = 2,
-                            softWrap = true,
-                            overflow = TextOverflow.Ellipsis,
+                            maxFontSize = 11.sp,
+                            minFontSize = 8.5.sp,
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(end = 6.dp)
                         )
                         if (unassigned.isEmpty()) {
-                            Text(
+                            AutoFitSingleLineText(
                                 text = t(lang, "10/10 placed", "10/10 கட்டத்தில்"),
                                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Bold,
                                 color = colors.accentGold,
-                                maxLines = 1,
-                                softWrap = false
+                                maxFontSize = 11.sp,
+                                minFontSize = 8.5.sp,
+                                contentAlignment = Alignment.CenterEnd
                             )
                         }
                     }
@@ -509,7 +509,7 @@ fun TimeMachineControlsCard(
 ) {
     val colors = LocalJyotishColors.current
     var showCityMenu by remember { mutableStateOf(false) }
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -832,7 +832,7 @@ fun TimeMachineResultsHeaderCard(
     lang: AppLanguage
 ) {
     val colors = LocalJyotishColors.current
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -870,7 +870,7 @@ fun TimeMachineResultsHeaderCard(
                 )
                 Text(
                     text = caps(lang, "Duration", "காலம்"),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp),
                     fontWeight = FontWeight.Normal,
                     color = colors.textSecondary
                 )
@@ -904,7 +904,7 @@ fun TimeMachineMatchRowItem(
 ) {
     val colors = LocalJyotishColors.current
     val match = item.match
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
 
     Surface(
         shape = RoundedCornerShape(12.dp),

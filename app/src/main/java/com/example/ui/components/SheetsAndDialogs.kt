@@ -110,7 +110,7 @@ fun CitySearchBottomSheet(
 ) {
     val colors = LocalJyotishColors.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
 
     val maxCityListHeight = (LocalConfiguration.current.screenHeightDp * 0.50f).dp.coerceIn(180.dp, 420.dp)
 
@@ -924,16 +924,19 @@ fun CalculationAndThemeBottomSheet(
     dashaYearType: DashaYearType,
     nodeType: NodeType,
     selectedPalette: ThemePalette,
+    isDarkTheme: Boolean,
     lang: AppLanguage,
     onAyanamsaChange: (AyanamsaType) -> Unit,
     onDashaYearTypeChange: (DashaYearType) -> Unit,
     onNodeTypeChange: (NodeType) -> Unit,
     onSelectPalette: (ThemePalette) -> Unit,
+    onToggleLanguage: () -> Unit,
+    onToggleTheme: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val capsSpacing = if (lang == AppLanguage.EN) 0.7.sp else 0.sp
+    val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -953,6 +956,82 @@ fun CalculationAndThemeBottomSheet(
                 style = MaterialTheme.typography.headlineSmall,
                 color = colors.textPrimary
             )
+
+            // 0. Language & Appearance Quick Toggle Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = caps(lang, "Language", "மொழி"),
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
+                        color = colors.textSecondary
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = colors.elevated,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("language_toggle_button")
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(onClick = onToggleLanguage)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            SegmentedPillOption(
+                                label = "English",
+                                selected = lang == AppLanguage.EN,
+                                testTag = "language_option_en",
+                                modifier = Modifier.weight(1f),
+                                onClick = { if (lang != AppLanguage.EN) onToggleLanguage() }
+                            )
+                            SegmentedPillOption(
+                                label = "தமிழ்",
+                                selected = lang == AppLanguage.TA,
+                                testTag = "language_option_ta",
+                                modifier = Modifier.weight(1f),
+                                onClick = { if (lang != AppLanguage.TA) onToggleLanguage() }
+                            )
+                        }
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = caps(lang, "Appearance", "தோற்றம்"),
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
+                        color = colors.textSecondary
+                    )
+                    SegmentedPillRow {
+                        SegmentedPillOption(
+                            label = t(lang, "Dark", "இருள்"),
+                            selected = isDarkTheme,
+                            testTag = "appearance_option_dark",
+                            modifier = Modifier.weight(1f),
+                            onClick = { if (!isDarkTheme) onToggleTheme(isDarkTheme) }
+                        )
+                        SegmentedPillOption(
+                            label = t(lang, "Light", "ஒளி"),
+                            selected = !isDarkTheme,
+                            testTag = "appearance_option_light",
+                            modifier = Modifier.weight(1f),
+                            onClick = { if (isDarkTheme) onToggleTheme(isDarkTheme) }
+                        )
+                    }
+                }
+            }
 
             // 1. Ayanamsa Segmented Pill Selector
             Column(
@@ -1170,17 +1249,17 @@ private fun SegmentedPillOption(
             .clickable(onClick = onClick)
     ) {
         Box(
-            modifier = Modifier.padding(horizontal = 8.dp),
+            modifier = Modifier.padding(horizontal = 6.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(
+            AutoFitSingleLineText(
                 text = label,
                 style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                 color = if (selected) colors.accentGold else colors.textSecondary,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
+                maxFontSize = 12.sp,
+                minFontSize = 9.sp,
+                contentAlignment = Alignment.Center
             )
         }
     }
