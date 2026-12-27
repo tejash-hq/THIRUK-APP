@@ -1,7 +1,6 @@
 package com.example.ui.theme
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -96,29 +95,41 @@ fun ThirukanidhaTheme(
     }
 
     val target = remember(themePalette, isDark) { resolvePaletteSpec(themePalette, isDark) }
-    val animSpec = if (isRadialWipeActive) snap<Color>() else tween<Color>(durationMillis = 220)
+    val bg: Color
+    val card: Color
+    val elevated: Color
+    val border: Color
+    val textPrimary: Color
+    val textSecondary: Color
+    val accentPrimary: Color
+    val accentSecondary: Color
+    val onAccentPrimary: Color
+    val lagnaStroke: Color
 
-    val animBg by animateColorAsState(target.background, animSpec, label = "bg")
-    val animCard by animateColorAsState(target.card, animSpec, label = "card")
-    val animElevated by animateColorAsState(target.elevated, animSpec, label = "elevated")
-    val animBorder by animateColorAsState(target.border, animSpec, label = "border")
-    val animTextPrimary by animateColorAsState(target.textPrimary, animSpec, label = "textP")
-    val animTextSecondary by animateColorAsState(target.textSecondary, animSpec, label = "textS")
-    val animAccentPrimary by animateColorAsState(target.accentPrimary, animSpec, label = "accentP")
-    val animAccentSecondary by animateColorAsState(target.accentSecondary, animSpec, label = "accentS")
-    val animOnAccentPrimary by animateColorAsState(target.onAccentPrimary, animSpec, label = "onAccentP")
-    val animLagnaStroke by animateColorAsState(target.lagnaStroke, animSpec, label = "lagna")
-
-    val bg = if (isRadialWipeActive) target.background else animBg
-    val card = if (isRadialWipeActive) target.card else animCard
-    val elevated = if (isRadialWipeActive) target.elevated else animElevated
-    val border = if (isRadialWipeActive) target.border else animBorder
-    val textPrimary = if (isRadialWipeActive) target.textPrimary else animTextPrimary
-    val textSecondary = if (isRadialWipeActive) target.textSecondary else animTextSecondary
-    val accentPrimary = if (isRadialWipeActive) target.accentPrimary else animAccentPrimary
-    val accentSecondary = if (isRadialWipeActive) target.accentSecondary else animAccentSecondary
-    val onAccentPrimary = if (isRadialWipeActive) target.onAccentPrimary else animOnAccentPrimary
-    val lagnaStroke = if (isRadialWipeActive) target.lagnaStroke else animLagnaStroke
+    if (isRadialWipeActive) {
+        bg = target.background
+        card = target.card
+        elevated = target.elevated
+        border = target.border
+        textPrimary = target.textPrimary
+        textSecondary = target.textSecondary
+        accentPrimary = target.accentPrimary
+        accentSecondary = target.accentSecondary
+        onAccentPrimary = target.onAccentPrimary
+        lagnaStroke = target.lagnaStroke
+    } else {
+        val animSpec = remember { tween<Color>(durationMillis = 180) }
+        bg = animateColorAsState(target.background, animSpec, label = "bg").value
+        card = animateColorAsState(target.card, animSpec, label = "card").value
+        elevated = animateColorAsState(target.elevated, animSpec, label = "elevated").value
+        border = animateColorAsState(target.border, animSpec, label = "border").value
+        textPrimary = animateColorAsState(target.textPrimary, animSpec, label = "textP").value
+        textSecondary = animateColorAsState(target.textSecondary, animSpec, label = "textS").value
+        accentPrimary = animateColorAsState(target.accentPrimary, animSpec, label = "accentP").value
+        accentSecondary = animateColorAsState(target.accentSecondary, animSpec, label = "accentS").value
+        onAccentPrimary = animateColorAsState(target.onAccentPrimary, animSpec, label = "onAccentP").value
+        lagnaStroke = animateColorAsState(target.lagnaStroke, animSpec, label = "lagna").value
+    }
 
     val extended = JyotishColors(
         isDark = isDark,
@@ -169,7 +180,7 @@ fun ThirukanidhaTheme(
     val clampedDensity = remember(currentDensity) {
         Density(
             density = currentDensity.density,
-            fontScale = currentDensity.fontScale.coerceIn(0.85f, 1.10f)
+            fontScale = currentDensity.fontScale.coerceIn(0.85f, 1.15f)
         )
     }
 

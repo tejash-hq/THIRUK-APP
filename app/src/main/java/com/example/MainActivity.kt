@@ -3,6 +3,7 @@ package com.example
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -139,6 +140,27 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        runCatching {
+            val activeDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                display
+            } else {
+                @Suppress("DEPRECATION")
+                windowManager.defaultDisplay
+            }
+            val currentMode = activeDisplay?.mode
+            val bestMode = activeDisplay?.supportedModes
+                ?.filter { mode ->
+                    currentMode == null ||
+                        (mode.physicalWidth == currentMode.physicalWidth &&
+                            mode.physicalHeight == currentMode.physicalHeight)
+                }
+                ?.maxByOrNull { it.refreshRate }
+            if (bestMode != null && (currentMode == null || bestMode.refreshRate > currentMode.refreshRate + 1f)) {
+                val attrs = window.attributes
+                attrs.preferredDisplayModeId = bestMode.modeId
+                window.attributes = attrs
+            }
+        }
         intent?.data?.let { viewModel.applyDeepLink(it) }
 
         setContent {

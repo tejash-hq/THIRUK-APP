@@ -51,6 +51,7 @@ data class GocharaSnapshot(
 object GocharaEngine {
 
     private const val ONE_MINUTE_MS = 60_000L
+    private const val FIFTEEN_MINUTES_MS = 900_000L
     private const val ONE_DAY_MS = 86_400_000L
 
     private data class CacheKey(
@@ -60,19 +61,14 @@ object GocharaEngine {
         val nodeType: NodeType
     )
 
-    private data class DayTransitKey(
-        val epochDay: Long,
+    private data class OverlayBucketKey(
+        val quarterHourBucket: Long,
         val ayanamsaType: AyanamsaType,
         val nodeType: NodeType
     )
 
-    private data class CachedDayTransits(
-        val overlayMap: Map<Graha, PlanetaryPosition>,
-        val windows: Map<Graha, PeyarchiWindow>
-    )
-
     private val peyarchiCache = ConcurrentHashMap<CacheKey, PeyarchiWindow>()
-    private val dayTransitCache = ConcurrentHashMap<DayTransitKey, CachedDayTransits>()
+    private val overlayCache = ConcurrentHashMap<OverlayBucketKey, Map<Graha, PlanetaryPosition>>()
 
     fun computeGocharaSnapshot(
         targetEpochMillis: Long,
@@ -81,42 +77,35 @@ object GocharaEngine {
         nodeType: NodeType,
         isSyncedToDashaDate: Boolean
     ): GocharaSnapshot {
-        val epochDay = floor(targetEpochMillis.toDouble() / ONE_DAY_MS).toLong()
-        val dayKey = DayTransitKey(epochDay, ayanamsaType, nodeType)
+        val quarterHourBucket = floor(targetEpochMillis.toDouble() / FIFTEEN_MINUTES_MS).toLong()
+        val overlayKey = OverlayBucketKey(quarterHourBucket, ayanamsaType, nodeType)
 
-        val cachedDay = dayTransitCache.computeIfAbsent(dayKey) {
+        val overlayMap = overlayCache.computeIfAbsent(overlayKey) {
             val jdUt = EphemerisEngine.epochMillisToJulianDayUt(targetEpochMillis)
             val jdTt = EphemerisEngine.julianDayTtFromUt(jdUt)
             val nut = EphemerisEngine.computeNutation(jdTt)
             val ayanamsa = EphemerisEngine.ayanamsaDegrees(jdTt, ayanamsaType, nut.deltaPsiDeg)
 
-            val overlayMap = LinkedHashMap<Graha, PlanetaryPosition>(5)
+            val map = LinkedHashMap<Graha, PlanetaryPosition>(5)
             for (g in Graha.OVERLAY_TRANSITS) {
                 val trop = EphemerisEngine.grahaTropicalLongitude(g, jdTt, nodeType, nut)
                 val retro = EphemerisEngine.isRetrograde(g, jdTt, nodeType, trop)
-                overlayMap[g] = EphemerisEngine.buildPosition(g, trop, ayanamsa, retro)
+                map[g] = EphemerisEngine.buildPosition(g, trop, ayanamsa, retro)
             }
-
-            val windows = LinkedHashMap<Graha, PeyarchiWindow>(4)
-            for (graha in Graha.MAJOR_TRANSIT_CARDS) {
-                val pos = overlayMap.getValue(graha)
-                windows[graha] = computePeyarchiWindow(
-                    graha = graha,
-                    epochMillis = targetEpochMillis,
-                    currentRasi = pos.rasiIndex,
-                    ayanamsaType = ayanamsaType,
-                    nodeType = nodeType
-                )
-            }
-            CachedDayTransits(overlayMap = overlayMap, windows = windows)
+            map
         }
 
-        val overlayMap = cachedDay.overlayMap
         val ketuPos = overlayMap.getValue(Graha.KETU)
         val cards = Graha.MAJOR_TRANSIT_CARDS.map { graha ->
             val pos = overlayMap.getValue(graha)
             val house = ((pos.rasiIndex - natalMoonRasiIndex + 12) % 12) + 1
-            val window = cachedDay.windows.getValue(graha)
+            val window = computePeyarchiWindow(
+                graha = graha,
+                epochMillis = targetEpochMillis,
+                currentRasi = pos.rasiIndex,
+                ayanamsaType = ayanamsaType,
+                nodeType = nodeType
+            )
             val saniTag = if (graha == Graha.SATURN) computeSaniTag(house) else null
             TransitCardData(
                 graha = graha,

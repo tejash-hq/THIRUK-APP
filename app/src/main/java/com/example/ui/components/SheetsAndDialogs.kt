@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,6 +72,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
@@ -109,6 +112,8 @@ fun CitySearchBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val capsSpacing = if (lang == AppLanguage.EN) 0.9.sp else 0.sp
 
+    val maxCityListHeight = (LocalConfiguration.current.screenHeightDp * 0.50f).dp.coerceIn(180.dp, 420.dp)
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -117,6 +122,7 @@ fun CitySearchBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
                 .navigationBarsPadding()
                 .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -192,7 +198,7 @@ fun CitySearchBottomSheet(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(380.dp),
+                    .heightIn(max = maxCityListHeight),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (query.trim().length < 2) {
@@ -368,6 +374,7 @@ fun SavedProfilesBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
                 .navigationBarsPadding()
                 .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -586,10 +593,12 @@ fun SavedProfilesBottomSheet(
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
                 } else {
+                    val maxListHeight = (LocalConfiguration.current.screenHeightDp * if (isPickerOnly) 0.55f else 0.42f)
+                        .dp.coerceIn(180.dp, 420.dp)
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(if (isPickerOnly) 380.dp else 260.dp),
+                            .heightIn(max = maxListHeight),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(filteredProfiles, key = { it.id }) { profile ->

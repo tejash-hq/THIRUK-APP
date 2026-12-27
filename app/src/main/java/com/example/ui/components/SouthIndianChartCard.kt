@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -310,11 +312,15 @@ fun SouthIndianChartCard(
                 )
             }
 
-            // Strict 1:1 Square South Indian 4x4 Fixed Clockwise Rasi Grid (capped at 460.dp & GPU-cached)
+            // Strict 1:1 Square South Indian 4x4 Fixed Clockwise Rasi Grid (adaptive max side & GPU-cached)
+            val adaptiveMaxChartSide = minOf(
+                460.dp,
+                (LocalConfiguration.current.screenHeightDp.dp - 136.dp).coerceAtLeast(260.dp)
+            )
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .widthIn(max = 460.dp)
+                    .widthIn(max = adaptiveMaxChartSide)
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .graphicsLayer()
@@ -394,7 +400,7 @@ fun SouthIndianChartCard(
                                 .clickable(enabled = hasTopFloatingPill) {
                                     if (activeDrishti != null) onClearDrishti() else onClearDashaSpotlight()
                                 }
-                                .padding(16.dp)
+                                .padding(horizontal = 6.dp, vertical = 10.dp)
                                 .testTag("chart_center_courtyard")
                         ) {
                             Column(
@@ -452,50 +458,48 @@ fun SouthIndianChartCard(
                                 exit = fadeOut(),
                                 modifier = Modifier
                                     .align(Alignment.TopCenter)
-                                    .padding(top = 4.dp)
+                                    .padding(top = 2.dp)
                             ) {
                                 activeDrishti?.let { g ->
                                     val pillPal = grahaPillPalette(g, colors.isDark)
                                     Surface(
                                         shape = RoundedCornerShape(999.dp),
                                         color = colors.card,
-                                        border = BorderStroke(1.2.dp, pillPal.border),
-                                        shadowElevation = 3.dp,
+                                        border = BorderStroke(0.8.dp, pillPal.border.copy(alpha = 0.75f)),
+                                        shadowElevation = 0.dp,
                                         modifier = Modifier
                                             .testTag("drishti_clear_pill")
                                             .clip(RoundedCornerShape(999.dp))
                                             .clickable(onClick = onClearDrishti)
                                     ) {
                                         Row(
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(5.dp)
+                                                    .clip(CircleShape)
+                                                    .background(Color(g.badgeColorHex))
+                                            )
                                             Text(
                                                 text = "${g.displayName(lang)} ${t(lang, "Drishti", "பார்வை")}",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    fontSize = if (lang == AppLanguage.TA) 10.sp else 10.5.sp
+                                                ),
+                                                fontWeight = FontWeight.SemiBold,
                                                 color = pillPal.content,
                                                 maxLines = 1,
+                                                softWrap = false,
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier.weight(1f, fill = false)
-                                            )
-                                            Text(
-                                                text = "|",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = colors.border
-                                            )
-                                            Text(
-                                                text = t(lang, "Clear", "நீக்கு"),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = colors.textSecondary
                                             )
                                             Icon(
                                                 imageVector = Icons.Default.Close,
                                                 contentDescription = "Clear Drishti",
                                                 tint = colors.textSecondary,
-                                                modifier = Modifier.size(12.dp)
+                                                modifier = Modifier.size(13.dp)
                                             )
                                         }
                                     }
@@ -509,7 +513,7 @@ fun SouthIndianChartCard(
                                 exit = fadeOut(),
                                 modifier = Modifier
                                     .align(Alignment.TopCenter)
-                                    .padding(top = 4.dp)
+                                    .padding(top = 2.dp)
                             ) {
                                 activeSpotlight?.let { spot ->
                                     val relCol = Color(spot.relationColorHex)
@@ -517,21 +521,21 @@ fun SouthIndianChartCard(
                                         shape = RoundedCornerShape(999.dp),
                                         color = colors.card,
                                         border = BorderStroke(1.2.dp, relCol.copy(alpha = 0.85f)),
-                                        shadowElevation = 3.dp,
+                                        shadowElevation = 0.dp,
                                         modifier = Modifier
                                             .testTag("dasha_spotlight_courtyard_pill")
                                             .clip(RoundedCornerShape(999.dp))
                                             .clickable(onClick = onClearDashaSpotlight)
                                     ) {
                                         Row(
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
                                             Text(
                                                 text = spot.relationLabel(lang),
                                                 style = MaterialTheme.typography.labelSmall.copy(
-                                                    fontSize = 9.5.sp,
+                                                    fontSize = if (lang == AppLanguage.TA) 9.sp else 9.5.sp,
                                                     letterSpacing = if (lang == AppLanguage.EN) 0.5.sp else 0.sp
                                                 ),
                                                 fontWeight = FontWeight.Bold,
@@ -649,7 +653,7 @@ private fun RasiCell(
         else -> colors.card
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .background(cellBg)
             .alpha(if (isDimmed) 0.7f else 1f)
@@ -678,8 +682,10 @@ private fun RasiCell(
                     )
                 }
             }
-            .padding(6.dp)
     ) {
+        val isCompactCell = maxWidth < 72.dp
+        val cellPad = if (isCompactCell) 4.dp else 6.dp
+        Box(modifier = Modifier.fillMaxSize().padding(cellPad)) {
         // House number (1–12) anchored at bottom-left, followed by MD/BD ownership dots when D1 Spotlight is active
         val houseNumber = ((rasiIndex - lagnaRasiIndex + 12) % 12) + 1
         Row(
@@ -734,22 +740,25 @@ private fun RasiCell(
         )
 
         val count = bodies.size
-        val fontSize = when {
+        val baseFontSize = when {
             count <= 1 -> 12.sp
             count == 2 -> 10.5.sp
             count <= 4 -> 9.sp
             else -> 8.sp
         }
-        val hPad = when {
+        val fontSize = if (isCompactCell) (baseFontSize.value - 1f).coerceAtLeast(7f).sp else baseFontSize
+        val baseHPad = when {
             count <= 1 -> 7.dp
             count == 2 -> 5.dp
             else -> 3.5.dp
         }
-        val vPad = when {
+        val baseVPad = when {
             count <= 1 -> 4.dp
             count == 2 -> 2.5.dp
             else -> 1.5.dp
         }
+        val hPad = if (isCompactCell) (baseHPad - 1.dp).coerceAtLeast(2.dp) else baseHPad
+        val vPad = if (isCompactCell) (baseVPad - 1.dp).coerceAtLeast(1.dp) else baseVPad
 
         Column(
             modifier = Modifier
@@ -893,6 +902,7 @@ private fun RasiCell(
                     }
                 }
             }
+        }
         }
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -62,6 +63,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -304,11 +306,15 @@ fun TimeMachineSandboxCard(
 
             Spacer(Modifier.height(4.dp))
 
-            // 1:1 Square South Indian 4x4 Sandbox Grid (capped at 460.dp & GPU-cached)
+            // 1:1 Square South Indian 4x4 Sandbox Grid (adaptive max side & GPU-cached)
+            val adaptiveMaxChartSide = minOf(
+                460.dp,
+                (LocalConfiguration.current.screenHeightDp.dp - 136.dp).coerceAtLeast(260.dp)
+            )
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .widthIn(max = 460.dp)
+                    .widthIn(max = adaptiveMaxChartSide)
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .graphicsLayer()
@@ -517,114 +523,137 @@ fun TimeMachineControlsCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = state.tmStartYearText,
-                    onValueChange = { onUpdateYears(it, state.tmEndYearText) },
-                    label = {
-                        Text(
-                            text = caps(lang, "Start Year", "தொடக்க ஆண்டு"),
-                            fontSize = 10.sp,
-                            letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontFeatureSettings = "tnum"
-                    ),
-                    colors = jyotishFilledTextFieldColors(colors),
-                    modifier = Modifier
-                        .weight(0.85f)
-                        .testTag("tm_start_year_input")
-                )
-                OutlinedTextField(
-                    value = state.tmEndYearText,
-                    onValueChange = { onUpdateYears(state.tmStartYearText, it) },
-                    label = {
-                        Text(
-                            text = caps(lang, "End Year", "முடிவு ஆண்டு"),
-                            fontSize = 10.sp,
-                            letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontFeatureSettings = "tnum"
-                    ),
-                    colors = jyotishFilledTextFieldColors(colors),
-                    modifier = Modifier
-                        .weight(0.85f)
-                        .testTag("tm_end_year_input")
-                )
-
-                Box(modifier = Modifier.weight(1.3f)) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = colors.elevated,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { showCityMenu = true }
-                            .testTag("tm_ref_city_dropdown")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.LocationOn,
-                                contentDescription = "Reference City",
-                                tint = colors.accentGold,
-                                modifier = Modifier.size(16.dp)
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val stackInputs = maxWidth < 310.dp
+                val startYearField: @Composable (Modifier) -> Unit = { mod ->
+                    OutlinedTextField(
+                        value = state.tmStartYearText,
+                        onValueChange = { onUpdateYears(it, state.tmEndYearText) },
+                        label = {
+                            Text(
+                                text = caps(lang, "Start Year", "தொடக்க ஆண்டு"),
+                                fontSize = 10.sp,
+                                letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            Column {
-                                Text(
-                                    text = caps(lang, "Lagna Ref City", "லக்ன ஊர்"),
-                                    fontSize = 9.5.sp,
-                                    letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp,
-                                    fontWeight = FontWeight.Normal,
-                                    color = colors.textSecondary
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontFeatureSettings = "tnum"
+                        ),
+                        colors = jyotishFilledTextFieldColors(colors),
+                        modifier = mod.testTag("tm_start_year_input")
+                    )
+                }
+                val endYearField: @Composable (Modifier) -> Unit = { mod ->
+                    OutlinedTextField(
+                        value = state.tmEndYearText,
+                        onValueChange = { onUpdateYears(state.tmStartYearText, it) },
+                        label = {
+                            Text(
+                                text = caps(lang, "End Year", "முடிவு ஆண்டு"),
+                                fontSize = 10.sp,
+                                letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontFeatureSettings = "tnum"
+                        ),
+                        colors = jyotishFilledTextFieldColors(colors),
+                        modifier = mod.testTag("tm_end_year_input")
+                    )
+                }
+                val refCityField: @Composable (Modifier) -> Unit = { mod ->
+                    Box(modifier = mod) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = colors.elevated,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { showCityMenu = true }
+                                .testTag("tm_ref_city_dropdown")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.LocationOn,
+                                    contentDescription = "Reference City",
+                                    tint = colors.accentGold,
+                                    modifier = Modifier.size(16.dp)
                                 )
-                                Text(
-                                    text = state.tmLocation.name,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colors.textPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                Column {
+                                    Text(
+                                        text = caps(lang, "Lagna Ref City", "லக்ன ஊர்"),
+                                        fontSize = 9.5.sp,
+                                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp,
+                                        fontWeight = FontWeight.Normal,
+                                        color = colors.textSecondary
+                                    )
+                                    Text(
+                                        text = state.tmLocation.name,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.textPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                        DropdownMenu(
+                            expanded = showCityMenu,
+                            onDismissRequest = { showCityMenu = false },
+                            containerColor = colors.card,
+                            modifier = Modifier.height(300.dp)
+                        ) {
+                            LocationAndTimezoneService.ALL_PRESETS.forEach { city ->
+                                DropdownMenuItem(
+                                    text = { Text("${city.name}, ${city.country}", color = colors.textPrimary) },
+                                    onClick = {
+                                        showCityMenu = false
+                                        onSelectLocation(city)
+                                    }
                                 )
                             }
                         }
                     }
-                    DropdownMenu(
-                        expanded = showCityMenu,
-                        onDismissRequest = { showCityMenu = false },
-                        containerColor = colors.card,
-                        modifier = Modifier.height(300.dp)
+                }
+
+                if (stackInputs) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        LocationAndTimezoneService.ALL_PRESETS.forEach { city ->
-                            DropdownMenuItem(
-                                text = { Text("${city.name}, ${city.country}", color = colors.textPrimary) },
-                                onClick = {
-                                    showCityMenu = false
-                                    onSelectLocation(city)
-                                }
-                            )
-                        }
+                        startYearField(Modifier.fillMaxWidth())
+                        endYearField(Modifier.fillMaxWidth())
+                        refCityField(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        startYearField(Modifier.weight(0.85f))
+                        endYearField(Modifier.weight(0.85f))
+                        refCityField(Modifier.weight(1.3f))
                     }
                 }
             }
@@ -970,7 +999,7 @@ private fun SandboxRasiCell(
     val highlightTarget = selectedPoolGraha != null
     val cellHairline = colors.chartHairlineColor()
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .background(
                 if (highlightTarget) colors.accentGold.copy(alpha = if (colors.isDark) 0.08f else 0.05f)
@@ -986,9 +1015,11 @@ private fun SandboxRasiCell(
                 }
             }
             .clickable(enabled = highlightTarget, onClick = onCellClick)
-            .padding(4.dp)
             .testTag("sandbox_cell_$rasiIndex")
     ) {
+        val isCompactCell = maxWidth < 72.dp
+        val cellPad = if (isCompactCell) 3.dp else 4.dp
+        Box(modifier = Modifier.fillMaxSize().padding(cellPad)) {
         Text(
             text = capsIfEn(lang, AstroConstants.RASIS[rasiIndex].shortName(lang)),
             style = MaterialTheme.typography.titleSmall.copy(
@@ -1002,21 +1033,24 @@ private fun SandboxRasiCell(
         )
 
         val count = bodies.size
-        val fontSize = when {
+        val baseFontSize = when {
             count <= 1 -> 11.5.sp
             count == 2 -> 10.sp
             else -> 8.5.sp
         }
-        val hPad = when {
+        val fontSize = if (isCompactCell) (baseFontSize.value - 1f).coerceAtLeast(7f).sp else baseFontSize
+        val baseHPad = when {
             count <= 1 -> 5.dp
             count == 2 -> 4.dp
             else -> 3.dp
         }
-        val vPad = when {
+        val baseVPad = when {
             count <= 1 -> 3.5.dp
             count == 2 -> 2.dp
             else -> 1.5.dp
         }
+        val hPad = if (isCompactCell) (baseHPad - 1.dp).coerceAtLeast(2.dp) else baseHPad
+        val vPad = if (isCompactCell) (baseVPad - 1.dp).coerceAtLeast(1.dp) else baseVPad
 
         Box(
             modifier = Modifier
@@ -1065,6 +1099,7 @@ private fun SandboxRasiCell(
                     }
                 }
             }
+        }
         }
     }
 }

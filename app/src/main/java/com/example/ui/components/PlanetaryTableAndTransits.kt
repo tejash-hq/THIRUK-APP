@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -78,14 +79,15 @@ fun PlanetaryPositionsTableCard(
     val capsSpacing = if (lang == AppLanguage.EN) 0.95.sp else 0.sp
     val isTablet = LocalConfiguration.current.screenWidthDp >= 600
 
-    val colPlanet = if (isTablet) 130.dp else 118.dp
-    val colRasi = if (isTablet) 112.dp else 104.dp
-    val colDegree = if (isTablet) 104.dp else 96.dp
-    val colNakshatra = if (isTablet) 182.dp else 168.dp
-    val colPada = if (isTablet) 56.dp else 50.dp
-    val colLord = if (isTablet) 92.dp else 84.dp
-    val colDignity = if (isTablet) 182.dp else 168.dp
-    val tableTotalWidth = colPlanet + colRasi + colDegree + colNakshatra + colPada + colLord + colDignity + 32.dp
+    val basePlanet = if (isTablet) 130.dp else 118.dp
+    val baseRasi = if (isTablet) 112.dp else 104.dp
+    val baseDegree = if (isTablet) 104.dp else 96.dp
+    val baseNakshatra = if (isTablet) 182.dp else 168.dp
+    val basePada = if (isTablet) 56.dp else 50.dp
+    val baseLord = if (isTablet) 92.dp else 84.dp
+    val baseDignity = if (isTablet) 182.dp else 168.dp
+    val baseColsSum = basePlanet + baseRasi + baseDegree + baseNakshatra + basePada + baseLord + baseDignity
+    val baseTableWidth = baseColsSum + 32.dp
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -132,13 +134,28 @@ fun PlanetaryPositionsTableCard(
                 }
             }
 
-            // Single shared horizontal scroll container so header + all 10 rows scroll in lockstep
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-            ) {
-                Column(modifier = Modifier.width(tableTotalWidth)) {
+            // Proportional fill on wide screens; single shared horizontal scroll on compact screens
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val fitsContainer = maxWidth >= baseTableWidth
+                val scale = if (fitsContainer) (maxWidth - 32.dp) / baseColsSum else 1f
+                val colPlanet = basePlanet * scale
+                val colRasi = baseRasi * scale
+                val colDegree = baseDegree * scale
+                val colNakshatra = baseNakshatra * scale
+                val colPada = basePada * scale
+                val colLord = baseLord * scale
+                val colDignity = baseDignity * scale
+                val tableTotalWidth = if (fitsContainer) maxWidth else baseTableWidth
+
+                val scrollModifier = if (fitsContainer) {
+                    Modifier.fillMaxWidth()
+                } else {
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                }
+                Box(modifier = scrollModifier) {
+                    Column(modifier = Modifier.width(tableTotalWidth)) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -325,6 +342,7 @@ fun PlanetaryPositionsTableCard(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

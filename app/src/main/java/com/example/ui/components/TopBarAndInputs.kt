@@ -740,158 +740,184 @@ fun BirthInputsCard(
                 }
             }
 
-            // Date & Time Row (uses pre-formatted display strings)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                InputSelectorBox(
-                    label = caps(lang, "Date of Birth", "பிறந்த தேதி"),
-                    value = state.dateDisplayText,
-                    icon = Icons.Default.CalendarMonth,
-                    lang = lang,
-                    testTag = "dob_picker_button",
-                    modifier = Modifier.weight(1f),
-                    onClick = { showDatePicker = true }
-                )
+            // Adaptive 2-column input grid (stacks vertically on ultra-compact widths < 310.dp)
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val stackInputs = maxWidth < 310.dp
 
-                InputSelectorBox(
-                    label = caps(lang, "Time of Birth", "பிறப்பு நேரம்"),
-                    value = state.timeDisplayText,
-                    icon = Icons.Default.AccessTime,
-                    lang = lang,
-                    testTag = "tob_picker_button",
-                    modifier = Modifier.weight(1f),
-                    onClick = { showTimeDialog = true }
-                )
-            }
-
-            // Location Search Combobox Trigger + UTC Offset Dropdown
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                InputSelectorBox(
-                    label = caps(lang, "Location", "பிறந்த ஊர்"),
-                    value = state.cityName,
-                    icon = Icons.Default.LocationOn,
-                    lang = lang,
-                    testTag = "city_selector_button",
-                    modifier = Modifier.weight(1f),
-                    onClick = onOpenCitySheet
-                )
-
-                Box(modifier = Modifier.weight(1f)) {
+                val dobBox: @Composable (Modifier) -> Unit = { mod ->
                     InputSelectorBox(
-                        label = caps(lang, "UTC Offset", "நேர மண்டலம்"),
-                        value = state.utcOffsetDisplayText,
-                        icon = Icons.Default.Public,
+                        label = caps(lang, "Date of Birth", "பிறந்த தேதி"),
+                        value = state.dateDisplayText,
+                        icon = Icons.Default.CalendarMonth,
                         lang = lang,
-                        testTag = "utc_offset_dropdown",
-                        isLoading = state.isResolvingCoordTz,
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = { showUtcMenu = true }
+                        testTag = "dob_picker_button",
+                        modifier = mod,
+                        onClick = { showDatePicker = true }
                     )
-                    DropdownMenu(
-                        expanded = showUtcMenu,
-                        onDismissRequest = { showUtcMenu = false },
-                        containerColor = colors.card,
-                        modifier = Modifier.height(320.dp)
-                    ) {
-                        if (state.isTimezoneManualOverride) {
-                            DropdownMenuItem(
-                                leadingIcon = {
-                                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                },
-                                text = {
-                                    Text(
-                                        text = t(lang, "Reset to Auto (${state.ianaTimezone})", "தானியங்கி (${state.ianaTimezone})"),
-                                        color = colors.accentGold,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                },
-                                onClick = {
-                                    showUtcMenu = false
-                                    onResetAutoTimezone()
-                                }
-                            )
-                            HorizontalDivider(color = colors.border)
-                        }
-                        LocationAndTimezoneService.STANDARD_UTC_OFFSETS_MINUTES.forEach { offsetMin ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = LocationAndTimezoneService.formatUtcOffset(offsetMin),
-                                        fontWeight = if (offsetMin == state.utcOffsetMinutes) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (offsetMin == state.utcOffsetMinutes) colors.accentGold else colors.textPrimary
-                                    )
-                                },
-                                onClick = {
-                                    showUtcMenu = false
-                                    onSelectManualUtcOffset(offsetMin)
-                                }
-                            )
+                }
+                val tobBox: @Composable (Modifier) -> Unit = { mod ->
+                    InputSelectorBox(
+                        label = caps(lang, "Time of Birth", "பிறப்பு நேரம்"),
+                        value = state.timeDisplayText,
+                        icon = Icons.Default.AccessTime,
+                        lang = lang,
+                        testTag = "tob_picker_button",
+                        modifier = mod,
+                        onClick = { showTimeDialog = true }
+                    )
+                }
+                val locationBox: @Composable (Modifier) -> Unit = { mod ->
+                    InputSelectorBox(
+                        label = caps(lang, "Location", "பிறந்த ஊர்"),
+                        value = state.cityName,
+                        icon = Icons.Default.LocationOn,
+                        lang = lang,
+                        testTag = "city_selector_button",
+                        modifier = mod,
+                        onClick = onOpenCitySheet
+                    )
+                }
+                val utcBox: @Composable (Modifier) -> Unit = { mod ->
+                    Box(modifier = mod) {
+                        InputSelectorBox(
+                            label = caps(lang, "UTC Offset", "நேர மண்டலம்"),
+                            value = state.utcOffsetDisplayText,
+                            icon = Icons.Default.Public,
+                            lang = lang,
+                            testTag = "utc_offset_dropdown",
+                            isLoading = state.isResolvingCoordTz,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = { showUtcMenu = true }
+                        )
+                        DropdownMenu(
+                            expanded = showUtcMenu,
+                            onDismissRequest = { showUtcMenu = false },
+                            containerColor = colors.card,
+                            modifier = Modifier.height(320.dp)
+                        ) {
+                            if (state.isTimezoneManualOverride) {
+                                DropdownMenuItem(
+                                    leadingIcon = {
+                                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    },
+                                    text = {
+                                        Text(
+                                            text = t(lang, "Reset to Auto (${state.ianaTimezone})", "தானியங்கி (${state.ianaTimezone})"),
+                                            color = colors.accentGold,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    },
+                                    onClick = {
+                                        showUtcMenu = false
+                                        onResetAutoTimezone()
+                                    }
+                                )
+                                HorizontalDivider(color = colors.border)
+                            }
+                            LocationAndTimezoneService.STANDARD_UTC_OFFSETS_MINUTES.forEach { offsetMin ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = LocationAndTimezoneService.formatUtcOffset(offsetMin),
+                                            fontWeight = if (offsetMin == state.utcOffsetMinutes) FontWeight.Bold else FontWeight.Normal,
+                                            color = if (offsetMin == state.utcOffsetMinutes) colors.accentGold else colors.textPrimary
+                                        )
+                                    },
+                                    onClick = {
+                                        showUtcMenu = false
+                                        onSelectManualUtcOffset(offsetMin)
+                                    }
+                                )
+                            }
                         }
                     }
                 }
-            }
-
-            // Latitude & Longitude Editable Fields
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedTextField(
-                    value = state.latitudeText,
-                    onValueChange = { onCoordsEdited(it, state.longitudeText) },
-                    label = {
-                        Text(
-                            text = caps(lang, "Latitude (°N / -°S)", "அட்சரேகை (°வ / -°தெ)"),
-                            fontSize = 10.sp,
-                            letterSpacing = if (lang == AppLanguage.EN) 0.7.sp else 0.sp,
+                val latitudeField: @Composable (Modifier) -> Unit = { mod ->
+                    OutlinedTextField(
+                        value = state.latitudeText,
+                        onValueChange = { onCoordsEdited(it, state.longitudeText) },
+                        label = {
+                            Text(
+                                text = caps(lang, "Latitude (°N / -°S)", "அட்சரேகை (°வ / -°தெ)"),
+                                fontSize = 10.sp,
+                                letterSpacing = if (lang == AppLanguage.EN) 0.7.sp else 0.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontFeatureSettings = "tnum"
-                    ),
-                    colors = jyotishFilledTextFieldColors(colors),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("latitude_input")
-                )
-
-                OutlinedTextField(
-                    value = state.longitudeText,
-                    onValueChange = { onCoordsEdited(state.latitudeText, it) },
-                    label = {
-                        Text(
-                            text = caps(lang, "Longitude (°E / -°W)", "தீர்க்கரேகை (°கி / -°மே)"),
-                            fontSize = 10.sp,
-                            letterSpacing = if (lang == AppLanguage.EN) 0.7.sp else 0.sp,
+                            fontFeatureSettings = "tnum"
+                        ),
+                        colors = jyotishFilledTextFieldColors(colors),
+                        modifier = mod.testTag("latitude_input")
+                    )
+                }
+                val longitudeField: @Composable (Modifier) -> Unit = { mod ->
+                    OutlinedTextField(
+                        value = state.longitudeText,
+                        onValueChange = { onCoordsEdited(state.latitudeText, it) },
+                        label = {
+                            Text(
+                                text = caps(lang, "Longitude (°E / -°W)", "தீர்க்கரேகை (°கி / -°மே)"),
+                                fontSize = 10.sp,
+                                letterSpacing = if (lang == AppLanguage.EN) 0.7.sp else 0.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontFeatureSettings = "tnum"
-                    ),
-                    colors = jyotishFilledTextFieldColors(colors),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("longitude_input")
-                )
+                            fontFeatureSettings = "tnum"
+                        ),
+                        colors = jyotishFilledTextFieldColors(colors),
+                        modifier = mod.testTag("longitude_input")
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (stackInputs) {
+                        dobBox(Modifier.fillMaxWidth())
+                        tobBox(Modifier.fillMaxWidth())
+                        locationBox(Modifier.fillMaxWidth())
+                        utcBox(Modifier.fillMaxWidth())
+                        latitudeField(Modifier.fillMaxWidth())
+                        longitudeField(Modifier.fillMaxWidth())
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            dobBox(Modifier.weight(1f))
+                            tobBox(Modifier.weight(1f))
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            locationBox(Modifier.weight(1f))
+                            utcBox(Modifier.weight(1f))
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            latitudeField(Modifier.weight(1f))
+                            longitudeField(Modifier.weight(1f))
+                        }
+                    }
+                }
             }
 
             // Active IANA Timezone + AYANAMSA metadata strip (adaptive FlowRow, deduplicated GMT/UTC offset)
