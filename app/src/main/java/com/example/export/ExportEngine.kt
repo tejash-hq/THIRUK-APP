@@ -101,15 +101,22 @@ object ExportEngine {
     private const val PNG_CHART_GAP = 48f
 
     /**
-     * Warm Ivory & Antique Gold archival print palette shared across PDF & PNG editions.
+     * Style B: Deep Obsidian Crown & Archival Alabaster Monograph palette shared across PDF & PNG editions.
      */
     private object PdfPalette {
-        val paper: Int = Color.parseColor("#FAF8F3")
-        val sandTint: Int = Color.parseColor("#F3EFE6")
-        val inkPrimary: Int = Color.parseColor("#14171F")
-        val inkSecondary: Int = Color.parseColor("#525B6C")
-        val antiqueGold: Int = Color.parseColor("#9E6F1E")
-        val hairline: Int = Color.parseColor("#D8CCB6")
+        val obsidianCrown: Int = Color.parseColor("#0B0F19")
+        val crownGold: Int = Color.parseColor("#F59E0B")
+        val crownTextPrimary: Int = Color.parseColor("#F8FAFC")
+        val crownTextSecondary: Int = Color.parseColor("#CBD5E1")
+
+        val paper: Int = Color.parseColor("#FCFBF7")
+        val stoneBand: Int = Color.parseColor("#EDE8DC")
+        val zebraTint: Int = Color.parseColor("#F6F3EC")
+        val inkPrimary: Int = Color.parseColor("#0B0F19")
+        val inkSecondary: Int = Color.parseColor("#475569")
+        val antiqueGold: Int = Color.parseColor("#8C5808")
+        val ruleGold: Int = Color.parseColor("#B8862D")
+        val hairline: Int = Color.parseColor("#C8BCA6")
         val upcomingInk: Int = Color.parseColor("#4338CA")
 
         fun planetJewelColor(graha: Graha): Int = when (graha) {
@@ -306,8 +313,7 @@ object ExportEngine {
         fonts: Fonts,
         dc: DrawContext
     ): Bitmap {
-        val hasName = !payload.profileName.isNullOrBlank()
-        val mastheadH = if (hasName) 186f else 156f
+        val mastheadH = 148f
         val summaryH = 108f
         val ledgerHeadingH = 38f
         val ledgerHeaderH = 52f
@@ -350,8 +356,8 @@ object ExportEngine {
         // Edge-to-edge warm archival ivory paper
         canvas.drawColor(PdfPalette.paper)
 
-        // Inset double antique-gold hairline border (outer 1.5px + 5px gap + inner 0.75px)
-        dc.stroke.color = PdfPalette.antiqueGold
+        // Inset double archival-gold border (outer 1.5px ruleGold + 5px gap + inner 0.75px hairline)
+        dc.stroke.color = PdfPalette.ruleGold
         dc.stroke.strokeWidth = 1.5f
         dc.rect.set(
             PNG_FRAME_OUTER_INSET,
@@ -651,63 +657,78 @@ object ExportEngine {
 
         var y = PDF_MARGIN_Y
 
-        // 1. Compact Repeat Masthead
-        drawDoubleGoldRule(canvas, left, right, y, dc)
-        y += 28f
+        // 1. Compact Deep Obsidian Crown Plate (112f)
+        val p2PlateH = 112f
+        val p2PadX = 22f
+        val p2InnerW = contentW - p2PadX * 2f
+        val p2LeftMaxW = p2InnerW * 0.58f
+        val p2RightMaxW = p2InnerW * 0.38f
+
+        drawObsidianCrownPlate(canvas, left, y, right, y + p2PlateH, 10f, 3f, dc)
 
         val profileSuffix = payload.profileName?.trim()?.takeIf { it.isNotBlank() }?.let { " — $it" }.orEmpty()
+        dc.text.textAlign = Paint.Align.LEFT
         dc.text.typeface = fonts.displayBold
-        dc.text.color = PdfPalette.antiqueGold
-        dc.text.textSize = fonts.displaySize(13f)
-        dc.text.textAlign = Paint.Align.CENTER
-        dc.text.letterSpacing = if (fonts.isTamil) 0f else 0.2f
+        dc.text.color = PdfPalette.crownGold
+        dc.text.textSize = fonts.displaySize(11.5f)
+        dc.text.letterSpacing = if (fonts.isTamil) 0f else 0.18f
         canvas.drawText(
-            if (lang == AppLanguage.TA) "திருக்கணிதம்  •  விம்ஷோத்தரி தசா ஆவணம்" else "THIRUKANIDHAM  •  DASHA DOSSIER",
-            PDF_GRID_W / 2f,
-            y,
+            ellipsize(
+                if (lang == AppLanguage.TA) "திருக்கணிதம்  •  விம்ஷோத்தரி தசா ஆவணம்" else "THIRUKANIDHAM  •  DASHA DOSSIER",
+                dc.text,
+                p2LeftMaxW
+            ),
+            left + p2PadX,
+            y + 30f,
             dc.text
         )
         dc.text.letterSpacing = 0f
 
-        y += 32f
         dc.text.typeface = fonts.displayBold
-        dc.text.color = PdfPalette.inkPrimary
-        dc.text.textSize = fonts.displaySize(23f)
+        dc.text.color = PdfPalette.crownTextPrimary
+        dc.text.textSize = fonts.displaySize(22f)
         val p2Heading = if (lang == AppLanguage.TA) {
-            "விம்ஷோத்தரி தசை & புக்தி$profileSuffix"
+            "விம்ஷோத்தரி தசை$profileSuffix"
         } else {
-            "Vimshottari Dasha Dossier$profileSuffix"
+            "Vimshottari Dasha$profileSuffix"
         }
-        canvas.drawText(ellipsize(p2Heading, dc.text, contentW), PDF_GRID_W / 2f, y, dc.text)
+        canvas.drawText(ellipsize(p2Heading, dc.text, p2LeftMaxW), left + p2PadX, y + 63f, dc.text)
 
-        y += 24f
         val bal = payload.dashaTree.balanceAtBirth
-        val dtCompact = formatBirthDateTime(payload.dateTime)
+        val dtCompact = formatHumanDateTime(payload.dateTime)
         val basisLabel = if (lang == AppLanguage.TA) payload.dashaYearType.taName else payload.dashaYearType.enName
         val starStr = "${payload.dashaTree.birthNakshatra.name(lang)} (${if (lang == AppLanguage.TA) "பாதம்" else "Pada"} ${payload.dashaTree.birthPada})"
         val balStr = formatBalanceText(bal.lord, bal.years, bal.months, bal.days, lang)
+
         dc.text.typeface = fonts.bodyNormal
-        dc.text.color = PdfPalette.inkSecondary
+        dc.text.color = PdfPalette.crownTextSecondary
+        dc.text.textSize = 12f
+        canvas.drawText(
+            ellipsize("$dtCompact  •  ${payload.cityName}", dc.text, p2LeftMaxW),
+            left + p2PadX,
+            y + 90f,
+            dc.text
+        )
+
+        // Right Column (metadata aligned right)
+        dc.text.textAlign = Paint.Align.RIGHT
+        dc.text.typeface = fonts.bodyBold
+        dc.text.color = PdfPalette.crownTextPrimary
         dc.text.textSize = 12.5f
-        val metaLine = "$dtCompact  •  $starStr  •  ${if (lang == AppLanguage.TA) "இருப்பு" else "Balance"}: $balStr"
-        canvas.drawText(ellipsize(metaLine, dc.text, contentW), PDF_GRID_W / 2f, y, dc.text)
+        canvas.drawText(ellipsize(starStr, dc.text, p2RightMaxW), right - p2PadX, y + 40f, dc.text)
 
-        y += 20f
-        dc.text.typeface = fonts.numericBold
-        dc.text.color = PdfPalette.antiqueGold
-        dc.text.textSize = 11.5f
-        val basisLine = if (lang == AppLanguage.TA) {
-            "கணக்கீட்டு முறை: $basisLabel  •  ${payload.cityName}"
-        } else {
-            "Dasha Basis: $basisLabel  •  ${payload.cityName}"
-        }
-        canvas.drawText(ellipsize(basisLine, dc.text, contentW), PDF_GRID_W / 2f, y, dc.text)
+        dc.text.typeface = fonts.bodyBold
+        dc.text.color = PdfPalette.crownGold
+        dc.text.textSize = 12f
+        val balLine = "${if (lang == AppLanguage.TA) "இருப்பு" else "Balance"}: $balStr"
+        canvas.drawText(ellipsize(balLine, dc.text, p2RightMaxW), right - p2PadX, y + 65f, dc.text)
 
-        y += 18f
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 1f
-        canvas.drawLine(left, y, right, y, dc.stroke)
-        y += 38f
+        dc.text.typeface = fonts.bodyNormal
+        dc.text.color = PdfPalette.crownTextSecondary
+        dc.text.textSize = 11f
+        canvas.drawText(ellipsize(basisLabel, dc.text, p2RightMaxW), right - p2PadX, y + 90f, dc.text)
+
+        y += p2PlateH + 34f
 
         // 2. Section A: 9 Mahadasha Master Ledger
         val mahadashas = payload.dashaTree.mahadashas
@@ -783,24 +804,31 @@ object ExportEngine {
             y += 36f
         }
 
-        // 4. Current Running Period Callout
+        // 4. Current Running Period Deep Obsidian Callout
         val activePath = payload.activeDashaPath
             ?: VimshottariDashaEngine.findActiveAntaramPath(payload.dashaTree, payload.nowEpochMillis)
         val calloutH = 92f
         val calloutTop = y.coerceAtMost(PDF_GRID_H - PDF_MARGIN_Y - 58f - calloutH)
         dc.rect.set(left, calloutTop, right, calloutTop + calloutH)
-        dc.fill.color = PdfPalette.sandTint
-        canvas.drawRect(dc.rect, dc.fill)
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 0.85f
-        canvas.drawRect(dc.rect, dc.stroke)
-        // Left antique-gold accent bar
-        dc.fill.color = PdfPalette.antiqueGold
+        dc.fill.color = PdfPalette.obsidianCrown
+        canvas.drawRoundRect(dc.rect, 8f, 8f, dc.fill)
+
+        // Clipped 5px left crownGold accent bar inside rounded card
+        canvas.save()
+        dc.diamondPath.reset()
+        dc.diamondPath.addRoundRect(dc.rect, 8f, 8f, Path.Direction.CW)
+        canvas.clipPath(dc.diamondPath)
+        dc.fill.color = PdfPalette.crownGold
         canvas.drawRect(left, calloutTop, left + 5f, calloutTop + calloutH, dc.fill)
+        canvas.restore()
+
+        dc.stroke.color = PdfPalette.ruleGold
+        dc.stroke.strokeWidth = 1f
+        canvas.drawRoundRect(dc.rect, 8f, 8f, dc.stroke)
 
         dc.text.textAlign = Paint.Align.LEFT
         dc.text.typeface = fonts.bodyBold
-        dc.text.color = PdfPalette.antiqueGold
+        dc.text.color = PdfPalette.crownGold
         dc.text.textSize = 11f
         dc.text.letterSpacing = if (fonts.isTamil) 0f else 0.14f
         canvas.drawText(
@@ -814,9 +842,9 @@ object ExportEngine {
         if (activePath != null) {
             val chain = "${activePath.maha.lord.displayName(lang)}  →  ${activePath.bhukti.lord.displayName(lang)}  →  ${activePath.antaram.lord.displayName(lang)}"
             dc.text.typeface = fonts.displayBold
-            dc.text.color = PdfPalette.inkPrimary
+            dc.text.color = PdfPalette.crownTextPrimary
             dc.text.textSize = fonts.displaySize(18.5f)
-            canvas.drawText(ellipsize(chain, dc.text, (right - left) - 40f), left + 22f, calloutTop + 56f, dc.text)
+            canvas.drawText(ellipsize(chain, dc.text, (right - left) - 44f), left + 22f, calloutTop + 56f, dc.text)
 
             val rangeText = "${dc.fmtDate(activePath.antaram.startMillis, payload.utcOffsetMinutes)}  –  ${dc.fmtDate(activePath.antaram.endMillis, payload.utcOffsetMinutes)}"
             val spanStr = formatSpanYmd(activePath.antaram.durationMillis, payload.dashaYearType, lang)
@@ -825,20 +853,24 @@ object ExportEngine {
             } else {
                 "Active Antaram: $rangeText  •  Span: $spanStr"
             }
-            dc.text.typeface = fonts.numericNormal
-            dc.text.color = PdfPalette.inkSecondary
+            dc.text.typeface = if (fonts.isTamil) fonts.bodyNormal else fonts.numericNormal
+            dc.text.color = PdfPalette.crownTextSecondary
             dc.text.textSize = 12f
-            canvas.drawText(detail, left + 22f, calloutTop + 77f, dc.text)
+            canvas.drawText(ellipsize(detail, dc.text, (right - left) - 44f), left + 22f, calloutTop + 77f, dc.text)
         } else {
             dc.text.typeface = fonts.bodyBold
-            dc.text.color = PdfPalette.inkPrimary
+            dc.text.color = PdfPalette.crownTextPrimary
             dc.text.textSize = 15f
             canvas.drawText(
-                if (lang == AppLanguage.TA) {
-                    "இந்த ஜாதகத்திற்குத் தற்போதைய தேதி 120 ஆண்டு தசை வரம்பிற்கு வெளியே உள்ளது."
-                } else {
-                    "Current date falls outside the 120-year Vimshottari span for this chart."
-                },
+                ellipsize(
+                    if (lang == AppLanguage.TA) {
+                        "இந்த ஜாதகத்திற்குத் தற்போதைய தேதி 120 ஆண்டு தசை வரம்பிற்கு வெளியே உள்ளது."
+                    } else {
+                        "Current date falls outside the 120-year Vimshottari span for this chart."
+                    },
+                    dc.text,
+                    (right - left) - 44f
+                ),
                 left + 22f,
                 calloutTop + 58f,
                 dc.text
@@ -869,32 +901,35 @@ object ExportEngine {
     //  SHARED ZERO-ALLOCATION EDITORIAL DRAWING HELPERS
     // =========================================================================
 
-    private fun drawDoubleGoldRule(canvas: Canvas, left: Float, right: Float, top: Float, dc: DrawContext) {
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 1.5f
-        canvas.drawLine(left, top, right, top, dc.stroke)
-        dc.stroke.strokeWidth = 0.75f
-        canvas.drawLine(left, top + 5.5f, right, top + 5.5f, dc.stroke)
-    }
+    private fun drawObsidianCrownPlate(
+        canvas: Canvas,
+        left: Float,
+        top: Float,
+        right: Float,
+        bottom: Float,
+        radius: Float,
+        bottomAccentH: Float,
+        dc: DrawContext
+    ) {
+        dc.rect.set(left, top, right, bottom)
+        dc.fill.color = PdfPalette.obsidianCrown
+        canvas.drawRoundRect(dc.rect, radius, radius, dc.fill)
 
-    private fun drawDiamondDivider(canvas: Canvas, left: Float, right: Float, centerY: Float, dc: DrawContext) {
-        val mid = (left + right) / 2f
-        val d = 5.5f
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 1f
-        canvas.drawLine(left, centerY, mid - 14f, centerY, dc.stroke)
-        canvas.drawLine(mid + 14f, centerY, right, centerY, dc.stroke)
-
+        // Clip rounded shape so the bottom crownGold strip conforms flush with corner radii
+        canvas.save()
         dc.diamondPath.reset()
-        dc.diamondPath.moveTo(mid, centerY - d)
-        dc.diamondPath.lineTo(mid + d, centerY)
-        dc.diamondPath.lineTo(mid, centerY + d)
-        dc.diamondPath.lineTo(mid - d, centerY)
-        dc.diamondPath.close()
-        dc.fill.color = PdfPalette.antiqueGold
-        canvas.drawPath(dc.diamondPath, dc.fill)
+        dc.diamondPath.addRoundRect(dc.rect, radius, radius, Path.Direction.CW)
+        canvas.clipPath(dc.diamondPath)
+        dc.fill.color = PdfPalette.crownGold
+        canvas.drawRect(left, bottom - bottomAccentH, right, bottom, dc.fill)
+        canvas.restore()
+
+        dc.stroke.color = PdfPalette.ruleGold
+        dc.stroke.strokeWidth = 1f
+        canvas.drawRoundRect(dc.rect, radius, radius, dc.stroke)
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun drawEditorialMasthead(
         canvas: Canvas,
         centerX: Float,
@@ -907,93 +942,64 @@ object ExportEngine {
         isPng: Boolean
     ): Float {
         val lang = payload.language
-        val maxW = right - left
-        var y = top
+        val plateH = if (isPng) 148f else 130f
+        val padX = if (isPng) 26f else 22f
+        val innerW = (right - left) - padX * 2f
+        val leftMaxW = innerW * 0.58f
+        val rightMaxW = innerW * 0.38f
 
-        if (!isPng) {
-            drawDoubleGoldRule(canvas, left, right, y, dc)
-            y += 28f
-        } else {
-            y += 16f
-        }
+        drawObsidianCrownPlate(canvas, left, top, right, top + plateH, 10f, 3f, dc)
 
-        // Brand small-caps lockup
-        val brandText = if (isPng) {
+        // Left Column (58% width)
+        val kickerText = if (isPng) {
             if (lang == AppLanguage.TA) "திருக்கணிதம்" else "THIRUKANIDHAM"
         } else {
-            if (lang == AppLanguage.TA) "திருக்கணிதம்  •  வேத ஜாதக ஆவணம்" else "THIRUKANIDHAM  •  VEDIC HOROSCOPE DOSSIER"
+            if (lang == AppLanguage.TA) "திருக்கணிதம்  •  வேத ஜாதக ஆவணம்" else "THIRUKANIDHAM  •  VEDIC HOROSCOPE"
         }
-        dc.text.textAlign = Paint.Align.CENTER
+        dc.text.textAlign = Paint.Align.LEFT
         dc.text.typeface = fonts.displayBold
-        dc.text.color = PdfPalette.antiqueGold
-        dc.text.textSize = fonts.displaySize(if (isPng) 16f else 14f)
-        dc.text.letterSpacing = if (fonts.isTamil) 0f else if (isPng) 0.28f else 0.22f
-        canvas.drawText(brandText, centerX, y, dc.text)
+        dc.text.color = PdfPalette.crownGold
+        dc.text.textSize = fonts.displaySize(if (isPng) 13.5f else 12f)
+        dc.text.letterSpacing = if (fonts.isTamil) 0f else 0.20f
+        canvas.drawText(ellipsize(kickerText, dc.text, leftMaxW), left + padX, top + (if (isPng) 38f else 34f), dc.text)
         dc.text.letterSpacing = 0f
 
-        // Native Name (prominent editorial serif/display title)
-        val profile = payload.profileName?.trim()?.takeIf { it.isNotBlank() }
-        if (profile != null) {
-            y += if (isPng) 44f else 38f
-            dc.text.typeface = fonts.displayBold
-            dc.text.color = PdfPalette.inkPrimary
-            dc.text.textSize = fonts.displaySize(if (isPng) 34f else 28f)
-            canvas.drawText(ellipsize(profile, dc.text, maxW), centerX, y, dc.text)
-            y += if (isPng) 28f else 24f
-        } else {
-            y += if (isPng) 34f else 28f
-        }
+        val heroName = payload.profileName?.trim()?.takeIf { it.isNotBlank() }
+            ?: if (lang == AppLanguage.TA) "ஜாதகக் குறிப்பு" else "Birth Horoscope"
+        dc.text.typeface = fonts.displayBold
+        dc.text.color = PdfPalette.crownTextPrimary
+        dc.text.textSize = fonts.displaySize(if (isPng) 34f else 27f)
+        canvas.drawText(ellipsize(heroName, dc.text, leftMaxW), left + padX, top + (if (isPng) 86f else 74f), dc.text)
 
-        // Metadata line 1: Date/time • UTC offset (IANA) • City + Coords
-        val dtStr = formatBirthDateTime(payload.dateTime)
-        val utcStr = "${LocationAndTimezoneService.formatUtcOffset(payload.utcOffsetMinutes)} (${payload.ianaTimezone})"
+        val birthLine = "${formatHumanDateTime(payload.dateTime)}  •  ${payload.cityName}"
+        dc.text.typeface = fonts.bodyNormal
+        dc.text.color = PdfPalette.crownTextSecondary
+        dc.text.textSize = if (isPng) 16f else 13f
+        canvas.drawText(ellipsize(birthLine, dc.text, leftMaxW), left + padX, top + (if (isPng) 118f else 104f), dc.text)
+
+        // Right Column (38% width, aligned right)
         val latDir = if (payload.latitude >= 0) "N" else "S"
         val lonDir = if (payload.longitude >= 0) "E" else "W"
         val coordStr = "${"%.4f".format(Locale.US, abs(payload.latitude))}°$latDir, ${"%.4f".format(Locale.US, abs(payload.longitude))}°$lonDir"
+        val specLine1 = "$coordStr  •  ${LocationAndTimezoneService.formatUtcOffset(payload.utcOffsetMinutes)}"
 
-        dc.text.typeface = if (isPng) fonts.bodyNormal else fonts.numericNormal
-        dc.text.color = PdfPalette.inkPrimary
-        dc.text.textSize = if (isPng) 18f else 13.5f
-        val line1 = if (isPng) {
-            "$dtStr  •  $utcStr  •  ${payload.cityName}"
-        } else {
-            "$dtStr  •  $utcStr  •  ${payload.cityName} $coordStr"
-        }
-        canvas.drawText(ellipsize(line1, dc.text, maxW), centerX, y, dc.text)
-
-        // Metadata line 2: Ayanamsa • Node • Dasha Basis (+ coords on PNG)
-        y += if (isPng) 25f else 22f
-        val ayanStr = if (lang == AppLanguage.TA) payload.chart.ayanamsaType.taName else payload.chart.ayanamsaType.enName
+        val ayanShort = if (lang == AppLanguage.TA) payload.chart.ayanamsaType.taShort else payload.chart.ayanamsaType.enShort
         val nodeStr = if (lang == AppLanguage.TA) payload.chart.nodeType.taName else payload.chart.nodeType.enName
         val basisStr = if (lang == AppLanguage.TA) payload.dashaYearType.taShort else payload.dashaYearType.enShort
-        val line2 = if (isPng) {
-            if (lang == AppLanguage.TA) {
-                "$coordStr  •  $ayanStr  •  $nodeStr  •  தசை: $basisStr"
-            } else {
-                "$coordStr  •  Ayanamsa: $ayanStr  •  Node: $nodeStr  •  Dasha: $basisStr"
-            }
-        } else {
-            if (lang == AppLanguage.TA) {
-                "அயனாம்சம்: $ayanStr  •  ராகு/கேது: $nodeStr  •  தசை அடிப்படை: $basisStr"
-            } else {
-                "Ayanamsa: $ayanStr  •  Node: $nodeStr  •  Dasha Basis: $basisStr"
-            }
-        }
-        dc.text.typeface = fonts.bodyNormal
-        dc.text.color = PdfPalette.inkSecondary
-        dc.text.textSize = if (isPng) 15f else 12.5f
-        canvas.drawText(ellipsize(line2, dc.text, maxW), centerX, y, dc.text)
+        val specLine2 = "$ayanShort  •  $nodeStr  •  ${if (lang == AppLanguage.TA) "தசை" else "Dasha"}: $basisStr"
 
-        y += if (isPng) 22f else 18f
-        if (isPng) {
-            drawDiamondDivider(canvas, left, right, y, dc)
-            y += 6f
-        } else {
-            dc.stroke.color = PdfPalette.antiqueGold
-            dc.stroke.strokeWidth = 1f
-            canvas.drawLine(left, y, right, y, dc.stroke)
-        }
-        return y
+        dc.text.textAlign = Paint.Align.RIGHT
+        dc.text.typeface = fonts.numericBold
+        dc.text.color = PdfPalette.crownTextPrimary
+        dc.text.textSize = if (isPng) 14.5f else 12f
+        canvas.drawText(ellipsize(specLine1, dc.text, rightMaxW), right - padX, top + (if (isPng) 86f else 74f), dc.text)
+
+        dc.text.typeface = fonts.bodyBold
+        dc.text.color = PdfPalette.crownGold
+        dc.text.textSize = if (isPng) 13.5f else 11.5f
+        canvas.drawText(ellipsize(specLine2, dc.text, rightMaxW), right - padX, top + (if (isPng) 116f else 102f), dc.text)
+
+        return top + plateH
     }
 
     private fun drawSectionHeading(
@@ -1062,15 +1068,15 @@ object ExportEngine {
                 val x1 = x0 + cell
                 val y1 = y0 + cell
 
-                // Subtle hairline cell border
+                // Engraved hairline cell border
                 dc.stroke.color = PdfPalette.hairline
-                dc.stroke.strokeWidth = 0.9f
+                dc.stroke.strokeWidth = 1.1f
                 canvas.drawRect(x0, y0, x1, y1, dc.stroke)
 
                 // Top-left crisp double diagonal antique-gold Lagna strokes
                 if (rasiIdx == lagnaRasi) {
                     dc.stroke.color = PdfPalette.antiqueGold
-                    dc.stroke.strokeWidth = 1.6f
+                    dc.stroke.strokeWidth = 1.8f
                     val d1 = cell * 0.21f
                     val d2 = cell * 0.30f
                     canvas.drawLine(x0, y0 + d1, x0 + d1, y0, dc.stroke)
@@ -1121,47 +1127,59 @@ object ExportEngine {
                     val safeBottom = y1 - houseLabelPx - 9f
                     val startY = safeTop + ((safeBottom - safeTop) - totalH) / 2f
 
-                    val innerPadX = 8f
+                    val innerPadX = 6f
                     val slotW = (cell - innerPadX * 2f) / cols
+                    val hPad = if (bodies.size <= 2) 9f * planetFontScale else 6f * planetFontScale
+                    val maxPillW = (slotW - 4f).coerceAtLeast(16f)
 
                     bodies.forEachIndexed { idx, pos ->
                         val br = idx / cols
                         val bc = idx % cols
-                        val px0 = x0 + innerPadX + bc * slotW + 2f
-                        val px1 = px0 + slotW - 4f
+                        val slotCenterX = x0 + innerPadX + bc * slotW + slotW / 2f
                         val py0 = startY + br * (pillH + gapY)
                         val py1 = py0 + pillH
-
-                        val jewel = PdfPalette.planetJewelColor(pos.graha)
-                        dc.fill.color = applyAlpha(jewel, 26) // ~10% soft tonal wash
-                        dc.rect.set(px0, py0, px1, py1)
-                        canvas.drawRoundRect(dc.rect, 5f, 5f, dc.fill)
 
                         val retroTag = if (pos.isRetrograde) {
                             if (lang == AppLanguage.TA) "(வ)" else "(R)"
                         } else ""
                         val token = pos.graha.shortLabel(lang) + retroTag
+
                         dc.text.typeface = fonts.bodyBold
                         dc.text.color = PdfPalette.inkPrimary
                         dc.text.textSize = fontSize
                         dc.text.textAlign = Paint.Align.CENTER
+
+                        val textW = dc.text.measureText(token)
+                        val pillW = (textW + hPad * 2f).coerceAtMost(maxPillW)
+                        val px0 = slotCenterX - pillW / 2f
+                        val px1 = slotCenterX + pillW / 2f
+
+                        val jewel = PdfPalette.planetJewelColor(pos.graha)
+                        dc.rect.set(px0, py0, px1, py1)
+                        dc.fill.color = applyAlpha(jewel, 36) // 14% jewel tonal fill
+                        canvas.drawRoundRect(dc.rect, 6f, 6f, dc.fill)
+                        dc.stroke.color = applyAlpha(jewel, 165) // crisp jewel border
+                        dc.stroke.strokeWidth = 1.15f
+                        canvas.drawRoundRect(dc.rect, 6f, 6f, dc.stroke)
+
                         val fm = dc.text.fontMetrics
                         val textY = (py0 + py1) / 2f - (fm.ascent + fm.descent) / 2f
-                        canvas.drawText(token, (px0 + px1) / 2f, textY, dc.text)
+                        val drawnToken = ellipsize(token, dc.text, (pillW - 6f).coerceAtLeast(8f))
+                        canvas.drawText(drawnToken, slotCenterX, textY, dc.text)
                     }
                 }
             }
         }
 
-        // Center 2x2 Courtyard
+        // Center 2x2 Courtyard (clean 3-line de-cluttered monograph plate)
         val cx0 = left + cell
         val cy0 = top + cell
         val cx1 = cx0 + cell * 2f
         val cy1 = cy0 + cell * 2f
-        dc.fill.color = PdfPalette.sandTint
+        dc.fill.color = PdfPalette.stoneBand
         canvas.drawRect(cx0, cy0, cx1, cy1, dc.fill)
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 1f
+        dc.stroke.color = PdfPalette.ruleGold
+        dc.stroke.strokeWidth = 1.2f
         canvas.drawRect(cx0, cy0, cx1, cy1, dc.stroke)
 
         val midX = (cx0 + cx1) / 2f
@@ -1172,39 +1190,34 @@ object ExportEngine {
         dc.text.typeface = fonts.displayBold
         dc.text.color = PdfPalette.antiqueGold
         dc.text.textSize = fonts.displaySize(courtyardTitlePx)
-        canvas.drawText(ellipsize(varga.title(lang), dc.text, courtyardMaxW), midX, midY - courtyardMetaPx * 2.1f, dc.text)
+        canvas.drawText(ellipsize(varga.title(lang), dc.text, courtyardMaxW), midX, midY - courtyardMetaPx * 1.45f, dc.text)
 
-        dc.text.typeface = fonts.numericBold
-        dc.text.color = PdfPalette.inkPrimary
-        dc.text.textSize = courtyardMetaPx
-        val dtShort = "%02d/%02d/%04d  %02d:%02d".format(
-            Locale.US,
-            payload.dateTime.day, payload.dateTime.month, payload.dateTime.year,
-            payload.dateTime.hour, payload.dateTime.minute
-        )
-        canvas.drawText(dtShort, midX, midY - courtyardMetaPx * 0.2f, dc.text)
-
-        dc.text.typeface = fonts.bodyNormal
-        dc.text.color = PdfPalette.inkSecondary
-        dc.text.textSize = courtyardMetaPx
-        canvas.drawText(ellipsize(payload.cityName, dc.text, courtyardMaxW), midX, midY + courtyardMetaPx * 1.45f, dc.text)
-
-        val lagnaInfo = AstroConstants.RASIS[lagnaRasi].name(lang)
-        val lagnaSub = if (varga == VargaType.D1) {
-            val lNak = payload.chart.lagna.nakshatra.name(lang)
-            if (lang == AppLanguage.TA) "லக்னம்: $lagnaInfo • $lNak" else "$lagnaInfo • $lNak"
-        } else {
-            if (lang == AppLanguage.TA) "${varga.code} லக்னம்: $lagnaInfo" else "${varga.code} Lagna: $lagnaInfo"
-        }
+        val lagnaLine = "${AstroConstants.RASIS[lagnaRasi].name(lang)} ${if (lang == AppLanguage.TA) "லக்னம்" else "Lagna"}"
         dc.text.typeface = fonts.bodyBold
-        dc.text.color = PdfPalette.antiqueGold
-        dc.text.textSize = courtyardMetaPx * 0.92f
-        canvas.drawText(ellipsize(lagnaSub, dc.text, courtyardMaxW), midX, midY + courtyardMetaPx * 3.1f, dc.text)
+        dc.text.color = PdfPalette.inkPrimary
+        dc.text.textSize = courtyardMetaPx * 1.05f
+        canvas.drawText(ellipsize(lagnaLine, dc.text, courtyardMaxW), midX, midY + courtyardMetaPx * 0.45f, dc.text)
 
-        // Outer crisp antique-gold border
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 1.6f
+        val courtyardSub = if (varga == VargaType.D1) {
+            "${payload.chart.lagna.nakshatra.name(lang)} (${payload.chart.lagna.pada})  •  ${payload.chart.lagna.formatCompactDeg()}"
+        } else {
+            val ayanShort = if (lang == AppLanguage.TA) payload.chart.ayanamsaType.taShort else payload.chart.ayanamsaType.enShort
+            "${varga.code}  •  $ayanShort"
+        }
+        dc.text.typeface = if (fonts.isTamil || varga != VargaType.D1) fonts.bodyNormal else fonts.numericNormal
+        dc.text.color = PdfPalette.inkSecondary
+        dc.text.textSize = courtyardMetaPx * 0.90f
+        canvas.drawText(ellipsize(courtyardSub, dc.text, courtyardMaxW), midX, midY + courtyardMetaPx * 2.05f, dc.text)
+
+        // Engraved outer chart frame: 2.0px obsidianCrown + inset 0.8px ruleGold accent rule
+        dc.stroke.color = PdfPalette.obsidianCrown
+        dc.stroke.strokeWidth = 2.0f
         canvas.drawRect(left, top, left + size, top + size, dc.stroke)
+
+        val inset = 2.4f
+        dc.stroke.color = PdfPalette.ruleGold
+        dc.stroke.strokeWidth = 0.8f
+        canvas.drawRect(left + inset, top + inset, left + size - inset, top + size - inset, dc.stroke)
     }
 
     private fun drawNatalSummaryStrip(
@@ -1224,17 +1237,17 @@ object ExportEngine {
     ): Float {
         val lang = payload.language
         dc.rect.set(left, top, left + width, top + height)
-        dc.fill.color = PdfPalette.sandTint
+        dc.fill.color = PdfPalette.stoneBand
         canvas.drawRect(dc.rect, dc.fill)
 
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 0.85f
+        dc.stroke.color = PdfPalette.ruleGold
+        dc.stroke.strokeWidth = 1.2f
         canvas.drawLine(left, top, left + width, top, dc.stroke)
         canvas.drawLine(left, top + height, left + width, top + height, dc.stroke)
 
         val colW = width / 4f
         dc.stroke.color = PdfPalette.hairline
-        dc.stroke.strokeWidth = 0.75f
+        dc.stroke.strokeWidth = 1f
         for (i in 1..3) {
             val dx = left + colW * i
             canvas.drawLine(dx, top + 16f, dx, top + height - 16f, dc.stroke)
@@ -1354,13 +1367,14 @@ object ExportEngine {
         val right = left + width
         val padL = 14f
 
-        // Header warm-sand band (borderless sides, crisp top/bottom antique-gold rules)
-        dc.fill.color = PdfPalette.sandTint
+        // Header stone band (crisp obsidianCrown top rule + ruleGold bottom rule)
+        dc.fill.color = PdfPalette.stoneBand
         canvas.drawRect(left, top, right, top + headerH, dc.fill)
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 1f
+        dc.stroke.color = PdfPalette.obsidianCrown
+        dc.stroke.strokeWidth = 1.5f
         canvas.drawLine(left, top, right, top, dc.stroke)
-        dc.stroke.strokeWidth = 0.75f
+        dc.stroke.color = PdfPalette.ruleGold
+        dc.stroke.strokeWidth = 1f
         canvas.drawLine(left, top + headerH, right, top + headerH, dc.stroke)
 
         val colX = floatArrayOf(
@@ -1398,6 +1412,12 @@ object ExportEngine {
             dc.text.textSize = bodyFontPx
             val fm = dc.text.fontMetrics
             val baseline = rowMidY - (fm.ascent + fm.descent) / 2f
+
+            // Subtle alternating zebra tint for horizontal tracking
+            if (idx % 2 == 1) {
+                dc.fill.color = PdfPalette.zebraTint
+                canvas.drawRect(left, ry, right, ry + rowH, dc.fill)
+            }
 
             // Subtle hairline row divider
             if (idx > 0) {
@@ -1461,45 +1481,81 @@ object ExportEngine {
                 dc.text
             )
 
-            // 7. Dignity (tiny status dot + clean text + optional (C)/(V)/(P) tags — zero pill boxes)
+            // 7. Dignity (compact semantic pill for key dignities; dot + text otherwise; reserves space for tags)
             if (pos.graha == Graha.LAGNA) {
                 dc.text.typeface = fonts.bodyNormal
                 dc.text.color = PdfPalette.inkSecondary
                 canvas.drawText("—", colX[6], baseline, dc.text)
             } else {
+                val digColor = PdfPalette.dignityDotColor(pos.dignity)
                 val digDotR = dotRadiusPx * 0.78f
-                dc.fill.color = PdfPalette.dignityDotColor(pos.dignity)
-                canvas.drawCircle(colX[6] + digDotR, rowMidY, digDotR, dc.fill)
-
-                val digStartX = colX[6] + digDotR * 2f + 7f
+                val isPillDignity = pos.dignity == Dignity.EXALTED ||
+                    pos.dignity == Dignity.MOOLATRIKONA ||
+                    pos.dignity == Dignity.OWN_SIGN ||
+                    pos.dignity == Dignity.DEBILITATED
                 val digLabel = pos.dignity.label(lang)
-                dc.text.typeface = fonts.bodyNormal
-                dc.text.color = PdfPalette.inkPrimary
-                dc.text.textSize = bodyFontPx * 0.94f
-                val maxDigW = right - digStartX - 6f
-                val shownDig = if (row.tagsText.isNotEmpty()) {
-                    val tagPaintW = dc.text.measureText("  ${row.tagsText}") * (tagFontPx / (bodyFontPx * 0.94f))
-                    ellipsize(digLabel, dc.text, maxDigW - tagPaintW)
+                val tagPaintW = if (row.tagsText.isNotEmpty()) {
+                    dc.text.typeface = fonts.bodyBold
+                    dc.text.textSize = tagFontPx
+                    dc.text.measureText(row.tagsText) + 6f
+                } else 0f
+
+                dc.text.typeface = if (isPillDignity) fonts.bodyBold else fonts.bodyNormal
+                dc.text.textSize = bodyFontPx * 0.90f
+                val pillPadL = if (isPillDignity) 7f else 0f
+                val pillPadR = if (isPillDignity) 8f else 0f
+                val innerPrefixW = digDotR * 2f + 6f
+                val maxLabelW = (right - colX[6] - 6f - tagPaintW - pillPadL - pillPadR - innerPrefixW).coerceAtLeast(16f)
+                val shownDig = ellipsize(digLabel, dc.text, maxLabelW)
+                val labelW = dc.text.measureText(shownDig)
+
+                val endAfterDigX: Float
+                if (isPillDignity) {
+                    val pillH = bodyFontPx * 1.55f
+                    val pillW = pillPadL + innerPrefixW + labelW + pillPadR
+                    val py0 = rowMidY - pillH / 2f
+                    val py1 = rowMidY + pillH / 2f
+                    dc.rect.set(colX[6], py0, colX[6] + pillW, py1)
+                    dc.fill.color = applyAlpha(digColor, 31) // 12% wash
+                    canvas.drawRoundRect(dc.rect, 5f, 5f, dc.fill)
+                    dc.stroke.color = applyAlpha(digColor, 89) // 35% border
+                    dc.stroke.strokeWidth = 0.9f
+                    canvas.drawRoundRect(dc.rect, 5f, 5f, dc.stroke)
+
+                    val dotCx = colX[6] + pillPadL + digDotR
+                    dc.fill.color = digColor
+                    canvas.drawCircle(dotCx, rowMidY, digDotR, dc.fill)
+
+                    dc.text.color = digColor
+                    val dFm = dc.text.fontMetrics
+                    val dBase = rowMidY - (dFm.ascent + dFm.descent) / 2f
+                    canvas.drawText(shownDig, dotCx + digDotR + 6f, dBase, dc.text)
+                    endAfterDigX = colX[6] + pillW
                 } else {
-                    ellipsize(digLabel, dc.text, maxDigW)
+                    val dotCx = colX[6] + digDotR
+                    dc.fill.color = digColor
+                    canvas.drawCircle(dotCx, rowMidY, digDotR, dc.fill)
+
+                    val digStartX = dotCx + digDotR + 6f
+                    dc.text.color = PdfPalette.inkPrimary
+                    canvas.drawText(shownDig, digStartX, baseline, dc.text)
+                    endAfterDigX = digStartX + labelW
                 }
-                canvas.drawText(shownDig, digStartX, baseline, dc.text)
 
                 if (row.tagsText.isNotEmpty()) {
-                    val afterX = digStartX + dc.text.measureText(shownDig) + 5f
                     dc.text.typeface = fonts.bodyBold
                     dc.text.color = PdfPalette.antiqueGold
                     dc.text.textSize = tagFontPx
-                    canvas.drawText(row.tagsText, afterX, baseline - 1.5f, dc.text)
+                    canvas.drawText(row.tagsText, endAfterDigX + 5f, baseline - 1.5f, dc.text)
                 }
             }
 
             ry += rowH
         }
 
-        // Bottom closing hairline rule
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 0.85f
+        // Bottom closing rule
+        dc.stroke.color = PdfPalette.ruleGold
+        dc.stroke.strokeWidth = 1.2f
         canvas.drawLine(left, ry, right, ry, dc.stroke)
         return ry
     }
@@ -1520,13 +1576,14 @@ object ExportEngine {
         val right = left + width
         val lang = payload.language
 
-        // Header warm-sand band
-        dc.fill.color = PdfPalette.sandTint
+        // Header stone band (crisp obsidianCrown top rule + ruleGold bottom rule)
+        dc.fill.color = PdfPalette.stoneBand
         canvas.drawRect(left, top, right, top + headerH, dc.fill)
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 1f
+        dc.stroke.color = PdfPalette.obsidianCrown
+        dc.stroke.strokeWidth = 1.5f
         canvas.drawLine(left, top, right, top, dc.stroke)
-        dc.stroke.strokeWidth = 0.75f
+        dc.stroke.color = PdfPalette.ruleGold
+        dc.stroke.strokeWidth = 1f
         canvas.drawLine(left, top + headerH, right, top + headerH, dc.stroke)
 
         val colX = floatArrayOf(
@@ -1562,10 +1619,13 @@ object ExportEngine {
             val rowMidY = ry + rowH / 2f
 
             if (isActive) {
-                dc.fill.color = PdfPalette.sandTint
+                dc.fill.color = PdfPalette.stoneBand
                 canvas.drawRect(left, ry, right, ry + rowH, dc.fill)
                 dc.fill.color = PdfPalette.antiqueGold
                 canvas.drawRect(left, ry, left + 4f, ry + rowH, dc.fill)
+            } else if (idx % 2 == 1) {
+                dc.fill.color = PdfPalette.zebraTint
+                canvas.drawRect(left, ry, right, ry + rowH, dc.fill)
             }
             if (idx > 0) {
                 dc.stroke.color = PdfPalette.hairline
@@ -1647,8 +1707,8 @@ object ExportEngine {
             ry += rowH
         }
 
-        dc.stroke.color = PdfPalette.antiqueGold
-        dc.stroke.strokeWidth = 0.85f
+        dc.stroke.color = PdfPalette.ruleGold
+        dc.stroke.strokeWidth = 1.2f
         canvas.drawLine(left, ry, right, ry, dc.stroke)
         return ry
     }
@@ -1688,12 +1748,19 @@ object ExportEngine {
         dc.text.letterSpacing = 0f
     }
 
-    private fun formatBirthDateTime(dt: LocalDateTimeParts): String =
-        "%02d/%02d/%04d %02d:%02d:%02d".format(
+    private val ENGLISH_MONTHS = arrayOf(
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    )
+
+    private fun formatHumanDateTime(dt: LocalDateTimeParts): String {
+        val monthName = ENGLISH_MONTHS[(dt.month - 1).coerceIn(0, 11)]
+        return "%02d %s %04d  •  %02d:%02d:%02d".format(
             Locale.US,
-            dt.day, dt.month, dt.year,
+            dt.day, monthName, dt.year,
             dt.hour, dt.minute, dt.second
         )
+    }
 
     private fun formatBalanceText(
         lord: Graha,
