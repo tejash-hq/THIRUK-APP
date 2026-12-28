@@ -43,6 +43,7 @@ import com.example.astro.Graha
 import com.example.astro.NodeType
 import com.example.astro.PanchangamEngine
 import com.example.astro.PoruthamEngine
+import com.example.astro.TimeMachineMatch
 import com.example.astro.VargaType
 import com.example.astro.VimshottariDashaEngine
 import com.example.data.LocalDateTimeParts
@@ -56,6 +57,7 @@ import com.example.ui.DashaSpotlightUiState
 import com.example.ui.DashaUiState
 import com.example.ui.FlatDashaRow
 import com.example.ui.FormattedPositionRow
+import com.example.ui.FormattedTimeMachineMatch
 import com.example.ui.FormattedTransitCard
 import com.example.ui.PanchangamUiState
 import com.example.ui.PoruthamPersonState
@@ -83,6 +85,7 @@ import com.example.ui.components.SouthIndianChartCard
 import com.example.ui.components.StudyChartItemCard
 import com.example.ui.components.StudyChartsFilterHeaderCard
 import com.example.ui.components.TimeMachineControlsCard
+import com.example.ui.components.TimeMachineMatchRowItem
 import com.example.ui.components.TimeMachineResultsHeaderCard
 import com.example.ui.components.TimeMachineSandboxCard
 import com.example.ui.components.VimshottariDashaHeaderCard
@@ -361,6 +364,20 @@ class ResponsiveZeroTruncationTest {
             dashaSandhiOverlaps = poruthamAnalysis.dashaSandhiOverlaps.toImmutableList()
         )
 
+        val sampleTmMatch = FormattedTimeMachineMatch(
+            key = "sample_tm_match_0",
+            match = TimeMachineMatch(
+                startMillis = birthEpochMs,
+                endMillis = birthEpochMs + 86_400_000L * 10L,
+                matchedCount = 3,
+                totalConstraints = 4,
+                isPartial = true
+            ),
+            windowText = "19 Oct 2002 05:30 — 29 Oct 2002 05:30",
+            durationDaysEn = "10.0 days",
+            durationDaysTa = "10.0 நாள்"
+        )
+
         val timeMachineState = TimeMachineUiState(
             sandboxPlacements = mapOf(
                 Graha.LAGNA to 0,
@@ -372,7 +389,10 @@ class ResponsiveZeroTruncationTest {
             tmStartYearText = "1980",
             tmEndYearText = "2050",
             tmLocation = chennai,
-            tmHasSearched = true
+            tmHasSearched = true,
+            tmIsPartialFallback = true,
+            tmTotalFound = 1,
+            formattedMatches = listOf(sampleTmMatch).toImmutableList()
         )
 
         val studyCards = StudyChartsRepository.computeAllCards(
@@ -558,6 +578,14 @@ class ResponsiveZeroTruncationTest {
                 state = Fixtures.timeMachineState,
                 lang = lang
             )
+            Fixtures.timeMachineState.formattedMatches.items.forEachIndexed { idx, item ->
+                TimeMachineMatchRowItem(
+                    item = item,
+                    index = idx,
+                    lang = lang,
+                    onLoadMatch = {}
+                )
+            }
         }
     }
 

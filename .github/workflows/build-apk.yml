@@ -23,12 +23,17 @@ jobs:
         with:
           gradle-version: wrapper
 
-      - name: Attach Debug Signing to Release Build
+      - name: Bump Version & Attach Persistent Signing
         run: |
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          fi
           if [ -f app/build.gradle.kts ]; then
-            printf '\nandroid.buildTypes.getByName("release").signingConfig = android.signingConfigs.getByName("debug")\n' >> app/build.gradle.kts
+            sed -i -E "s/versionCode[[:space:]]*=[[:space:]]*[0-9]+/versionCode = ${{ github.run_number }}/" app/build.gradle.kts
+            printf '\nandroid.buildTypes.getByName("release").signingConfig = android.signingConfigs.getByName("debugConfig")\n' >> app/build.gradle.kts
           elif [ -f app/build.gradle ]; then
-            printf '\nandroid.buildTypes.release.signingConfig = android.signingConfigs.debug\n' >> app/build.gradle
+            sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode ${{ github.run_number }}/" app/build.gradle
+            printf '\nandroid.buildTypes.release.signingConfig = android.signingConfigs.debugConfig\n' >> app/build.gradle
           fi
 
       - name: Build Signed Release APK

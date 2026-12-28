@@ -71,6 +71,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,6 +95,7 @@ import com.example.ui.theme.cardHairlineBorder
 import com.example.ui.theme.chartHairlineColor
 import com.example.ui.theme.grahaPillPalette
 import com.example.ui.theme.jyotishFilledTextFieldColors
+import java.util.Locale
 
 @Immutable
 private data class SandboxDrawCache(
@@ -922,33 +924,21 @@ fun TimeMachineResultsHeaderCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (state.tmIsPartialFallback) {
-                        caps(lang, "Closest Partial Matches (${state.formattedMatches.size})", "நெருக்கமான பகுதிப் பொருத்தங்கள் (${state.formattedMatches.size})")
-                    } else {
-                        caps(lang, "Exact Sky Windows (${state.tmTotalFound})", "துல்லியமான வானியல் காலங்கள் (${state.tmTotalFound})")
-                    },
-                    style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
-                    fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary,
-                    maxLines = 3,
-                    softWrap = true,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 8.dp)
-                )
-                Text(
-                    text = caps(lang, "Duration", "காலம்"),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp),
-                    fontWeight = FontWeight.Normal,
-                    color = colors.textSecondary
-                )
-            }
+            LiveFitText(
+                text = if (state.tmIsPartialFallback) {
+                    caps(lang, "Closest Partial Matches (${state.formattedMatches.size})", "நெருக்கமான பகுதிப் பொருத்தங்கள் (${state.formattedMatches.size})")
+                } else {
+                    caps(lang, "Exact Sky Windows (${state.tmTotalFound})", "துல்லியமான வானியல் காலங்கள் (${state.tmTotalFound})")
+                },
+                style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
+                fontWeight = FontWeight.Bold,
+                color = colors.textPrimary,
+                maxLines = 1,
+                maxFontSize = if (lang == AppLanguage.TA) 13.5.sp else 14.sp,
+                minFontSize = 8.sp,
+                lang = lang,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             if (state.formattedMatches.isEmpty()) {
                 Text(
@@ -986,20 +976,100 @@ fun TimeMachineMatchRowItem(
         border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = item.windowText,
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary
-                )
+        val windowParts = remember(item.windowText) {
+            item.windowText.split(" — ", limit = 2).map { it.trim().uppercase(Locale.US) }
+        }
+        val startUpper = windowParts.getOrNull(0).orEmpty()
+        val endUpper = windowParts.getOrNull(1).orEmpty()
+        val rangeConnector = t(lang, "to", "முதல்")
+        val timestampStyle = MaterialTheme.typography.bodySmall.copy(
+            fontFeatureSettings = "tnum",
+            fontWeight = FontWeight.Bold
+        )
+        val durationText = if (lang == AppLanguage.TA) item.durationDaysTa else item.durationDaysEn
+        val durationStyle = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
+        val loadLabel = caps(lang, "Load", "ஏற்று")
+        val loadStyle = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing)
+        val textMeasurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+
+        val singleLineTimestamp = if (endUpper.isEmpty()) startUpper else "$startUpper $rangeConnector $endUpper"
+        val firstLineTimestamp = if (endUpper.isEmpty()) startUpper else "$startUpper $rangeConnector"
+
+        val renderTimestamp: @Composable (Modifier) -> Unit = { mod ->
+            Column(
+                modifier = mod,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                if (endUpper.isEmpty()) {
+                    LiveFitText(
+                        text = startUpper,
+                        style = timestampStyle,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.textPrimary,
+                        maxFontSize = timestampStyle.fontSize,
+                        minFontSize = 8.sp,
+                        maxLines = 1,
+                        lang = lang,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                        val singleLineWidthPx = remember(
+                            singleLineTimestamp,
+                            timestampStyle,
+                            textMeasurer
+                        ) {
+                            textMeasurer.measure(
+                                text = singleLineTimestamp,
+                                style = timestampStyle,
+                                maxLines = 1,
+                                softWrap = false
+                            ).size.width
+                        }
+                        if (singleLineWidthPx <= constraints.maxWidth) {
+                            LiveFitText(
+                                text = singleLineTimestamp,
+                                style = timestampStyle,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.textPrimary,
+                                maxFontSize = timestampStyle.fontSize,
+                                minFontSize = 8.sp,
+                                maxLines = 1,
+                                lang = lang,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        } else {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(1.dp)
+                            ) {
+                                LiveFitText(
+                                    text = firstLineTimestamp,
+                                    style = timestampStyle,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.textPrimary,
+                                    maxFontSize = timestampStyle.fontSize,
+                                    minFontSize = 8.sp,
+                                    maxLines = 1,
+                                    lang = lang,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                LiveFitText(
+                                    text = endUpper,
+                                    style = timestampStyle,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.textPrimary,
+                                    maxFontSize = timestampStyle.fontSize,
+                                    minFontSize = 8.sp,
+                                    maxLines = 1,
+                                    lang = lang,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
+                }
                 if (match.isPartial) {
                     Text(
                         text = t(
@@ -1013,45 +1083,109 @@ fun TimeMachineMatchRowItem(
                     )
                 }
             }
+        }
 
-            LiveFitText(
-                text = if (lang == AppLanguage.TA) item.durationDaysTa else item.durationDaysEn,
-                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.Normal,
-                color = colors.textSecondary,
-                textAlign = TextAlign.End,
-                maxFontSize = 12.sp,
-                minFontSize = 8.5.sp,
-                maxLines = 1,
-                modifier = Modifier.widthIn(min = 52.dp, max = 76.dp)
-            )
-
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = colors.elevated,
-                modifier = Modifier
-                    .height(36.dp)
-                    .testTag("tm_load_match_$index")
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable { onLoadMatch(match) }
+        val renderDurationAndLoad: @Composable (Boolean) -> Unit = { stackedRow ->
+            Row(
+                modifier = if (stackedRow) Modifier.fillMaxWidth() else Modifier,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (stackedRow) Arrangement.SpaceBetween else Arrangement.spacedBy(8.dp)
             ) {
+                LiveFitText(
+                    text = durationText,
+                    style = durationStyle,
+                    fontWeight = FontWeight.Normal,
+                    color = colors.textSecondary,
+                    textAlign = if (stackedRow) TextAlign.Start else TextAlign.End,
+                    maxFontSize = 12.sp,
+                    minFontSize = 8.5.sp,
+                    maxLines = 1,
+                    modifier = if (stackedRow) Modifier.weight(1f) else Modifier.widthIn(min = 52.dp, max = 76.dp)
+                )
+
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = colors.elevated,
+                    modifier = Modifier
+                        .height(36.dp)
+                        .testTag("tm_load_match_$index")
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { onLoadMatch(match) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = loadLabel,
+                            style = loadStyle,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.accentGold
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "Load into Birth Chart",
+                            tint = colors.accentGold,
+                            modifier = Modifier.size(13.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp)
+        ) {
+            val minTimestampLinePx = remember(
+                firstLineTimestamp,
+                endUpper,
+                timestampStyle,
+                textMeasurer
+            ) {
+                val minStyle = timestampStyle.copy(fontSize = 8.sp)
+                val line1W = textMeasurer.measure(firstLineTimestamp, minStyle, maxLines = 1, softWrap = false).size.width
+                val line2W = if (endUpper.isNotEmpty()) {
+                    textMeasurer.measure(endUpper, minStyle, maxLines = 1, softWrap = false).size.width
+                } else {
+                    0
+                }
+                maxOf(line1W, line2W)
+            }
+            val rightControlsReservedPx = remember(
+                durationText,
+                durationStyle,
+                loadLabel,
+                loadStyle,
+                density,
+                textMeasurer
+            ) {
+                val durW = textMeasurer.measure(durationText, durationStyle, maxLines = 1, softWrap = false).size.width
+                val loadTextW = textMeasurer.measure(loadLabel, loadStyle, maxLines = 1, softWrap = false).size.width
+                val chromePx = with(density) { (8.dp + 8.dp + 24.dp + 8.dp + 13.dp + 4.dp).roundToPx() }
+                val durMinPx = with(density) { 52.dp.roundToPx() }
+                maxOf(durW, durMinPx) + loadTextW + chromePx
+            }
+            val canFitInline = (constraints.maxWidth - rightControlsReservedPx) >= minTimestampLinePx
+
+            if (canFitInline) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = caps(lang, "Load", "ஏற்று"),
-                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.accentGold
-                    )
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "Load into Birth Chart",
-                        tint = colors.accentGold,
-                        modifier = Modifier.size(13.dp)
-                    )
+                    renderTimestamp(Modifier.weight(1f))
+                    renderDurationAndLoad(false)
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    renderTimestamp(Modifier.fillMaxWidth())
+                    renderDurationAndLoad(true)
                 }
             }
         }
