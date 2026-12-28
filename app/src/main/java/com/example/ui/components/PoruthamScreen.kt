@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -66,6 +70,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -134,9 +139,21 @@ fun PoruthamInputsSection(
     onToggleSideBySide: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
+    val motionTier = LocalMotionTier.current
     val isWide = LocalConfiguration.current.screenWidthDp >= 640
     val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
     var showYearMenu by remember { mutableStateOf(false) }
+    var swapSpinCount by remember { mutableIntStateOf(0) }
+    val swapTargetDeg = swapSpinCount * 180f
+    val swapRot = if (motionTier == MotionTier.OFF) {
+        null
+    } else {
+        animateFloatAsState(
+            targetValue = swapTargetDeg,
+            animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+            label = "poruthamSwapSpin"
+        )
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -167,7 +184,10 @@ fun PoruthamInputsSection(
                         .padding(top = 48.dp)
                         .size(48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClick = onSwap)
+                        .tactileClickable {
+                            swapSpinCount++
+                            onSwap()
+                        }
                         .testTag("porutham_swap_button")
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -175,7 +195,9 @@ fun PoruthamInputsSection(
                             imageVector = Icons.Default.SwapHoriz,
                             contentDescription = t(lang, "Swap Bride and Groom", "பெண் ↔ ஆண் மாற்று"),
                             tint = colors.accentGold,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier
+                                .size(22.dp)
+                                .graphicsLayer { rotationZ = swapRot?.value ?: swapTargetDeg }
                         )
                     }
                 }
@@ -214,7 +236,10 @@ fun PoruthamInputsSection(
                     modifier = Modifier
                         .height(36.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .clickable(onClick = onSwap)
+                        .tactileClickable {
+                            swapSpinCount++
+                            onSwap()
+                        }
                         .testTag("porutham_swap_button")
                 ) {
                     Row(
@@ -226,7 +251,9 @@ fun PoruthamInputsSection(
                             imageVector = Icons.Default.SwapHoriz,
                             contentDescription = null,
                             tint = colors.accentGold,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier
+                                .size(16.dp)
+                                .graphicsLayer { rotationZ = swapRot?.value ?: swapTargetDeg }
                         )
                         Text(
                             text = t(lang, "Swap Bride ↔ Groom", "பெண் ↔ ஆண் மாற்று"),
@@ -1240,6 +1267,7 @@ fun PoruthamSummaryAndSignaturesCard(
     lang: AppLanguage
 ) {
     val colors = LocalJyotishColors.current
+    val motionTier = LocalMotionTier.current
     val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
     val overallCol = analysis.overallStatus.statusColor
     val lagnaCol = analysis.lagnaHarmonyStatus.statusColor
@@ -1247,6 +1275,16 @@ fun PoruthamSummaryAndSignaturesCard(
         analysis.dashaAlignmentPercent >= 70 -> Color(0xFF10B981)
         analysis.dashaAlignmentPercent >= 50 -> Color(0xFFF59E0B)
         else -> Color(0xFFEF4444)
+    }
+    val displayedDashaPct = if (motionTier == MotionTier.FULL) {
+        val animated by animateIntAsState(
+            targetValue = analysis.dashaAlignmentPercent,
+            animationSpec = tween(durationMillis = 200),
+            label = "dashaAlignPct"
+        )
+        animated
+    } else {
+        analysis.dashaAlignmentPercent
     }
     val sandhiCol = analysis.sandhiStatus.statusColor
 
@@ -1365,7 +1403,7 @@ fun PoruthamSummaryAndSignaturesCard(
                 val t2: @Composable (Modifier) -> Unit = { m ->
                     SummaryMetricTile(
                         title = caps(lang, "Dasha Match", "தசா ஒத்திசைவு"),
-                        value = "${analysis.dashaAlignmentPercent}%",
+                        value = "$displayedDashaPct%",
                         subtitle = "${analysis.matchStartYear}–${analysis.matchEndYear}",
                         accent = dashaCol,
                         modifier = m

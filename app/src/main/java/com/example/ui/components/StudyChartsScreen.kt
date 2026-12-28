@@ -246,7 +246,7 @@ private fun ReturnToStudyListPill(
         modifier = Modifier
             .height(36.dp)
             .clip(RoundedCornerShape(999.dp))
-            .clickable(onClick = onClick)
+            .tactileClickable(onClick = onClick)
             .testTag("return_to_study_list_button")
     ) {
         Row(
@@ -289,7 +289,7 @@ private fun ClearStudyChartPill(
         modifier = Modifier
             .height(36.dp)
             .clip(RoundedCornerShape(999.dp))
-            .clickable(onClick = onClick)
+            .tactileClickable(onClick = onClick)
             .testTag("clear_study_chart_button")
     ) {
         Row(
@@ -613,7 +613,7 @@ private fun StudyCategoryChip(
         modifier = Modifier
             .height(36.dp)
             .clip(RoundedCornerShape(999.dp))
-            .clickable(onClick = onClick)
+            .tactileClickable(onClick = onClick)
             .testTag(testTag)
     ) {
         Box(
@@ -824,7 +824,7 @@ fun StudyChartItemCard(
                                 .height(36.dp)
                                 .align(Alignment.End)
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable(onClick = onOpenChart)
+                                .tactileClickable(onClick = onOpenChart)
                                 .testTag("open_study_chart_${record.id}")
                         ) {
                             Row(
@@ -877,7 +877,7 @@ fun StudyChartItemCard(
                             modifier = Modifier
                                 .height(36.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable(onClick = onOpenChart)
+                                .tactileClickable(onClick = onOpenChart)
                                 .testTag("open_study_chart_${record.id}")
                         ) {
                             Row(

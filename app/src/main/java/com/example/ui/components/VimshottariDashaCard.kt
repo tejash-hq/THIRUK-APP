@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
@@ -228,7 +232,7 @@ fun VimshottariDashaHeaderCard(
                     modifier = Modifier
                         .height(36.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .clickable(onClick = onToggleSpotlight)
+                        .tactileClickable(onClick = onToggleSpotlight)
                         .testTag("d1_spotlight_toggle_button")
                 ) {
                     Row(
@@ -261,7 +265,7 @@ fun VimshottariDashaHeaderCard(
                     modifier = Modifier
                         .height(36.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .clickable(onClick = onJumpToCurrent)
+                        .tactileClickable(onClick = onJumpToCurrent)
                         .testTag("jump_current_dasha_button")
                 ) {
                     Row(
@@ -669,43 +673,32 @@ fun DashaFlatRowItem(
                     }
 
                     if (row.canExpand) {
+                        val motionTier = LocalMotionTier.current
+                        val targetDeg = if (row.isExpanded) 180f else 0f
+                        val chevronRotation = if (motionTier == MotionTier.OFF) {
+                            null
+                        } else {
+                            animateFloatAsState(
+                                targetValue = targetDeg,
+                                animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+                                label = "dashaChevronRotation"
+                            )
+                        }
                         Icon(
-                            imageVector = if (row.isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            imageVector = Icons.Default.ExpandMore,
                             contentDescription = if (row.isExpanded) "Collapse" else "Expand",
                             tint = if (row.isLookupMatch) colors.accentGold else colors.textSecondary,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier
+                                .size(18.dp)
+                                .graphicsLayer {
+                                    rotationZ = chevronRotation?.value ?: targetDeg
+                                }
                         )
                     }
                 }
 
                 // Line 2: Full Start Date – End Date range + compact Y/M/D duration (Levels 1..3 only)
                 val durLabel = row.durationLabel(lang)
-                val dateLineText = remember(row.dateRangeText, durLabel, row.isLookupMatch, row.isActiveNow, colors) {
-                    buildAnnotatedString {
-                        append(row.dateRangeText)
-                        if (durLabel != null) {
-                            withStyle(
-                                SpanStyle(
-                                    color = colors.textSecondary.copy(alpha = 0.65f),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Normal
-                                )
-                            ) {
-                                append("  •  ")
-                            }
-                            withStyle(
-                                SpanStyle(
-                                    color = if (row.isLookupMatch || row.isActiveNow) colors.accentGold else colors.textSecondary,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Normal,
-                                    fontFeatureSettings = "tnum"
-                                )
-                            ) {
-                                append(durLabel)
-                            }
-                        }
-                    }
-                }
                 LiveFitText(
                     text = if (durLabel != null) "${row.dateRangeText}  •  $durLabel" else row.dateRangeText,
                     style = MaterialTheme.typography.bodySmall.copy(

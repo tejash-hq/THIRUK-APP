@@ -1,5 +1,19 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,6 +68,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -61,6 +76,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -99,8 +116,11 @@ fun PanchangamDateAndCityCard(
     onOpenCityPicker: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
+    val motionTier = LocalMotionTier.current
+    val density = LocalDensity.current
     val snap = state.snapshot
     var showDatePicker by remember { mutableStateOf(false) }
+    var stepDirection by remember { mutableIntStateOf(1) }
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -129,7 +149,10 @@ fun PanchangamDateAndCityCard(
                     modifier = Modifier
                         .heightIn(min = 36.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .clickable { onStepDay(-1) }
+                        .tactileClickable {
+                            stepDirection = -1
+                            onStepDay(-1)
+                        }
                         .testTag("panchangam_prev_day_btn")
                 ) {
                     Row(
@@ -159,7 +182,10 @@ fun PanchangamDateAndCityCard(
                     modifier = Modifier
                         .heightIn(min = 36.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .clickable(onClick = onToday)
+                        .tactileClickable {
+                            stepDirection = 0
+                            onToday()
+                        }
                         .testTag("panchangam_today_btn")
                 ) {
                     Row(
@@ -189,7 +215,10 @@ fun PanchangamDateAndCityCard(
                     modifier = Modifier
                         .heightIn(min = 36.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .clickable { onStepDay(1) }
+                        .tactileClickable {
+                            stepDirection = 1
+                            onStepDay(1)
+                        }
                         .testTag("panchangam_next_day_btn")
                 ) {
                     Row(
@@ -219,7 +248,7 @@ fun PanchangamDateAndCityCard(
                     modifier = Modifier
                         .heightIn(min = 36.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .clickable { showDatePicker = true }
+                        .tactileClickable { showDatePicker = true }
                         .testTag("panchangam_pick_date_btn")
                 ) {
                     Row(
@@ -301,11 +330,8 @@ fun PanchangamDateAndCityCard(
 
             // Solar Date + Gregorian Date + Weekday Hero Strip (borderless subtle tint)
             if (snap != null) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = colors.accentGold.copy(alpha = if (colors.isDark) 0.10f else 0.07f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                val dateKey = "${snap.date.year}-${snap.date.month}-${snap.date.day}"
+                val renderHeroContent: @Composable (PanchangamSnapshot) -> Unit = { s ->
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -318,7 +344,7 @@ fun PanchangamDateAndCityCard(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = capsIfEn(lang, snap.tamilSolarDate.formatted(lang)),
+                                text = capsIfEn(lang, s.tamilSolarDate.formatted(lang)),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = colors.accentGold,
@@ -340,7 +366,7 @@ fun PanchangamDateAndCityCard(
                                     color = colors.card
                                 ) {
                                     Text(
-                                        text = "${snap.weekday(lang)} • ${snap.weekdayLord.displayName(lang)}",
+                                        text = "${s.weekday(lang)} • ${s.weekdayLord.displayName(lang)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Medium,
                                         color = colors.textPrimary,
@@ -355,7 +381,7 @@ fun PanchangamDateAndCityCard(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = snap.gregorianDateText,
+                                text = s.gregorianDateText,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Medium,
                                 color = colors.textPrimary
@@ -366,7 +392,7 @@ fun PanchangamDateAndCityCard(
                                 color = colors.textSecondary
                             )
                             Text(
-                                text = "${t(lang, "Sunrise", "சூரிய உதயம்")} ${snap.sunriseText}",
+                                text = "${t(lang, "Sunrise", "சூரிய உதயம்")} ${s.sunriseText}",
                                 style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Normal,
                                 color = colors.textSecondary
@@ -377,11 +403,52 @@ fun PanchangamDateAndCityCard(
                                 color = colors.textSecondary
                             )
                             Text(
-                                text = "${t(lang, "Sunset", "சூரிய அஸ்தமனம்")} ${snap.sunsetText}",
+                                text = "${t(lang, "Sunset", "சூரிய அஸ்தமனம்")} ${s.sunsetText}",
                                 style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Normal,
                                 color = colors.textSecondary
                             )
+                        }
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = colors.accentGold.copy(alpha = if (colors.isDark) 0.10f else 0.07f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    when (motionTier) {
+                        MotionTier.FULL -> {
+                            AnimatedContent(
+                                targetState = snap,
+                                contentKey = { "${it.date.year}-${it.date.month}-${it.date.day}" },
+                                transitionSpec = {
+                                    val dir = if (stepDirection < 0) -1 else 1
+                                    val slidePx = with(density) { 14.dp.roundToPx() }
+                                    (fadeIn(tween(145, easing = FastOutSlowInEasing)) +
+                                        slideInHorizontally(tween(145, easing = FastOutSlowInEasing)) { dir * slidePx })
+                                        .togetherWith(
+                                            fadeOut(tween(145, easing = FastOutSlowInEasing)) +
+                                                slideOutHorizontally(tween(145, easing = FastOutSlowInEasing)) { -dir * slidePx }
+                                        )
+                                        .using(SizeTransform(clip = false))
+                                },
+                                label = "panchangamHeroDate"
+                            ) { targetSnap ->
+                                renderHeroContent(targetSnap)
+                            }
+                        }
+                        MotionTier.LITE -> {
+                            val latestSnapByKey = remember(dateKey) { snap }
+                            Crossfade(
+                                targetState = dateKey,
+                                animationSpec = tween(durationMillis = 100),
+                                label = "panchangamHeroDateLite"
+                            ) { _ ->
+                                renderHeroContent(latestSnapByKey)
+                            }
+                        }
+                        MotionTier.OFF -> {
+                            renderHeroContent(snap)
                         }
                     }
                 }
@@ -441,8 +508,19 @@ fun PanchangamLiveHoraBannerCard(
     onToggleExpanded: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
+    val motionTier = LocalMotionTier.current
     val activeIdx = snapshot.activeHoraIndex
     val activeSlot = activeIdx?.let { snapshot.horas.getOrNull(it) } ?: snapshot.horas.firstOrNull()
+    val targetChevronDeg = if (isExpanded) 180f else 0f
+    val horaChevronRot = if (motionTier == MotionTier.OFF) {
+        null
+    } else {
+        animateFloatAsState(
+            targetValue = targetChevronDeg,
+            animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+            label = "horaChevronRotation"
+        )
+    }
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -494,7 +572,7 @@ fun PanchangamLiveHoraBannerCard(
                     modifier = Modifier
                         .height(36.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .clickable(onClick = onToggleExpanded)
+                        .tactileClickable(onClick = onToggleExpanded)
                         .testTag("panchangam_hora_expand_btn")
                 ) {
                     Row(
@@ -513,10 +591,12 @@ fun PanchangamLiveHoraBannerCard(
                             color = colors.accentGold
                         )
                         Icon(
-                            imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                            imageVector = Icons.Default.KeyboardArrowDown,
                             contentDescription = null,
                             tint = colors.accentGold,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier
+                                .size(16.dp)
+                                .graphicsLayer { rotationZ = horaChevronRot?.value ?: targetChevronDeg }
                         )
                     }
                 }
@@ -627,41 +707,71 @@ fun PanchangamLiveHoraBannerCard(
             }
 
             // Collapsible 24-Row Day/Night Schedule
-            if (isExpanded) {
-                HorizontalDivider(color = colors.border.copy(alpha = 0.55f), thickness = 0.6.dp)
+            val renderSchedule: @Composable () -> Unit = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    HorizontalDivider(color = colors.border.copy(alpha = 0.55f), thickness = 0.6.dp)
 
-                // Day Horas (1..12)
-                HoraSectionHeader(
-                    isDay = true,
-                    title = caps(lang, "Day Horas (Sunrise → Sunset)", "பகல் ஓரைகள் (உதயம் → அஸ்தமனம்)"),
-                    lang = lang
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    snapshot.horas.take(12).forEachIndexed { idx, slot ->
-                        HoraScheduleRow(
-                            slot = slot,
-                            isActive = activeIdx == idx,
-                            lang = lang
-                        )
+                    // Day Horas (1..12)
+                    HoraSectionHeader(
+                        isDay = true,
+                        title = caps(lang, "Day Horas (Sunrise → Sunset)", "பகல் ஓரைகள் (உதயம் → அஸ்தமனம்)"),
+                        lang = lang
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        snapshot.horas.take(12).forEachIndexed { idx, slot ->
+                            HoraScheduleRow(
+                                slot = slot,
+                                isActive = activeIdx == idx,
+                                lang = lang
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(4.dp))
+
+                    // Night Horas (13..24)
+                    HoraSectionHeader(
+                        isDay = false,
+                        title = caps(lang, "Night Horas (Sunset → Next Sunrise)", "இரவு ஓரைகள் (அஸ்தமனம் → அடுத்த உதயம்)"),
+                        lang = lang
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        snapshot.horas.drop(12).forEachIndexed { offset, slot ->
+                            val globalIdx = 12 + offset
+                            HoraScheduleRow(
+                                slot = slot,
+                                isActive = activeIdx == globalIdx,
+                                lang = lang
+                            )
+                        }
                     }
                 }
-
-                Spacer(Modifier.height(4.dp))
-
-                // Night Horas (13..24)
-                HoraSectionHeader(
-                    isDay = false,
-                    title = caps(lang, "Night Horas (Sunset → Next Sunrise)", "இரவு ஓரைகள் (அஸ்தமனம் → அடுத்த உதயம்)"),
-                    lang = lang
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    snapshot.horas.drop(12).forEachIndexed { offset, slot ->
-                        val globalIdx = 12 + offset
-                        HoraScheduleRow(
-                            slot = slot,
-                            isActive = activeIdx == globalIdx,
-                            lang = lang
-                        )
+            }
+            when (motionTier) {
+                MotionTier.FULL -> {
+                    AnimatedVisibility(
+                        visible = isExpanded,
+                        enter = fadeIn(tween(150)) + expandVertically(tween(175, easing = FastOutSlowInEasing)),
+                        exit = fadeOut(tween(100)) + shrinkVertically(tween(140, easing = FastOutSlowInEasing))
+                    ) {
+                        renderSchedule()
+                    }
+                }
+                MotionTier.LITE -> {
+                    AnimatedVisibility(
+                        visible = isExpanded,
+                        enter = fadeIn(tween(110)),
+                        exit = fadeOut(tween(80))
+                    ) {
+                        renderSchedule()
+                    }
+                }
+                MotionTier.OFF -> {
+                    if (isExpanded) {
+                        renderSchedule()
                     }
                 }
             }

@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -238,7 +242,7 @@ fun SouthIndianChartCard(
                             .heightIn(min = 36.dp)
                             .testTag("varga_dropdown")
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable { showVargaMenu = true }
+                            .tactileClickable { showVargaMenu = true }
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -348,6 +352,7 @@ fun SouthIndianChartCard(
                                 RasiCell(
                                     rasiIndex = rasiIdx,
                                     lagnaRasiIndex = lagnaRasiIndex,
+                                    selectedVarga = state.selectedVarga,
                                     bodies = bodiesByRasi[rasiIdx] ?: emptyPosList,
                                     transitBodies = transitsByRasi[rasiIdx] ?: emptyPosList,
                                     isLagna = rasiIdx == lagnaRasiIndex,
@@ -370,6 +375,7 @@ fun SouthIndianChartCard(
                             RasiCell(
                                 rasiIndex = 10,
                                 lagnaRasiIndex = lagnaRasiIndex,
+                                selectedVarga = state.selectedVarga,
                                 bodies = bodiesByRasi[10] ?: emptyPosList,
                                 transitBodies = transitsByRasi[10] ?: emptyPosList,
                                 isLagna = 10 == lagnaRasiIndex,
@@ -385,6 +391,7 @@ fun SouthIndianChartCard(
                             RasiCell(
                                 rasiIndex = 9,
                                 lagnaRasiIndex = lagnaRasiIndex,
+                                selectedVarga = state.selectedVarga,
                                 bodies = bodiesByRasi[9] ?: emptyPosList,
                                 transitBodies = transitsByRasi[9] ?: emptyPosList,
                                 isLagna = 9 == lagnaRasiIndex,
@@ -573,6 +580,7 @@ fun SouthIndianChartCard(
                             RasiCell(
                                 rasiIndex = 3,
                                 lagnaRasiIndex = lagnaRasiIndex,
+                                selectedVarga = state.selectedVarga,
                                 bodies = bodiesByRasi[3] ?: emptyPosList,
                                 transitBodies = transitsByRasi[3] ?: emptyPosList,
                                 isLagna = 3 == lagnaRasiIndex,
@@ -588,6 +596,7 @@ fun SouthIndianChartCard(
                             RasiCell(
                                 rasiIndex = 4,
                                 lagnaRasiIndex = lagnaRasiIndex,
+                                selectedVarga = state.selectedVarga,
                                 bodies = bodiesByRasi[4] ?: emptyPosList,
                                 transitBodies = transitsByRasi[4] ?: emptyPosList,
                                 isLagna = 4 == lagnaRasiIndex,
@@ -611,6 +620,7 @@ fun SouthIndianChartCard(
                                 RasiCell(
                                     rasiIndex = rasiIdx,
                                     lagnaRasiIndex = lagnaRasiIndex,
+                                    selectedVarga = state.selectedVarga,
                                     bodies = bodiesByRasi[rasiIdx] ?: emptyPosList,
                                     transitBodies = transitsByRasi[rasiIdx] ?: emptyPosList,
                                     isLagna = rasiIdx == lagnaRasiIndex,
@@ -638,6 +648,7 @@ fun SouthIndianChartCard(
 private fun RasiCell(
     rasiIndex: Int,
     lagnaRasiIndex: Int,
+    selectedVarga: VargaType,
     bodies: ImmutableList<PlanetaryPosition>,
     transitBodies: ImmutableList<PlanetaryPosition>,
     isLagna: Boolean,
@@ -651,7 +662,28 @@ private fun RasiCell(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalJyotishColors.current
+    val motionTier = LocalMotionTier.current
     val drishtiColor = activeDrishti?.badgeColor ?: colors.accentGold
+    val isDrishtiHighlighted = isDrishtiSource || isDrishtiTarget
+    val targetDrishtiAlpha = if (isDrishtiHighlighted) 1f else 0f
+    val drishtiRingAlphaState = if (motionTier == MotionTier.OFF) {
+        null
+    } else {
+        animateFloatAsState(
+            targetValue = targetDrishtiAlpha,
+            animationSpec = tween(
+                durationMillis = if (motionTier == MotionTier.FULL) 150 else 100,
+                easing = FastOutSlowInEasing
+            ),
+            label = "drishtiRingAlpha"
+        )
+    }
+    var lastDrishtiColor by remember { mutableStateOf(drishtiColor) }
+    var lastDrishtiWasSource by remember { mutableStateOf(isDrishtiSource) }
+    if (isDrishtiHighlighted) {
+        lastDrishtiColor = drishtiColor
+        lastDrishtiWasSource = isDrishtiSource
+    }
     val isDimmed = activeDrishti != null && !isDrishtiSource && !isDrishtiTarget
     val dimFactor = if (isDimmed) 0.7f else 1f
 
@@ -689,14 +721,15 @@ private fun RasiCell(
             }
             .drawWithContent {
                 drawContent()
-                if (isDrishtiSource || isDrishtiTarget) {
+                val ringAlpha = drishtiRingAlphaState?.value ?: targetDrishtiAlpha
+                if (ringAlpha > 0.005f) {
                     val inset = drawCache.drishtiInsetPx
                     drawRoundRect(
-                        color = drishtiColor,
+                        color = lastDrishtiColor.copy(alpha = ringAlpha),
                         topLeft = Offset(inset, inset),
                         size = Size(size.width - inset * 2f, size.height - inset * 2f),
                         cornerRadius = drawCache.drishtiCornerRadius,
-                        style = if (isDrishtiSource) drawCache.drishtiSourceStroke else drawCache.drishtiTargetStroke
+                        style = if (lastDrishtiWasSource) drawCache.drishtiSourceStroke else drawCache.drishtiTargetStroke
                     )
                 }
             }
@@ -812,102 +845,115 @@ private fun RasiCell(
                 contentAlignment = Alignment.Center
             ) {
                 val pillGap = if (count <= 2) 4.dp else 2.dp
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(pillGap, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(pillGap, Alignment.CenterVertically)
-                ) {
-                    bodies.items.forEach { pos ->
-                        key(pos.graha) {
-                            val pal = grahaPillPalette(pos.graha, colors.isDark)
-                            val isSelectedDrishti = activeDrishti == pos.graha
+                val renderPills: @Composable () -> Unit = {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(pillGap, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(pillGap, Alignment.CenterVertically)
+                    ) {
+                        bodies.items.forEach { pos ->
+                            key(pos.graha) {
+                                val pal = grahaPillPalette(pos.graha, colors.isDark)
+                                val isSelectedDrishti = activeDrishti == pos.graha
 
-                            val spotTag = if (activeSpotlight != null) {
-                                buildList(3) {
-                                    if (activeSpotlight.mdLord == pos.graha) add(t(lang, "MD", "த"))
-                                    if (activeSpotlight.bdLord == pos.graha) add(t(lang, "BD", "பு"))
-                                    if (activeSpotlight.adLord == pos.graha) add(t(lang, "AD", "அ"))
-                                }.joinToString("·").takeIf { it.isNotEmpty() }
-                            } else {
-                                null
-                            }
-                            val isSpotlightParticipant = spotTag != null
-                            val pillAlpha = (if (activeSpotlight != null && !isSpotlightParticipant) 0.35f else 1f) * dimFactor
-                            val spotGlowColor = when {
-                                activeSpotlight?.mdLord == pos.graha -> colors.accentGold
-                                activeSpotlight?.bdLord == pos.graha -> colors.textPrimary.copy(alpha = 0.85f)
-                                else -> Color(0xFF10B981)
-                            }
-                            val pillShape = RoundedCornerShape(6.dp)
-                            val baseJewel = pos.graha.badgeColor
-                            val rawPillBg = if (colors.isDark) {
-                                val blendRatio = when {
-                                    isSelectedDrishti -> 0.34f
-                                    isSpotlightParticipant -> 0.24f
-                                    else -> 0.16f
+                                val spotTag = if (activeSpotlight != null) {
+                                    buildList(3) {
+                                        if (activeSpotlight.mdLord == pos.graha) add(t(lang, "MD", "த"))
+                                        if (activeSpotlight.bdLord == pos.graha) add(t(lang, "BD", "பு"))
+                                        if (activeSpotlight.adLord == pos.graha) add(t(lang, "AD", "அ"))
+                                    }.joinToString("·").takeIf { it.isNotEmpty() }
+                                } else {
+                                    null
                                 }
-                                lerp(Color(0xFF0B101B), baseJewel, blendRatio)
-                            } else {
-                                when {
-                                    isSelectedDrishti -> baseJewel.copy(alpha = 0.22f)
-                                    isSpotlightParticipant -> spotGlowColor.copy(alpha = 0.14f)
-                                    else -> pal.container
+                                val isSpotlightParticipant = spotTag != null
+                                val pillAlpha = (if (activeSpotlight != null && !isSpotlightParticipant) 0.35f else 1f) * dimFactor
+                                val spotGlowColor = when {
+                                    activeSpotlight?.mdLord == pos.graha -> colors.accentGold
+                                    activeSpotlight?.bdLord == pos.graha -> colors.textPrimary.copy(alpha = 0.85f)
+                                    else -> Color(0xFF10B981)
                                 }
-                            }
-                            val rawPillBorderColor = when {
-                                isSpotlightParticipant -> spotGlowColor.copy(alpha = 0.85f)
-                                isSelectedDrishti -> pal.border
-                                else -> pal.border.copy(alpha = if (colors.isDark) 0.72f else 0.65f)
-                            }
-                            val pillBg = if (pillAlpha < 1f) rawPillBg.copy(alpha = rawPillBg.alpha * pillAlpha) else rawPillBg
-                            val pillBorderColor = if (pillAlpha < 1f) rawPillBorderColor.copy(alpha = rawPillBorderColor.alpha * pillAlpha) else rawPillBorderColor
-                            val pillTextColor = if (pillAlpha < 1f) pal.content.copy(alpha = pal.content.alpha * pillAlpha) else pal.content
-                            val spotTagColor = if (pillAlpha < 1f) spotGlowColor.copy(alpha = spotGlowColor.alpha * pillAlpha) else spotGlowColor
-
-                            val label = pos.graha.shortLabel(lang) +
-                                if (pos.isRetrograde) BilingualStrings.retroShort(lang) else ""
-                            Box(
-                                modifier = Modifier
-                                    .clip(pillShape)
-                                    .background(pillBg)
-                                    .border(
-                                        width = if (isSpotlightParticipant || isSelectedDrishti) 1.dp else 0.9.dp,
-                                        color = pillBorderColor,
-                                        shape = pillShape
-                                    )
-                                    .clickable(enabled = pos.graha.isPhysicalDrishti) {
-                                        onTapGraha(pos.graha)
+                                val pillShape = RoundedCornerShape(6.dp)
+                                val baseJewel = pos.graha.badgeColor
+                                val rawPillBg = if (colors.isDark) {
+                                    val blendRatio = when {
+                                        isSelectedDrishti -> 0.34f
+                                        isSpotlightParticipant -> 0.24f
+                                        else -> 0.16f
                                     }
-                                    .padding(horizontal = hPad, vertical = vPad)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(if (count <= 2) 3.dp else 2.dp)
-                                ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontSize = fontSize,
-                                            lineHeight = (fontSize.value + 1.5f).sp,
-                                            fontWeight = FontWeight.Bold
-                                        ),
-                                        color = pillTextColor,
-                                        maxLines = 1
-                                    )
-                                    if (spotTag != null) {
-                                        Text(
-                                            text = spotTag,
-                                            fontSize = 7.sp,
-                                            lineHeight = 8.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = spotTagColor,
-                                            maxLines = 1,
-                                            softWrap = false
+                                    lerp(Color(0xFF0B101B), baseJewel, blendRatio)
+                                } else {
+                                    when {
+                                        isSelectedDrishti -> baseJewel.copy(alpha = 0.22f)
+                                        isSpotlightParticipant -> spotGlowColor.copy(alpha = 0.14f)
+                                        else -> pal.container
+                                    }
+                                }
+                                val rawPillBorderColor = when {
+                                    isSpotlightParticipant -> spotGlowColor.copy(alpha = 0.85f)
+                                    isSelectedDrishti -> pal.border
+                                    else -> pal.border.copy(alpha = if (colors.isDark) 0.72f else 0.65f)
+                                }
+                                val pillBg = if (pillAlpha < 1f) rawPillBg.copy(alpha = rawPillBg.alpha * pillAlpha) else rawPillBg
+                                val pillBorderColor = if (pillAlpha < 1f) rawPillBorderColor.copy(alpha = rawPillBorderColor.alpha * pillAlpha) else rawPillBorderColor
+                                val pillTextColor = if (pillAlpha < 1f) pal.content.copy(alpha = pal.content.alpha * pillAlpha) else pal.content
+                                val spotTagColor = if (pillAlpha < 1f) spotGlowColor.copy(alpha = spotGlowColor.alpha * pillAlpha) else spotGlowColor
+
+                                val label = pos.graha.shortLabel(lang) +
+                                    if (pos.isRetrograde) BilingualStrings.retroShort(lang) else ""
+                                Box(
+                                    modifier = Modifier
+                                        .clip(pillShape)
+                                        .background(pillBg)
+                                        .border(
+                                            width = if (isSpotlightParticipant || isSelectedDrishti) 1.dp else 0.9.dp,
+                                            color = pillBorderColor,
+                                            shape = pillShape
                                         )
+                                        .tactileClickable(enabled = pos.graha.isPhysicalDrishti) {
+                                            onTapGraha(pos.graha)
+                                        }
+                                        .padding(horizontal = hPad, vertical = vPad)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(if (count <= 2) 3.dp else 2.dp)
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontSize = fontSize,
+                                                lineHeight = (fontSize.value + 1.5f).sp,
+                                                fontWeight = FontWeight.Bold
+                                            ),
+                                            color = pillTextColor,
+                                            maxLines = 1
+                                        )
+                                        if (spotTag != null) {
+                                            Text(
+                                                text = spotTag,
+                                                fontSize = 7.sp,
+                                                lineHeight = 8.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = spotTagColor,
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
+                }
+                if (motionTier == MotionTier.FULL) {
+                    Crossfade(
+                        targetState = selectedVarga,
+                        animationSpec = tween(durationMillis = 135),
+                        label = "rasiVargaCrossfade"
+                    ) { _ ->
+                        renderPills()
+                    }
+                } else {
+                    renderPills()
                 }
             }
 
@@ -966,7 +1012,7 @@ private fun ChartHeaderActionChip(
             .height(36.dp)
             .testTag(testTag)
             .clip(RoundedCornerShape(10.dp))
-            .clickable(enabled = !isLoading, onClick = onClick)
+            .tactileClickable(enabled = !isLoading, onClick = onClick)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),

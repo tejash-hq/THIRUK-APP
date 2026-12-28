@@ -1,17 +1,34 @@
 package com.example.ui.components
 
+import android.animation.ValueAnimator
+import android.app.ActivityManager
+import android.content.Context
+import android.os.Build
+import android.os.PowerManager
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -23,11 +40,117 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.astro.AppLanguage
 import com.example.ui.theme.LocalAppLanguage
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+
+/**
+ * Hardware-adaptive GPU micro-animation tier.
+ * - OFF: Robolectric tests or system Animator Duration Scale = 0.
+ * - LITE: Battery Saver ON, low-RAM device, < 5.5 GB total RAM, or <= 4 CPU cores.
+ * - FULL: Modern 6GB+ RAM / multi-core 90Hz–144Hz devices.
+ */
+enum class MotionTier { OFF, LITE, FULL }
+
+val LocalMotionTier = staticCompositionLocalOf { MotionTier.FULL }
+
+private const val LOW_MEM_TIER_THRESHOLD_BYTES = 5_905_580_032L // 5.5 GiB
+
+private fun evaluateMotionTier(context: Context): MotionTier {
+    if (Build.FINGERPRINT.equals("robolectric", ignoreCase = true)) {
+        return MotionTier.OFF
+    }
+    if (!runCatching { ValueAnimator.areAnimatorsEnabled() }.getOrDefault(true)) {
+        return MotionTier.OFF
+    }
+    val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+    if (runCatching { powerManager?.isPowerSaveMode == true }.getOrDefault(false)) {
+        return MotionTier.LITE
+    }
+    val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+    if (activityManager != null) {
+        if (runCatching { activityManager.isLowRamDevice }.getOrDefault(false)) {
+            return MotionTier.LITE
+        }
+        val memInfo = ActivityManager.MemoryInfo()
+        val hasMemInfo = runCatching {
+            activityManager.getMemoryInfo(memInfo)
+            memInfo.totalMem > 0L
+        }.getOrDefault(false)
+        if (hasMemInfo && memInfo.totalMem < LOW_MEM_TIER_THRESHOLD_BYTES) {
+            return MotionTier.LITE
+        }
+    }
+    if (Runtime.getRuntime().availableProcessors() <= 4) {
+        return MotionTier.LITE
+    }
+    return MotionTier.FULL
+}
+
+@Composable
+fun rememberMotionTier(): MotionTier {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var tier by remember(context) { mutableStateOf(evaluateMotionTier(context)) }
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                tier = evaluateMotionTier(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    return tier
+}
+
+/**
+ * Zero-recomposition mechanical press scale driven strictly in the draw-phase graphicsLayer.
+ */
+fun Modifier.tactilePressScale(
+    interactionSource: MutableInteractionSource,
+    pressedScale: Float = 0.968f
+): Modifier = composed {
+    if (LocalMotionTier.current == MotionTier.OFF) {
+        this
+    } else {
+        val isPressed by interactionSource.collectIsPressedAsState()
+        val scaleState = animateFloatAsState(
+            targetValue = if (isPressed) pressedScale else 1f,
+            animationSpec = tween(durationMillis = 75, easing = FastOutSlowInEasing),
+            label = "tactilePressScale"
+        )
+        this.graphicsLayer {
+            val s = scaleState.value
+            scaleX = s
+            scaleY = s
+        }
+    }
+}
+
+/**
+ * Combines draw-phase tactile press compression with standard Material ripple clickable handling.
+ */
+fun Modifier.tactileClickable(
+    enabled: Boolean = true,
+    pressedScale: Float = 0.968f,
+    onClick: () -> Unit
+): Modifier = composed {
+    val interactionSource = remember { MutableInteractionSource() }
+    this
+        .tactilePressScale(interactionSource = interactionSource, pressedScale = pressedScale)
+        .clickable(
+            interactionSource = interactionSource,
+            indication = LocalIndication.current,
+            enabled = enabled,
+            onClick = onClick
+        )
+}
 
 /**
  * Computes the adaptive column count for multi-card grids based on live available width.

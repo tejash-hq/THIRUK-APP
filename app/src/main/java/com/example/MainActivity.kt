@@ -10,9 +10,18 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,6 +52,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -90,6 +100,9 @@ import com.example.ui.components.DashaFlatRowItem
 import com.example.ui.components.ExportChoiceDialog
 import com.example.ui.components.JyotishNavigationDrawerSheet
 import com.example.ui.components.JyotishTopAppBar
+import com.example.ui.components.LocalMotionTier
+import com.example.ui.components.MotionTier
+import com.example.ui.components.rememberMotionTier
 import com.example.ui.components.MajorTransitsStrip
 import com.example.ui.components.PanchangamChandrashtamaCard
 import com.example.ui.components.PanchangamDailyTimingsCard
@@ -166,18 +179,21 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val appearance by viewModel.appearanceState.collectAsStateWithLifecycle()
+            val motionTier = rememberMotionTier()
             var isRadialWipeActive by remember { mutableStateOf(false) }
-            ThirukanidhaTheme(
-                themePreference = appearance.themePreference,
-                themePalette = appearance.themePalette,
-                language = appearance.language,
-                isRadialWipeActive = isRadialWipeActive
-            ) {
-                ThirukanidhaAppRoot(
-                    viewModel = viewModel,
-                    appearance = appearance,
-                    onRadialWipeActiveChange = { isRadialWipeActive = it }
-                )
+            CompositionLocalProvider(LocalMotionTier provides motionTier) {
+                ThirukanidhaTheme(
+                    themePreference = appearance.themePreference,
+                    themePalette = appearance.themePalette,
+                    language = appearance.language,
+                    isRadialWipeActive = isRadialWipeActive
+                ) {
+                    ThirukanidhaAppRoot(
+                        viewModel = viewModel,
+                        appearance = appearance,
+                        onRadialWipeActiveChange = { isRadialWipeActive = it }
+                    )
+                }
             }
         }
     }
@@ -352,51 +368,76 @@ private fun ThirukanidhaAppRoot(
                     .navigationBarsPadding(),
                 contentAlignment = Alignment.TopCenter
             ) {
-                when (appMode) {
-                    AppMode.BIRTH_CHART -> {
-                        Mode1BirthChartLazyList(
-                            viewModel = viewModel,
-                            lang = appearance.language,
-                            onOpenCitySheet = { cityPickerTarget = CityPickerTarget.MODE1_BIRTH },
-                            onOpenSavedProfiles = { showProfilesSheet = true }
-                        )
-                    }
-                    AppMode.PANCHANGAM -> {
-                        Mode4PanchangamLazyList(
-                            viewModel = viewModel,
-                            lang = appearance.language,
-                            onOpenCityPicker = { cityPickerTarget = CityPickerTarget.PANCHANGAM }
-                        )
-                    }
-                    AppMode.TIME_MACHINE -> {
-                        Mode2TimeMachineLazyList(
-                            viewModel = viewModel,
-                            lang = appearance.language
-                        )
-                    }
-                    AppMode.PORUTHAM -> {
-                        Mode3PoruthamLazyList(
-                            viewModel = viewModel,
-                            lang = appearance.language,
-                            onRequestLoadProfileSheet = { isBride ->
-                                poruthamProfilePickerForBride = isBride
-                            },
-                            onOpenCityPicker = { isBride ->
-                                cityPickerTarget = if (isBride) {
-                                    CityPickerTarget.PORUTHAM_BRIDE
-                                } else {
-                                    CityPickerTarget.PORUTHAM_GROOM
+                val motionTier = LocalMotionTier.current
+                val renderMode: @Composable (AppMode) -> Unit = { mode ->
+                    when (mode) {
+                        AppMode.BIRTH_CHART -> {
+                            Mode1BirthChartLazyList(
+                                viewModel = viewModel,
+                                lang = appearance.language,
+                                onOpenCitySheet = { cityPickerTarget = CityPickerTarget.MODE1_BIRTH },
+                                onOpenSavedProfiles = { showProfilesSheet = true }
+                            )
+                        }
+                        AppMode.PANCHANGAM -> {
+                            Mode4PanchangamLazyList(
+                                viewModel = viewModel,
+                                lang = appearance.language,
+                                onOpenCityPicker = { cityPickerTarget = CityPickerTarget.PANCHANGAM }
+                            )
+                        }
+                        AppMode.TIME_MACHINE -> {
+                            Mode2TimeMachineLazyList(
+                                viewModel = viewModel,
+                                lang = appearance.language
+                            )
+                        }
+                        AppMode.PORUTHAM -> {
+                            Mode3PoruthamLazyList(
+                                viewModel = viewModel,
+                                lang = appearance.language,
+                                onRequestLoadProfileSheet = { isBride ->
+                                    poruthamProfilePickerForBride = isBride
+                                },
+                                onOpenCityPicker = { isBride ->
+                                    cityPickerTarget = if (isBride) {
+                                        CityPickerTarget.PORUTHAM_BRIDE
+                                    } else {
+                                        CityPickerTarget.PORUTHAM_GROOM
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
+                        AppMode.STUDY_CHARTS -> {
+                            Mode5StudyChartsLazyList(
+                                viewModel = viewModel,
+                                lang = appearance.language,
+                                lazyListState = studyChartsListState
+                            )
+                        }
                     }
-                    AppMode.STUDY_CHARTS -> {
-                        Mode5StudyChartsLazyList(
-                            viewModel = viewModel,
-                            lang = appearance.language,
-                            lazyListState = studyChartsListState
-                        )
+                }
+                when (motionTier) {
+                    MotionTier.FULL -> AnimatedContent(
+                        targetState = appMode,
+                        transitionSpec = {
+                            (fadeIn(tween(155, easing = FastOutSlowInEasing)) +
+                                slideInVertically(tween(155, easing = FastOutSlowInEasing)) { it / 40 })
+                                .togetherWith(fadeOut(tween(90)))
+                                .using(SizeTransform(clip = false))
+                        },
+                        label = "appModeTransition"
+                    ) { mode ->
+                        renderMode(mode)
                     }
+                    MotionTier.LITE -> Crossfade(
+                        targetState = appMode,
+                        animationSpec = tween(110),
+                        label = "appModeCrossfade"
+                    ) { mode ->
+                        renderMode(mode)
+                    }
+                    MotionTier.OFF -> renderMode(appMode)
                 }
             }
         }
@@ -695,7 +736,24 @@ private fun Mode1BirthChartLazyList(
             key = { it.id },
             contentType = { "dasha_row" }
         ) { row ->
-            Box(modifier = Modifier.padding(bottom = 8.dp)) {
+            val dashaMotionTier = LocalMotionTier.current
+            val animMod = when (dashaMotionTier) {
+                MotionTier.FULL -> Modifier.animateItem(
+                    fadeInSpec = tween(145),
+                    fadeOutSpec = tween(95),
+                    placementSpec = spring(
+                        stiffness = Spring.StiffnessMediumLow,
+                        dampingRatio = Spring.DampingRatioNoBouncy
+                    )
+                )
+                MotionTier.LITE -> Modifier.animateItem(
+                    fadeInSpec = tween(105),
+                    fadeOutSpec = null,
+                    placementSpec = null
+                )
+                MotionTier.OFF -> Modifier
+            }
+            Box(modifier = animMod.padding(bottom = 8.dp)) {
                 DashaFlatRowItem(
                     row = row,
                     lang = lang,
@@ -873,12 +931,31 @@ private fun Mode2TimeMachineLazyList(
                 key = { _, item -> item.key },
                 contentType = { _, _ -> "tm_match_row" }
             ) { idx, item ->
-                TimeMachineMatchRowItem(
-                    item = item,
-                    index = idx,
-                    lang = lang,
-                    onLoadMatch = viewModel::loadTimeMachineMatchIntoMode1
-                )
+                val tmMotionTier = LocalMotionTier.current
+                val animMod = when (tmMotionTier) {
+                    MotionTier.FULL -> Modifier.animateItem(
+                        fadeInSpec = tween(145),
+                        fadeOutSpec = tween(95),
+                        placementSpec = spring(
+                            stiffness = Spring.StiffnessMediumLow,
+                            dampingRatio = Spring.DampingRatioNoBouncy
+                        )
+                    )
+                    MotionTier.LITE -> Modifier.animateItem(
+                        fadeInSpec = tween(105),
+                        fadeOutSpec = null,
+                        placementSpec = null
+                    )
+                    MotionTier.OFF -> Modifier
+                }
+                Box(modifier = animMod) {
+                    TimeMachineMatchRowItem(
+                        item = item,
+                        index = idx,
+                        lang = lang,
+                        onLoadMatch = viewModel::loadTimeMachineMatchIntoMode1
+                    )
+                }
             }
         }
 
@@ -936,11 +1013,30 @@ private fun Mode3PoruthamLazyList(
 
         if (poruthamState.showSideBySideCharts) {
             item(key = "porutham_side_charts", contentType = "porutham_side_charts") {
-                PoruthamSideBySideChartsCard(
-                    bride = poruthamState.bride,
-                    groom = poruthamState.groom,
-                    lang = lang
-                )
+                val poruthamMotionTier = LocalMotionTier.current
+                val animMod = when (poruthamMotionTier) {
+                    MotionTier.FULL -> Modifier.animateItem(
+                        fadeInSpec = tween(145),
+                        fadeOutSpec = tween(95),
+                        placementSpec = spring(
+                            stiffness = Spring.StiffnessMediumLow,
+                            dampingRatio = Spring.DampingRatioNoBouncy
+                        )
+                    )
+                    MotionTier.LITE -> Modifier.animateItem(
+                        fadeInSpec = tween(110),
+                        fadeOutSpec = null,
+                        placementSpec = null
+                    )
+                    MotionTier.OFF -> Modifier
+                }
+                Box(modifier = animMod) {
+                    PoruthamSideBySideChartsCard(
+                        bride = poruthamState.bride,
+                        groom = poruthamState.groom,
+                        lang = lang
+                    )
+                }
             }
         }
 

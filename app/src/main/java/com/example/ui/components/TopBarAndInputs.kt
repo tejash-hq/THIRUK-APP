@@ -166,7 +166,7 @@ fun JyotishTopAppBar(
                             .testTag("drawer_menu_button")
                             .size(36.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .clickable(onClick = onOpenDrawer)
+                            .tactileClickable(onClick = onOpenDrawer)
                     ) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -232,7 +232,7 @@ fun JyotishTopAppBar(
                                 .testTag("settings_sheet_button")
                                 .size(36.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable(onClick = onOpenSettings)
+                                .tactileClickable(onClick = onOpenSettings)
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
@@ -258,7 +258,7 @@ fun JyotishTopAppBar(
                                 }
                                 .size(36.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable { onToggleTheme(colors.isDark) }
+                                .tactileClickable { onToggleTheme(colors.isDark) }
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
@@ -433,7 +433,7 @@ fun JyotishNavigationDrawerSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .clickable(onClick = onOpenSavedCharts)
+                                .tactileClickable(onClick = onOpenSavedCharts)
                                 .testTag("drawer_item_saved_charts")
                         ) {
                             Row(
@@ -541,7 +541,7 @@ private fun DrawerModeItem(
             .fillMaxWidth()
             .testTag(testTag)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
+            .tactileClickable(onClick = onClick)
     ) {
         Row(
             modifier = Modifier
@@ -694,7 +694,7 @@ fun BirthInputsCard(
                     modifier = Modifier
                         .height(36.dp)
                         .clip(RoundedCornerShape(999.dp))
-                        .clickable(onClick = onNowClicked)
+                        .tactileClickable(onClick = onNowClicked)
                         .testTag("now_button")
                 ) {
                     Row(
