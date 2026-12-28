@@ -142,7 +142,18 @@ fun Modifier.tactilePressScale(
  */
 fun View.performAstroTick(tier: MotionTier) {
     if (tier == MotionTier.OFF) return
-    runCatching { performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
+    runCatching {
+        val performed = performHapticFeedback(
+            HapticFeedbackConstants.CLOCK_TICK,
+            HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING
+        )
+        if (!performed) {
+            performHapticFeedback(
+                HapticFeedbackConstants.KEYBOARD_TAP,
+                HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING
+            )
+        }
+    }
 }
 
 @Composable

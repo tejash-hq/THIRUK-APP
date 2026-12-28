@@ -470,6 +470,7 @@ private fun DashaLookupInputBar(
     onSubmitDigits: (String) -> Unit
 ) {
     val colors = LocalJyotishColors.current
+    val astroTick = rememberAstroTick()
     val dateMask = remember { DateMaskVisualTransformation() }
     val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
     var rawDigits by rememberSaveable { mutableStateOf("") }
@@ -527,7 +528,10 @@ private fun DashaLookupInputBar(
         Spacer(Modifier.width(8.dp))
 
         Button(
-            onClick = { onSubmitDigits(rawDigits) },
+            onClick = {
+                astroTick()
+                onSubmitDigits(rawDigits)
+            },
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 0.dp),
             colors = ButtonDefaults.buttonColors(containerColor = colors.accentGold),
             modifier = Modifier
@@ -565,7 +569,7 @@ fun DashaFlatRowItem(
     // 1-shot gold luminescence beacon (never loops) when focused via Jump-to-Current or DD/MM/YYYY Go
     val beaconPulse = if (motionTier != MotionTier.OFF) {
         val pulse = remember(row.id) { Animatable(0f) }
-        LaunchedEffect(isTargetFocus) {
+        LaunchedEffect(isTargetFocus, row.focusPulseNonce) {
             if (isTargetFocus) {
                 pulse.snapTo(0f)
                 pulse.animateTo(1f, animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing))

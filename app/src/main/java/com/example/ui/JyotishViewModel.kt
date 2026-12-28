@@ -165,7 +165,8 @@ data class FlatDashaRow(
     val targetLookupDateLabel: String?,
     val dateRangeText: String,
     val durationLabelEn: String? = null,
-    val durationLabelTa: String? = null
+    val durationLabelTa: String? = null,
+    val focusPulseNonce: Int = 0
 ) {
     fun durationLabel(lang: AppLanguage): String? =
         if (lang == AppLanguage.TA) durationLabelTa else durationLabelEn
@@ -184,7 +185,8 @@ data class DashaUiState(
     val dashaLookupError: String? = null,
     val dashaLookupSummary: ActiveDashaPath? = null,
     val currentActivePath: ActiveDashaPath? = null,
-    val scrollToDashaIdEvent: String? = null
+    val scrollToDashaIdEvent: String? = null,
+    val focusPulseNonce: Int = 0
 )
 
 @Immutable
@@ -921,7 +923,8 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                         targetLookupDateLabel = cur.targetLookupDateLabel,
                         utcOffsetMinutes = utcOffsetMin,
                         nowMs = nowMs,
-                        dashaYearType = dashaYearType
+                        dashaYearType = dashaYearType,
+                        focusPulseNonce = cur.focusPulseNonce
                     )
                     Triple(exp, cur.dashaChildrenMap, flat)
                 } else {
@@ -941,7 +944,8 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                         targetLookupDateLabel = cur.targetLookupDateLabel,
                         utcOffsetMinutes = utcOffsetMin,
                         nowMs = nowMs,
-                        dashaYearType = dashaYearType
+                        dashaYearType = dashaYearType,
+                        focusPulseNonce = cur.focusPulseNonce
                     )
                     Triple(exp, updatedMap, flat)
                 }
@@ -963,7 +967,9 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
             isCustomLookup = false,
             formattedDateLabel = null
         )
-        refreshTransits(targetEpochMillis = nowMs, syncedDateLabel = null)
+        if (_transitsState.value.transitTargetDateLabel != null) {
+            refreshTransits(targetEpochMillis = nowMs, syncedDateLabel = null)
+        }
     }
 
     fun clearDashaLookupError() {
@@ -1030,7 +1036,8 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                     targetLookupDateLabel = null,
                     utcOffsetMinutes = utcOffsetMin,
                     nowMs = nowMs,
-                    dashaYearType = dashaYearType
+                    dashaYearType = dashaYearType,
+                    focusPulseNonce = cur.focusPulseNonce
                 )
             }
             _dashaState.update {
@@ -1066,6 +1073,7 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
         val utcOffsetMin = cState.utcOffsetMinutes
         val dashaYearType = cState.dashaYearType
         val nowMs = System.currentTimeMillis()
+        val nextNonce = cur.focusPulseNonce + 1
 
         dashaExpandJob = viewModelScope.launch {
             val computed = withContext(Dispatchers.Default) {
@@ -1088,7 +1096,8 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                     targetLookupDateLabel = targetLabel,
                     utcOffsetMinutes = utcOffsetMin,
                     nowMs = nowMs,
-                    dashaYearType = dashaYearType
+                    dashaYearType = dashaYearType,
+                    focusPulseNonce = nextNonce
                 )
                 DashaExpandBundle(path, nextExpanded, nextChildren, flatRows)
             }
@@ -1118,7 +1127,8 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                     targetLookupDateLabel = if (isCustomLookup) formattedDateLabel else null,
                     dashaLookupSummary = if (isCustomLookup) computed.path else null,
                     dashaLookupError = null,
-                    scrollToDashaIdEvent = computed.path.antaram.id
+                    focusPulseNonce = nextNonce,
+                    scrollToDashaIdEvent = "${computed.path.antaram.id}:$nextNonce"
                 )
             }
 
@@ -2261,7 +2271,8 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                     targetLookupDateLabel = if (resetVargaAndDrishti) null else dState.targetLookupDateLabel,
                     utcOffsetMinutes = offsetMin,
                     nowMs = nowMs,
-                    dashaYearType = dashaYearType
+                    dashaYearType = dashaYearType,
+                    focusPulseNonce = if (resetVargaAndDrishti) 0 else dState.focusPulseNonce
                 )
                 ComputedChartBundle(nextChart, formattedPos, parivartanaPairs, ayanText, nextDasha, flatRows, currentActivePath, vargaMap, lagnaIdx)
             }
@@ -2494,7 +2505,8 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
             targetLookupDateLabel: String?,
             utcOffsetMinutes: Int,
             nowMs: Long,
-            dashaYearType: DashaYearType = DashaYearType.SAVANA
+            dashaYearType: DashaYearType = DashaYearType.SAVANA,
+            focusPulseNonce: Int = 0
         ): ImmutableList<FlatDashaRow> {
             val out = ArrayList<FlatDashaRow>(32)
 
@@ -2537,7 +2549,8 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                         targetLookupDateLabel = if (isLookupMatch) targetLookupDateLabel else null,
                         dateRangeText = "$startStr – $endStr",
                         durationLabelEn = durationLabels?.first,
-                        durationLabelTa = durationLabels?.second
+                        durationLabelTa = durationLabels?.second,
+                        focusPulseNonce = focusPulseNonce
                     )
                 )
 

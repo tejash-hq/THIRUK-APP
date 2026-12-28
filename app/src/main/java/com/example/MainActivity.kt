@@ -655,12 +655,13 @@ private fun Mode1BirthChartLazyList(
 
     // Smoothly auto-scroll directly to the exact virtualized Dasha row index
     LaunchedEffect(dashaState.scrollToDashaIdEvent) {
-        val targetId = dashaState.scrollToDashaIdEvent ?: return@LaunchedEffect
+        val event = dashaState.scrollToDashaIdEvent ?: return@LaunchedEffect
+        val targetId = event.substringBefore(':')
         val rowIndex = dashaState.flatVisibleRows.items.indexOfFirst { it.id == targetId }
         if (rowIndex >= 0) {
             lazyListState.animateScrollToItem(
                 index = MODE1_DASHA_ROWS_START_INDEX + rowIndex,
-                scrollOffset = -110
+                scrollOffset = -140
             )
         }
         viewModel.consumeScrollToDashaEvent()

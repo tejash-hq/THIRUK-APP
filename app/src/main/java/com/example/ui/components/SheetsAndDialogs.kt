@@ -3,8 +3,8 @@ package com.example.ui.components
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -67,6 +67,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -125,6 +127,7 @@ fun CitySearchBottomSheet(
         sheetState = sheetState,
         containerColor = colors.card
     ) {
+        CompositionLocalProvider(LocalMotionTier provides rememberMotionTier()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -258,6 +261,7 @@ fun CitySearchBottomSheet(
                 }
             }
         }
+        }
     }
 }
 
@@ -377,6 +381,7 @@ fun SavedProfilesBottomSheet(
         sheetState = sheetState,
         containerColor = colors.card
     ) {
+        CompositionLocalProvider(LocalMotionTier provides rememberMotionTier()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -741,6 +746,7 @@ fun SavedProfilesBottomSheet(
                 }
             }
         }
+        }
     }
 
     editingProfile?.let { prof ->
@@ -949,6 +955,7 @@ fun CalculationAndThemeBottomSheet(
         sheetState = sheetState,
         containerColor = colors.card
     ) {
+        CompositionLocalProvider(LocalMotionTier provides rememberMotionTier()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1218,6 +1225,7 @@ fun CalculationAndThemeBottomSheet(
 
             Spacer(Modifier.height(16.dp))
         }
+        }
     }
 }
 
@@ -1232,19 +1240,6 @@ private fun SegmentedPillRow(
     val tier = LocalMotionTier.current
     val density = LocalDensity.current
     val gap = 4.dp
-    val clampedTarget = selectedIndex.coerceIn(0, (optionCount - 1).coerceAtLeast(0)).toFloat()
-    val animatedIndex = if (tier == MotionTier.OFF) {
-        null
-    } else {
-        animateFloatAsState(
-            targetValue = clampedTarget,
-            animationSpec = tween(
-                durationMillis = if (tier == MotionTier.FULL) 165 else 110,
-                easing = FastOutSlowInEasing
-            ),
-            label = "segmentedPillThumb"
-        )
-    }
 
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -1256,6 +1251,23 @@ private fun SegmentedPillRow(
                 .fillMaxWidth()
                 .padding(4.dp)
         ) {
+            val currentSelectedIndex = selectedIndex.coerceIn(0, (optionCount - 1).coerceAtLeast(0))
+            val thumbIndexAnim = remember { Animatable(currentSelectedIndex.toFloat()) }
+            LaunchedEffect(currentSelectedIndex, tier) {
+                val target = currentSelectedIndex.toFloat()
+                if (tier == MotionTier.OFF) {
+                    thumbIndexAnim.snapTo(target)
+                } else {
+                    thumbIndexAnim.animateTo(
+                        targetValue = target,
+                        animationSpec = tween(
+                            durationMillis = if (tier == MotionTier.FULL) 180 else 110,
+                            easing = FastOutSlowInEasing
+                        )
+                    )
+                }
+            }
+
             val gapPx = with(density) { gap.toPx() }
             val safeCount = optionCount.coerceAtLeast(1)
             val totalGapPx = gapPx * (safeCount - 1)
@@ -1267,7 +1279,7 @@ private fun SegmentedPillRow(
                     .width(slotWidthDp)
                     .height(36.dp)
                     .graphicsLayer {
-                        translationX = (animatedIndex?.value ?: clampedTarget) * (slotWidthPx + gapPx)
+                        translationX = thumbIndexAnim.value * (slotWidthPx + gapPx)
                     }
                     .background(colors.card, RoundedCornerShape(9.dp))
                     .border(
