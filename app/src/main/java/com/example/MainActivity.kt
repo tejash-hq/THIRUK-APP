@@ -62,6 +62,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,6 +88,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import com.example.astro.AppLanguage
 import com.example.astro.AppMode
 import com.example.astro.PoruthamStatus
@@ -654,35 +657,44 @@ private fun Mode1BirthChartLazyList(
     val dashaState by viewModel.dashaState.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
 
-    // Smoothly auto-scroll directly to the exact virtualized Dasha row index
-    LaunchedEffect(dashaState.scrollToDashaIdEvent) {
-        val rawEvent = dashaState.scrollToDashaIdEvent ?: return@LaunchedEffect
-        val targetId = rawEvent.substringBefore(':')
-        val rowIndex = dashaState.flatVisibleRows.items.indexOfFirst { it.id == targetId }
-        if (rowIndex >= 0) {
+    // Persistent one-shot scroll channel: never self-cancels mid-flight
+    LaunchedEffect(viewModel) {
+        viewModel.dashaScrollCommands.collectLatest { cmd ->
             withFrameNanos { }
+            snapshotFlow { lazyListState.layoutInfo.totalItemsCount }
+                .first { it >= MODE1_DASHA_ROWS_START_INDEX + cmd.totalFlatRowCount }
+            val rowIndex = viewModel.dashaState.value.flatVisibleRows.items
+                .indexOfFirst { it.id == cmd.targetNodeId }
+            if (rowIndex < 0) return@collectLatest
+
             val targetIndex = MODE1_DASHA_ROWS_START_INDEX + rowIndex
-            val layoutInfo = lazyListState.layoutInfo
-            val visibleItem = layoutInfo.visibleItemsInfo.firstOrNull { it.index == targetIndex }
-            val isAlreadyComfortablyVisible = visibleItem != null &&
-                visibleItem.offset >= 24 &&
-                (visibleItem.offset + visibleItem.size) <= (layoutInfo.viewportEndOffset - 24)
-            if (!isAlreadyComfortablyVisible) {
-                if (visibleItem != null) {
-                    val delta = when {
-                        visibleItem.offset < 24 -> (visibleItem.offset - 48).toFloat()
-                        else -> (visibleItem.offset + visibleItem.size - layoutInfo.viewportEndOffset + 48).toFloat()
+            val info = lazyListState.layoutInfo
+            val viewportHeight = (info.viewportEndOffset - info.viewportStartOffset).coerceAtLeast(1)
+            val desiredTopOffset = (viewportHeight * 0.25f).toInt()
+            val visibleItem = info.visibleItemsInfo.firstOrNull { it.index == targetIndex }
+
+            if (visibleItem != null) {
+                val isFullyVisibleAtBottomWall = !lazyListState.canScrollForward &&
+                    visibleItem.offset >= 0 &&
+                    visibleItem.offset + visibleItem.size <= info.viewportEndOffset
+                if (!isFullyVisibleAtBottomWall) {
+                    val rawDelta = (visibleItem.offset - desiredTopOffset).toFloat()
+                    if ((rawDelta > 12f && lazyListState.canScrollForward) ||
+                        (rawDelta < -12f && lazyListState.canScrollBackward)
+                    ) {
+                        lazyListState.animateScrollBy(
+                            value = rawDelta,
+                            animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing)
+                        )
                     }
-                    lazyListState.animateScrollBy(delta)
-                } else {
-                    lazyListState.animateScrollToItem(
-                        index = targetIndex,
-                        scrollOffset = -64
-                    )
                 }
+            } else {
+                lazyListState.animateScrollToItem(
+                    index = targetIndex,
+                    scrollOffset = -desiredTopOffset
+                )
             }
         }
-        viewModel.consumeScrollToDashaEvent()
     }
 
     val widthDp = LocalConfiguration.current.screenWidthDp
@@ -756,7 +768,9 @@ private fun Mode1BirthChartLazyList(
             contentType = { "dasha_row" }
         ) { row ->
             val dashaMotionTier = LocalMotionTier.current
-            val animMod = when (dashaMotionTier) {
+            val animMod = if (dashaState.isBulkJumpFrame) {
+                Modifier
+            } else when (dashaMotionTier) {
                 MotionTier.FULL -> Modifier.animateItem(
                     fadeInSpec = tween(145),
                     fadeOutSpec = tween(95),

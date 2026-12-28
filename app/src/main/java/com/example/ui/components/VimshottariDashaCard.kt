@@ -569,11 +569,11 @@ fun DashaFlatRowItem(
     // 1-shot gold luminescence beacon (never loops) when focused via Jump-to-Current or DD/MM/YYYY Go
     val beaconPulse = if (motionTier != MotionTier.OFF) {
         val pulse = remember(row.id) { Animatable(0f) }
-        LaunchedEffect(isTargetFocus, row.focusPulseNonce) {
-            if (isTargetFocus) {
+        LaunchedEffect(row.focusPulseNonce) {
+            if (isTargetFocus && row.focusPulseNonce > 0) {
                 pulse.snapTo(0f)
-                pulse.animateTo(1f, animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing))
-                pulse.animateTo(0f, animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing))
+                pulse.animateTo(1f, animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing))
+                pulse.animateTo(0f, animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing))
             } else {
                 pulse.snapTo(0f)
             }
@@ -610,11 +610,17 @@ fun DashaFlatRowItem(
                 if (p > 0.005f) {
                     val inset = 1.dp.toPx()
                     drawRoundRect(
-                        color = colors.accentGold.copy(alpha = 0.55f * p),
+                        color = colors.accentGold.copy(alpha = 0.14f * p),
+                        topLeft = Offset.Zero,
+                        size = size,
+                        cornerRadius = CornerRadius(12.dp.toPx(), 12.dp.toPx())
+                    )
+                    drawRoundRect(
+                        color = colors.accentGold.copy(alpha = 0.72f * p),
                         topLeft = Offset(inset, inset),
                         size = Size(size.width - inset * 2f, size.height - inset * 2f),
                         cornerRadius = CornerRadius(11.dp.toPx(), 11.dp.toPx()),
-                        style = Stroke(width = 1.8.dp.toPx())
+                        style = Stroke(width = 2.dp.toPx())
                     )
                 }
             }

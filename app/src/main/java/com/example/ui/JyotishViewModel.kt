@@ -54,10 +54,12 @@ import com.example.export.ExportPayload
 import com.example.export.GeneratedExportFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -173,6 +175,13 @@ data class FlatDashaRow(
 }
 
 @Immutable
+data class DashaScrollCommand(
+    val targetNodeId: String,
+    val totalFlatRowCount: Int,
+    val nonce: Int
+)
+
+@Immutable
 data class DashaUiState(
     val dashaTree: VimshottariTree,
     val expandedDashaIds: ImmutableSet<String> = emptyImmutableSet(),
@@ -185,8 +194,8 @@ data class DashaUiState(
     val dashaLookupError: String? = null,
     val dashaLookupSummary: ActiveDashaPath? = null,
     val currentActivePath: ActiveDashaPath? = null,
-    val scrollToDashaIdEvent: String? = null,
-    val focusPulseNonce: Int = 0
+    val focusPulseNonce: Int = 0,
+    val isBulkJumpFrame: Boolean = false
 )
 
 @Immutable
@@ -335,6 +344,9 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
 
     private val _dashaState: MutableStateFlow<DashaUiState>
     val dashaState: StateFlow<DashaUiState>
+
+    private val _dashaScrollCommands = Channel<DashaScrollCommand>(Channel.CONFLATED)
+    val dashaScrollCommands = _dashaScrollCommands.receiveAsFlow()
 
     private val _timeMachineState = MutableStateFlow(TimeMachineUiState())
     val timeMachineState: StateFlow<TimeMachineUiState> = _timeMachineState.asStateFlow()
@@ -958,7 +970,8 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                 it.copy(
                     expandedDashaIds = nextExpanded,
                     dashaChildrenMap = nextChildrenMap,
-                    flatVisibleRows = flatRows
+                    flatVisibleRows = flatRows,
+                    isBulkJumpFrame = false
                 )
             }
         }
@@ -1052,16 +1065,13 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                     targetLookupMillis = null,
                     targetLookupDateLabel = null,
                     highlightedDashaId = null,
-                    flatVisibleRows = flat
+                    flatVisibleRows = flat,
+                    isBulkJumpFrame = false
                 )
             }
             syncDashaSpotlightAsync()
         }
         resetTransitsToToday()
-    }
-
-    fun consumeScrollToDashaEvent() {
-        _dashaState.update { it.copy(scrollToDashaIdEvent = null) }
     }
 
     private fun expandAndFocusDashaTimestampAsync(
@@ -1148,9 +1158,16 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                     dashaLookupSummary = if (isCustomLookup) computed.path else null,
                     dashaLookupError = null,
                     focusPulseNonce = nextNonce,
-                    scrollToDashaIdEvent = "${computed.path.antaram.id}:$nextNonce"
+                    isBulkJumpFrame = true
                 )
             }
+            _dashaScrollCommands.trySend(
+                DashaScrollCommand(
+                    targetNodeId = computed.path.antaram.id,
+                    totalFlatRowCount = computed.flatRows.size,
+                    nonce = nextNonce
+                )
+            )
 
             if (isCustomLookup && formattedDateLabel != null) {
                 refreshTransits(targetEpochMillis = targetMillis, syncedDateLabel = formattedDateLabel)
@@ -1170,7 +1187,7 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                 lookupResetToken = if (clearInputField) it.lookupResetToken + 1 else it.lookupResetToken,
                 dashaLookupSummary = null,
                 dashaLookupError = null,
-                scrollToDashaIdEvent = null
+                isBulkJumpFrame = false
             )
         }
     }
