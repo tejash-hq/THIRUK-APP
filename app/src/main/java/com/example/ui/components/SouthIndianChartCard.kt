@@ -1,12 +1,14 @@
 package com.example.ui.components
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,6 +52,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -63,9 +66,13 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.lerp as lerpOffset
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
@@ -133,6 +140,7 @@ fun SouthIndianChartCard(
 ) {
     val colors = LocalJyotishColors.current
     val density = LocalDensity.current
+    val motionTier = LocalMotionTier.current
     var showVargaMenu by remember { mutableStateOf(false) }
 
     // Cached draw primitives (zero allocations per frame)
@@ -637,6 +645,75 @@ fun SouthIndianChartCard(
                         }
                     }
                 }
+
+                // Optical Drishti Sightline Sweep (MotionTier.FULL only; clipped outside 2x2 center courtyard)
+                if (motionTier == MotionTier.FULL &&
+                    activeDrishti != null &&
+                    drishtiSourceRasi != null &&
+                    drishtiTargetRasis.isNotEmpty()
+                ) {
+                    val rasiCoords = remember {
+                        Array(12) { Pair(0, 0) }.also { table ->
+                            for (r in 0..3) {
+                                for (c in 0..3) {
+                                    val idx = AstroConstants.SOUTH_INDIAN_GRID[r][c]
+                                    if (idx in 0..11) table[idx] = Pair(r, c)
+                                }
+                            }
+                        }
+                    }
+                    val beamDash = remember(density) {
+                        with(density) { PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()), 0f) }
+                    }
+                    val beamProgress = remember(activeDrishti, drishtiSourceRasi) { Animatable(0f) }
+                    LaunchedEffect(activeDrishti, drishtiSourceRasi) {
+                        beamProgress.snapTo(0f)
+                        beamProgress.animateTo(
+                            targetValue = 1f,
+                            animationSpec = tween(durationMillis = 210, easing = FastOutSlowInEasing)
+                        )
+                    }
+                    val beamColor = activeDrishti.badgeColor.copy(alpha = 0.30f)
+                    val dotColor = activeDrishti.badgeColor.copy(alpha = 0.55f)
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val p = beamProgress.value
+                        if (p <= 0.005f) return@Canvas
+                        val cellW = size.width / 4f
+                        val cellH = size.height / 4f
+                        val (srcRow, srcCol) = rasiCoords[drishtiSourceRasi]
+                        val start = Offset((srcCol + 0.5f) * cellW, (srcRow + 0.5f) * cellH)
+                        val strokePx = 1.1.dp.toPx()
+                        val dotRadiusPx = 3.dp.toPx() * (0.4f + 0.6f * p)
+                        clipRect(
+                            left = cellW,
+                            top = cellH,
+                            right = cellW * 3f,
+                            bottom = cellH * 3f,
+                            clipOp = ClipOp.Difference
+                        ) {
+                            drishtiTargetRasis.forEach { targetRasi ->
+                                if (targetRasi in 0..11) {
+                                    val (tgtRow, tgtCol) = rasiCoords[targetRasi]
+                                    val target = Offset((tgtCol + 0.5f) * cellW, (tgtRow + 0.5f) * cellH)
+                                    val end = lerpOffset(start, target, p)
+                                    drawLine(
+                                        color = beamColor,
+                                        start = start,
+                                        end = end,
+                                        strokeWidth = strokePx,
+                                        cap = StrokeCap.Round,
+                                        pathEffect = beamDash
+                                    )
+                                    drawCircle(
+                                        color = dotColor,
+                                        radius = dotRadiusPx,
+                                        center = end
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
             }
         }
@@ -957,12 +1034,35 @@ private fun RasiCell(
                 }
             }
 
-            if (transitBodies.isNotEmpty()) {
+            val hasTransits = transitBodies.isNotEmpty()
+            var lastTransitBodies by remember { mutableStateOf(transitBodies) }
+            if (hasTransits) {
+                lastTransitBodies = transitBodies
+            }
+            val targetPresence = if (hasTransits) 1f else 0f
+            val overlayPresence = if (motionTier == MotionTier.OFF) {
+                null
+            } else {
+                animateFloatAsState(
+                    targetValue = targetPresence,
+                    animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+                    label = "transitOverlayPop"
+                )
+            }
+            val currentPresence = overlayPresence?.value ?: targetPresence
+            if ((hasTransits || currentPresence > 0.01f) && lastTransitBodies.isNotEmpty()) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(1.dp)
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
+                    modifier = Modifier.graphicsLayer {
+                        val p = overlayPresence?.value ?: targetPresence
+                        alpha = p
+                        val s = 0.85f + 0.15f * p
+                        scaleX = s
+                        scaleY = s
+                    }
                 ) {
-                    transitBodies.items.forEach { tPos ->
+                    lastTransitBodies.items.forEach { tPos ->
                         key(tPos.graha) {
                             val tCol = if (isDimmed) tPos.graha.badgeColor.copy(alpha = dimFactor) else tPos.graha.badgeColor
                             val tStrokeCol = tPos.graha.badgeColor.copy(alpha = 0.85f * dimFactor)

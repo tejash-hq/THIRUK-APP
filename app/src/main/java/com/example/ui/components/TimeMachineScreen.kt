@@ -115,6 +115,7 @@ fun TimeMachineSandboxCard(
 ) {
     val colors = LocalJyotishColors.current
     val density = LocalDensity.current
+    val astroTick = rememberAstroTick()
     val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
 
     val drawCache = remember(density) {
@@ -340,7 +341,10 @@ fun TimeMachineSandboxCard(
                                     drawCache = drawCache,
                                     lang = lang,
                                     onCellClick = {
-                                        state.selectedPoolGraha?.let { g -> onPlaceGrahaInRasi(g, rasiIdx) }
+                                        state.selectedPoolGraha?.let { g ->
+                                            astroTick()
+                                            onPlaceGrahaInRasi(g, rasiIdx)
+                                        }
                                     },
                                     onRemoveGraha = onRemoveGraha,
                                     onSelectForMove = onSelectPoolGraha,
@@ -360,7 +364,10 @@ fun TimeMachineSandboxCard(
                                 drawCache = drawCache,
                                 lang = lang,
                                 onCellClick = {
-                                    state.selectedPoolGraha?.let { g -> onPlaceGrahaInRasi(g, 10) }
+                                    state.selectedPoolGraha?.let { g ->
+                                        astroTick()
+                                        onPlaceGrahaInRasi(g, 10)
+                                    }
                                 },
                                 onRemoveGraha = onRemoveGraha,
                                 onSelectForMove = onSelectPoolGraha,
@@ -374,7 +381,10 @@ fun TimeMachineSandboxCard(
                                 drawCache = drawCache,
                                 lang = lang,
                                 onCellClick = {
-                                    state.selectedPoolGraha?.let { g -> onPlaceGrahaInRasi(g, 9) }
+                                    state.selectedPoolGraha?.let { g ->
+                                        astroTick()
+                                        onPlaceGrahaInRasi(g, 9)
+                                    }
                                 },
                                 onRemoveGraha = onRemoveGraha,
                                 onSelectForMove = onSelectPoolGraha,
@@ -468,7 +478,10 @@ fun TimeMachineSandboxCard(
                                 drawCache = drawCache,
                                 lang = lang,
                                 onCellClick = {
-                                    state.selectedPoolGraha?.let { g -> onPlaceGrahaInRasi(g, 3) }
+                                    state.selectedPoolGraha?.let { g ->
+                                        astroTick()
+                                        onPlaceGrahaInRasi(g, 3)
+                                    }
                                 },
                                 onRemoveGraha = onRemoveGraha,
                                 onSelectForMove = onSelectPoolGraha,
@@ -482,7 +495,10 @@ fun TimeMachineSandboxCard(
                                 drawCache = drawCache,
                                 lang = lang,
                                 onCellClick = {
-                                    state.selectedPoolGraha?.let { g -> onPlaceGrahaInRasi(g, 4) }
+                                    state.selectedPoolGraha?.let { g ->
+                                        astroTick()
+                                        onPlaceGrahaInRasi(g, 4)
+                                    }
                                 },
                                 onRemoveGraha = onRemoveGraha,
                                 onSelectForMove = onSelectPoolGraha,
@@ -503,7 +519,10 @@ fun TimeMachineSandboxCard(
                                     drawCache = drawCache,
                                     lang = lang,
                                     onCellClick = {
-                                        state.selectedPoolGraha?.let { g -> onPlaceGrahaInRasi(g, rasiIdx) }
+                                        state.selectedPoolGraha?.let { g ->
+                                            astroTick()
+                                            onPlaceGrahaInRasi(g, rasiIdx)
+                                        }
                                     },
                                     onRemoveGraha = onRemoveGraha,
                                     onSelectForMove = onSelectPoolGraha,

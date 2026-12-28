@@ -3,6 +3,9 @@ package com.example.ui.components
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -72,7 +76,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
@@ -971,37 +977,32 @@ fun CalculationAndThemeBottomSheet(
                         style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
                         color = colors.textSecondary
                     )
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = colors.elevated,
+                    val astroTick = rememberAstroTick()
+                    SegmentedPillRow(
+                        selectedIndex = if (lang == AppLanguage.EN) 0 else 1,
+                        optionCount = 2,
                         modifier = Modifier
-                            .fillMaxWidth()
                             .testTag("language_toggle_button")
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable(onClick = onToggleLanguage)
+                            .clickable {
+                                astroTick()
+                                onToggleLanguage()
+                            }
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            SegmentedPillOption(
-                                label = "English",
-                                selected = lang == AppLanguage.EN,
-                                testTag = "language_option_en",
-                                modifier = Modifier.weight(1f),
-                                onClick = { if (lang != AppLanguage.EN) onToggleLanguage() }
-                            )
-                            SegmentedPillOption(
-                                label = "தமிழ்",
-                                selected = lang == AppLanguage.TA,
-                                testTag = "language_option_ta",
-                                modifier = Modifier.weight(1f),
-                                onClick = { if (lang != AppLanguage.TA) onToggleLanguage() }
-                            )
-                        }
+                        SegmentedPillOption(
+                            label = "English",
+                            selected = lang == AppLanguage.EN,
+                            testTag = "language_option_en",
+                            modifier = Modifier.weight(1f),
+                            onClick = { if (lang != AppLanguage.EN) onToggleLanguage() }
+                        )
+                        SegmentedPillOption(
+                            label = "தமிழ்",
+                            selected = lang == AppLanguage.TA,
+                            testTag = "language_option_ta",
+                            modifier = Modifier.weight(1f),
+                            onClick = { if (lang != AppLanguage.TA) onToggleLanguage() }
+                        )
                     }
                 }
 
@@ -1014,7 +1015,10 @@ fun CalculationAndThemeBottomSheet(
                         style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
                         color = colors.textSecondary
                     )
-                    SegmentedPillRow {
+                    SegmentedPillRow(
+                        selectedIndex = if (isDarkTheme) 0 else 1,
+                        optionCount = 2
+                    ) {
                         SegmentedPillOption(
                             label = t(lang, "Dark", "இருள்"),
                             selected = isDarkTheme,
@@ -1045,7 +1049,10 @@ fun CalculationAndThemeBottomSheet(
                     style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
                     color = colors.textSecondary
                 )
-                SegmentedPillRow {
+                SegmentedPillRow(
+                    selectedIndex = AyanamsaType.entries.indexOf(ayanamsa).coerceAtLeast(0),
+                    optionCount = AyanamsaType.entries.size
+                ) {
                     AyanamsaType.entries.forEach { ayan ->
                         val isSelected = ayan == ayanamsa
                         val shortLabel = when (ayan) {
@@ -1076,7 +1083,10 @@ fun CalculationAndThemeBottomSheet(
                     style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
                     color = colors.textSecondary
                 )
-                SegmentedPillRow {
+                SegmentedPillRow(
+                    selectedIndex = DashaYearType.entries.indexOf(dashaYearType).coerceAtLeast(0),
+                    optionCount = DashaYearType.entries.size
+                ) {
                     DashaYearType.entries.forEach { dyt ->
                         val isSelected = dyt == dashaYearType
                         val shortLabel = when (dyt) {
@@ -1106,7 +1116,10 @@ fun CalculationAndThemeBottomSheet(
                     style = MaterialTheme.typography.labelSmall.copy(letterSpacing = capsSpacing),
                     color = colors.textSecondary
                 )
-                SegmentedPillRow {
+                SegmentedPillRow(
+                    selectedIndex = NodeType.entries.indexOf(nodeType).coerceAtLeast(0),
+                    optionCount = NodeType.entries.size
+                ) {
                     NodeType.entries.forEach { nt ->
                         val isSelected = nt == nodeType
                         SegmentedPillOption(
@@ -1210,22 +1223,67 @@ fun CalculationAndThemeBottomSheet(
 
 @Composable
 private fun SegmentedPillRow(
+    selectedIndex: Int,
+    optionCount: Int,
+    modifier: Modifier = Modifier,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit
 ) {
     val colors = LocalJyotishColors.current
+    val tier = LocalMotionTier.current
+    val density = LocalDensity.current
+    val gap = 4.dp
+    val clampedTarget = selectedIndex.coerceIn(0, (optionCount - 1).coerceAtLeast(0)).toFloat()
+    val animatedIndex = if (tier == MotionTier.OFF) {
+        null
+    } else {
+        animateFloatAsState(
+            targetValue = clampedTarget,
+            animationSpec = tween(
+                durationMillis = if (tier == MotionTier.FULL) 165 else 110,
+                easing = FastOutSlowInEasing
+            ),
+            label = "segmentedPillThumb"
+        )
+    }
+
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = colors.elevated,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content
-        )
+                .padding(4.dp)
+        ) {
+            val gapPx = with(density) { gap.toPx() }
+            val safeCount = optionCount.coerceAtLeast(1)
+            val totalGapPx = gapPx * (safeCount - 1)
+            val slotWidthPx = ((constraints.maxWidth.toFloat() - totalGapPx) / safeCount).coerceAtLeast(0f)
+            val slotWidthDp = with(density) { slotWidthPx.toDp() }
+
+            Box(
+                modifier = Modifier
+                    .width(slotWidthDp)
+                    .height(36.dp)
+                    .graphicsLayer {
+                        translationX = (animatedIndex?.value ?: clampedTarget) * (slotWidthPx + gapPx)
+                    }
+                    .background(colors.card, RoundedCornerShape(9.dp))
+                    .border(
+                        width = 1.2.dp,
+                        color = colors.accentGold.copy(alpha = 0.75f),
+                        shape = RoundedCornerShape(9.dp)
+                    )
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalAlignment = Alignment.CenterVertically,
+                content = content
+            )
+        }
     }
 }
 
@@ -1238,15 +1296,18 @@ private fun SegmentedPillOption(
     onClick: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
+    val astroTick = rememberAstroTick()
     Surface(
         shape = RoundedCornerShape(9.dp),
-        color = if (selected) colors.card else Color.Transparent,
-        border = if (selected) BorderStroke(1.2.dp, colors.accentGold.copy(alpha = 0.75f)) else null,
+        color = Color.Transparent,
         modifier = modifier
             .height(36.dp)
             .testTag(testTag)
             .clip(RoundedCornerShape(9.dp))
-            .clickable(onClick = onClick)
+            .clickable {
+                astroTick()
+                onClick()
+            }
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 6.dp),

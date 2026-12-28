@@ -5,6 +5,8 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.PowerManager
+import android.view.HapticFeedbackConstants
+import android.view.View
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -30,6 +32,7 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -134,7 +137,25 @@ fun Modifier.tactilePressScale(
 }
 
 /**
- * Combines draw-phase tactile press compression with standard Material ripple clickable handling.
+ * Lightweight zero-permission watch-crown micro-haptic tick.
+ * Disabled automatically in MotionTier.OFF (Robolectric / reduced-motion).
+ */
+fun View.performAstroTick(tier: MotionTier) {
+    if (tier == MotionTier.OFF) return
+    runCatching { performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
+}
+
+@Composable
+fun rememberAstroTick(): () -> Unit {
+    val view = LocalView.current
+    val tier = LocalMotionTier.current
+    return remember(view, tier) {
+        { view.performAstroTick(tier) }
+    }
+}
+
+/**
+ * Combines draw-phase tactile press compression, watch-crown tick haptic, and Material ripple clickable handling.
  */
 fun Modifier.tactileClickable(
     enabled: Boolean = true,
@@ -142,13 +163,18 @@ fun Modifier.tactileClickable(
     onClick: () -> Unit
 ): Modifier = composed {
     val interactionSource = remember { MutableInteractionSource() }
+    val view = LocalView.current
+    val tier = LocalMotionTier.current
     this
         .tactilePressScale(interactionSource = interactionSource, pressedScale = pressedScale)
         .clickable(
             interactionSource = interactionSource,
             indication = LocalIndication.current,
             enabled = enabled,
-            onClick = onClick
+            onClick = {
+                view.performAstroTick(tier)
+                onClick()
+            }
         )
 }
 

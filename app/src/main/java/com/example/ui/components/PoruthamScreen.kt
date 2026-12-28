@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
@@ -68,6 +69,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -78,9 +80,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -2109,11 +2113,31 @@ private fun ParallelTrackBar(
     lang: AppLanguage
 ) {
     val colors = LocalJyotishColors.current
+    val motionTier = LocalMotionTier.current
+    val wipeMod = if (motionTier == MotionTier.FULL) {
+        val wipeKey = segments.items.firstOrNull()?.id
+        val wipeProgress = remember(wipeKey) { Animatable(0f) }
+        LaunchedEffect(wipeKey) {
+            wipeProgress.snapTo(0f)
+            wipeProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 230, easing = FastOutSlowInEasing)
+            )
+        }
+        Modifier.drawWithContent {
+            clipRect(right = size.width * wipeProgress.value) {
+                this@drawWithContent.drawContent()
+            }
+        }
+    } else {
+        Modifier
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 26.dp)
-            .clip(RoundedCornerShape(7.dp)),
+            .clip(RoundedCornerShape(7.dp))
+            .then(wipeMod),
         horizontalArrangement = Arrangement.spacedBy(1.dp)
     ) {
         segments.items.forEach { seg ->

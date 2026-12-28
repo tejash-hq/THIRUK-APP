@@ -684,9 +684,20 @@ fun PanchangamLiveHoraBannerCard(
                         }
 
                         if (isLiveNow) {
+                            val targetHoraProgress = snapshot.activeHoraProgress.coerceIn(0f, 1f)
+                            val displayedHoraProgress = if (motionTier == MotionTier.FULL) {
+                                val anim by animateFloatAsState(
+                                    targetValue = targetHoraProgress,
+                                    animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                                    label = "horaProgressSweep"
+                                )
+                                anim
+                            } else {
+                                targetHoraProgress
+                            }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 LinearProgressIndicator(
-                                    progress = { snapshot.activeHoraProgress.coerceIn(0f, 1f) },
+                                    progress = { displayedHoraProgress },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(6.dp)

@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -56,7 +57,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -549,9 +555,29 @@ fun DashaFlatRowItem(
     onToggleNode: (DashaNode) -> Unit
 ) {
     val colors = LocalJyotishColors.current
+    val motionTier = LocalMotionTier.current
+    val astroTick = rememberAstroTick()
     val planetColor = row.lord.badgeColor
     val indentDp = ((row.level - 1) * 16).dp
-    val isHighlighted = row.isLookupMatch || row.isFocusHighlight || row.isActiveNow
+    val isTargetFocus = row.isLookupMatch || row.isFocusHighlight
+    val isHighlighted = isTargetFocus || row.isActiveNow
+
+    // 1-shot gold luminescence beacon (never loops) when focused via Jump-to-Current or DD/MM/YYYY Go
+    val beaconPulse = if (motionTier != MotionTier.OFF) {
+        val pulse = remember(row.id) { Animatable(0f) }
+        LaunchedEffect(isTargetFocus) {
+            if (isTargetFocus) {
+                pulse.snapTo(0f)
+                pulse.animateTo(1f, animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing))
+                pulse.animateTo(0f, animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing))
+            } else {
+                pulse.snapTo(0f)
+            }
+        }
+        pulse
+    } else {
+        null
+    }
 
     val containerColor = when {
         row.isLookupMatch -> colors.accentGold.copy(alpha = if (colors.isDark) 0.16f else 0.11f)
@@ -574,7 +600,24 @@ fun DashaFlatRowItem(
             .fillMaxWidth()
             .padding(start = indentDp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = row.canExpand) { onToggleNode(row.node) }
+            .drawWithContent {
+                drawContent()
+                val p = beaconPulse?.value ?: 0f
+                if (p > 0.005f) {
+                    val inset = 1.dp.toPx()
+                    drawRoundRect(
+                        color = colors.accentGold.copy(alpha = 0.55f * p),
+                        topLeft = Offset(inset, inset),
+                        size = Size(size.width - inset * 2f, size.height - inset * 2f),
+                        cornerRadius = CornerRadius(11.dp.toPx(), 11.dp.toPx()),
+                        style = Stroke(width = 1.8.dp.toPx())
+                    )
+                }
+            }
+            .clickable(enabled = row.canExpand) {
+                astroTick()
+                onToggleNode(row.node)
+            }
             .testTag("dasha_row_${row.id}")
     ) {
         Row(
@@ -713,8 +756,19 @@ fun DashaFlatRowItem(
                 )
 
                 if (row.isActiveNow) {
+                    val targetProgress = row.progressFraction.coerceIn(0f, 1f)
+                    val displayedProgress = if (motionTier == MotionTier.FULL) {
+                        val anim by animateFloatAsState(
+                            targetValue = targetProgress,
+                            animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                            label = "dashaProgressSweep"
+                        )
+                        anim
+                    } else {
+                        targetProgress
+                    }
                     LinearProgressIndicator(
-                        progress = { row.progressFraction },
+                        progress = { displayedProgress },
                         color = colors.accentGold,
                         trackColor = colors.border,
                         modifier = Modifier
