@@ -105,6 +105,7 @@ fun PanchangamDateAndCityCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -446,6 +447,7 @@ fun PanchangamLiveHoraBannerCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -523,7 +525,7 @@ fun PanchangamLiveHoraBannerCard(
             // Highlighted Running Hora Banner (or Day's 1st Hora when viewing non-today date)
             if (activeSlot != null) {
                 val (_, _, planetDotColor) = grahaPillPalette(activeSlot.lord, colors.isDark)
-                val natureCol = Color(activeSlot.natureColorHex)
+                val natureCol = activeSlot.natureColor
                 val isLiveNow = activeIdx != null
 
                 Surface(
@@ -698,7 +700,7 @@ private fun HoraScheduleRow(
 ) {
     val colors = LocalJyotishColors.current
     val (_, _, planetDotColor) = grahaPillPalette(slot.lord, colors.isDark)
-    val natureCol = Color(slot.natureColorHex)
+    val natureCol = slot.natureColor
 
     Row(
         modifier = Modifier
@@ -784,6 +786,7 @@ fun PanchangamFiveLimbsCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -824,7 +827,7 @@ fun PanchangamFiveLimbsCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     snapshot.vratamTags.forEach { tag ->
-                        val col = Color(tag.colorHex)
+                        val col = tag.tagColor
                         Surface(
                             shape = RoundedCornerShape(999.dp),
                             color = col.copy(alpha = 0.14f),
@@ -997,6 +1000,7 @@ fun PanchangamDailyTimingsCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -1359,6 +1363,7 @@ fun PanchangamChandrashtamaCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = BorderStroke(
             width = if (hasPersonalAlert) 1.4.dp else 1.dp,
             color = if (hasPersonalAlert) roseAlert else colors.border

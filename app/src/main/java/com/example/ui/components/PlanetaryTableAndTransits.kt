@@ -92,6 +92,7 @@ fun PlanetaryPositionsTableCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -175,7 +176,7 @@ fun PlanetaryPositionsTableCard(
                         key(pos.graha) {
                             val isDrishtiActive = selectedVarga == VargaType.D1 && activeDrishtiGraha == pos.graha
                             val rowBg = when {
-                                isDrishtiActive -> Color(pos.graha.badgeColorHex).copy(alpha = 0.14f)
+                                isDrishtiActive -> pos.graha.badgeColor.copy(alpha = 0.14f)
                                 idx % 2 == 1 -> colors.elevated.copy(alpha = 0.35f)
                                 else -> Color.Transparent
                             }
@@ -200,7 +201,7 @@ fun PlanetaryPositionsTableCard(
                                         modifier = Modifier
                                             .size(7.dp)
                                             .clip(CircleShape)
-                                            .background(Color(pos.graha.badgeColorHex))
+                                            .background(pos.graha.badgeColor)
                                     )
                                     Text(
                                         text = pos.graha.displayName(lang) +
@@ -283,7 +284,7 @@ fun PlanetaryPositionsTableCard(
                                             color = colors.textSecondary
                                         )
                                     } else {
-                                        val semanticDotColor = Color(pos.dignity.colorHex)
+                                        val semanticDotColor = pos.dignity.statusColor
                                         Row(
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(6.dp))
@@ -477,6 +478,7 @@ fun MajorTransitsStrip(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -718,7 +720,7 @@ private fun TransitPlanetCard(
                         modifier = Modifier
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(Color(data.graha.badgeColorHex))
+                            .background(data.graha.badgeColor)
                     )
                     AutoFitSingleLineText(
                         text = data.graha.displayName(lang),
@@ -767,7 +769,7 @@ private fun TransitPlanetCard(
             )
 
             if (data.graha == Graha.SATURN && data.saniTag != null) {
-                val tagCol = Color(data.saniTag.colorHex)
+                val tagCol = data.saniTag.tagColor
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
@@ -802,7 +804,7 @@ private fun TransitPlanetCard(
                                 .padding(top = 4.dp)
                                 .size(6.dp)
                                 .clip(CircleShape)
-                                .background(Color(Graha.KETU.badgeColorHex))
+                                .background(Graha.KETU.badgeColor)
                         )
                         Text(
                             text = "$ketuPrefix: ${ketuRasi.name(lang)} ${card.ketuDegText}",

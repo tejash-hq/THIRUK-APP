@@ -53,7 +53,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -179,6 +178,7 @@ fun SouthIndianChartCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -422,12 +422,11 @@ fun SouthIndianChartCard(
                                     text = state.selectedVarga.title(lang),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = colors.accentGold,
+                                    color = if (hasTopFloatingPill) Color.Transparent else colors.accentGold,
                                     textAlign = TextAlign.Center,
                                     maxFontSize = 14.sp,
                                     minFontSize = 8.5.sp,
-                                    lang = lang,
-                                    modifier = Modifier.alpha(if (hasTopFloatingPill) 0f else 1f)
+                                    lang = lang
                                 )
                                 Text(
                                     text = state.courtyardDateTimeText,
@@ -492,7 +491,7 @@ fun SouthIndianChartCard(
                                                 modifier = Modifier
                                                     .size(5.dp)
                                                     .clip(CircleShape)
-                                                    .background(Color(g.badgeColorHex))
+                                                    .background(g.badgeColor)
                                             )
                                             LiveFitText(
                                                 text = "${g.displayName(lang)} ${t(lang, "Drishti", "பார்வை")}",
@@ -652,25 +651,30 @@ private fun RasiCell(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalJyotishColors.current
-    val drishtiColor = activeDrishti?.let { Color(it.badgeColorHex) } ?: colors.accentGold
+    val drishtiColor = activeDrishti?.badgeColor ?: colors.accentGold
     val isDimmed = activeDrishti != null && !isDrishtiSource && !isDrishtiTarget
+    val dimFactor = if (isDimmed) 0.7f else 1f
 
     val isMdOwned = activeSpotlight != null && rasiIndex in activeSpotlight.mdOwnedRasis.set
     val isBdOwned = activeSpotlight != null && rasiIndex in activeSpotlight.bdOwnedRasis.set
 
-    val cellHairline = if (colors.isDark) Color(0xFF263248) else colors.border
+    val rawHairline = if (colors.isDark) Color(0xFF263248) else colors.border
+    val cellHairline = if (isDimmed) rawHairline.copy(alpha = rawHairline.alpha * dimFactor) else rawHairline
+    val lagnaStrokeCol = if (isDimmed) colors.lagnaStroke.copy(alpha = colors.lagnaStroke.alpha * dimFactor) else colors.lagnaStroke
     val cellBg = when {
         isDrishtiSource -> drishtiColor.copy(alpha = if (colors.isDark) 0.18f else 0.12f)
         isDrishtiTarget -> drishtiColor.copy(alpha = if (colors.isDark) 0.12f else 0.08f)
-        isMdOwned -> colors.accentGold.copy(alpha = if (colors.isDark) 0.11f else 0.06f)
-        isBdOwned -> colors.textPrimary.copy(alpha = if (colors.isDark) 0.07f else 0.04f)
-        else -> if (colors.isDark) Color(0xFF070A12) else colors.card
+        isMdOwned -> colors.accentGold.copy(alpha = (if (colors.isDark) 0.11f else 0.06f) * dimFactor)
+        isBdOwned -> colors.textPrimary.copy(alpha = (if (colors.isDark) 0.07f else 0.04f) * dimFactor)
+        else -> {
+            val baseBg = if (colors.isDark) Color(0xFF070A12) else colors.card
+            if (isDimmed) baseBg.copy(alpha = dimFactor) else baseBg
+        }
     }
 
     BoxWithConstraints(
         modifier = modifier
             .background(cellBg)
-            .alpha(if (isDimmed) 0.7f else 1f)
             .drawBehind {
                 drawRect(
                     color = cellHairline,
@@ -679,8 +683,8 @@ private fun RasiCell(
                 if (isLagna) {
                     val d1 = size.minDimension * 0.22f
                     val d2 = size.minDimension * 0.34f
-                    drawLine(colors.lagnaStroke, Offset(0f, d1), Offset(d1, 0f), strokeWidth = drawCache.lagnaStrokeWidthPx)
-                    drawLine(colors.lagnaStroke, Offset(0f, d2), Offset(d2, 0f), strokeWidth = drawCache.lagnaStrokeWidthPx)
+                    drawLine(lagnaStrokeCol, Offset(0f, d1), Offset(d1, 0f), strokeWidth = drawCache.lagnaStrokeWidthPx)
+                    drawLine(lagnaStrokeCol, Offset(0f, d2), Offset(d2, 0f), strokeWidth = drawCache.lagnaStrokeWidthPx)
                 }
             }
             .drawWithContent {
@@ -723,7 +727,7 @@ private fun RasiCell(
                     fontWeight = FontWeight.Bold,
                     fontFeatureSettings = "tnum"
                 ),
-                color = colors.textSecondary.copy(alpha = 0.78f),
+                color = colors.textSecondary.copy(alpha = 0.78f * dimFactor),
                 maxLines = 1,
                 softWrap = false
             )
@@ -732,7 +736,7 @@ private fun RasiCell(
                     modifier = Modifier
                         .size(6.dp)
                         .clip(CircleShape)
-                        .background(colors.accentGold)
+                        .background(if (isDimmed) colors.accentGold.copy(alpha = dimFactor) else colors.accentGold)
                 )
             }
             if (isBdOwned) {
@@ -740,7 +744,7 @@ private fun RasiCell(
                     modifier = Modifier
                         .size(6.dp)
                         .clip(CircleShape)
-                        .background(colors.textSecondary)
+                        .background(if (isDimmed) colors.textSecondary.copy(alpha = dimFactor) else colors.textSecondary)
                 )
             }
         }
@@ -754,7 +758,7 @@ private fun RasiCell(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = if (lang == AppLanguage.EN) 0.45.sp else 0.sp
             ),
-            color = colors.textSecondary.copy(alpha = 0.85f),
+            color = colors.textSecondary.copy(alpha = 0.85f * dimFactor),
             maxLines = 1,
             softWrap = false,
             modifier = Modifier.align(Alignment.TopEnd)
@@ -827,15 +831,15 @@ private fun RasiCell(
                                 null
                             }
                             val isSpotlightParticipant = spotTag != null
-                            val pillAlpha = if (activeSpotlight != null && !isSpotlightParticipant) 0.35f else 1f
+                            val pillAlpha = (if (activeSpotlight != null && !isSpotlightParticipant) 0.35f else 1f) * dimFactor
                             val spotGlowColor = when {
                                 activeSpotlight?.mdLord == pos.graha -> colors.accentGold
                                 activeSpotlight?.bdLord == pos.graha -> colors.textPrimary.copy(alpha = 0.85f)
                                 else -> Color(0xFF10B981)
                             }
                             val pillShape = RoundedCornerShape(6.dp)
-                            val baseJewel = Color(pos.graha.badgeColorHex)
-                            val pillBg = if (colors.isDark) {
+                            val baseJewel = pos.graha.badgeColor
+                            val rawPillBg = if (colors.isDark) {
                                 val blendRatio = when {
                                     isSelectedDrishti -> 0.34f
                                     isSpotlightParticipant -> 0.24f
@@ -849,17 +853,20 @@ private fun RasiCell(
                                     else -> pal.container
                                 }
                             }
-                            val pillBorderColor = when {
+                            val rawPillBorderColor = when {
                                 isSpotlightParticipant -> spotGlowColor.copy(alpha = 0.85f)
                                 isSelectedDrishti -> pal.border
                                 else -> pal.border.copy(alpha = if (colors.isDark) 0.72f else 0.65f)
                             }
+                            val pillBg = if (pillAlpha < 1f) rawPillBg.copy(alpha = rawPillBg.alpha * pillAlpha) else rawPillBg
+                            val pillBorderColor = if (pillAlpha < 1f) rawPillBorderColor.copy(alpha = rawPillBorderColor.alpha * pillAlpha) else rawPillBorderColor
+                            val pillTextColor = if (pillAlpha < 1f) pal.content.copy(alpha = pal.content.alpha * pillAlpha) else pal.content
+                            val spotTagColor = if (pillAlpha < 1f) spotGlowColor.copy(alpha = spotGlowColor.alpha * pillAlpha) else spotGlowColor
 
                             val label = pos.graha.shortLabel(lang) +
                                 if (pos.isRetrograde) BilingualStrings.retroShort(lang) else ""
                             Box(
                                 modifier = Modifier
-                                    .alpha(pillAlpha)
                                     .clip(pillShape)
                                     .background(pillBg)
                                     .border(
@@ -883,7 +890,7 @@ private fun RasiCell(
                                             lineHeight = (fontSize.value + 1.5f).sp,
                                             fontWeight = FontWeight.Bold
                                         ),
-                                        color = pal.content,
+                                        color = pillTextColor,
                                         maxLines = 1
                                     )
                                     if (spotTag != null) {
@@ -892,7 +899,7 @@ private fun RasiCell(
                                             fontSize = 7.sp,
                                             lineHeight = 8.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = spotGlowColor,
+                                            color = spotTagColor,
                                             maxLines = 1,
                                             softWrap = false
                                         )
@@ -911,8 +918,8 @@ private fun RasiCell(
                 ) {
                     transitBodies.items.forEach { tPos ->
                         key(tPos.graha) {
-                            val tCol = Color(tPos.graha.badgeColorHex)
-                            val tStrokeCol = tCol.copy(alpha = 0.85f)
+                            val tCol = if (isDimmed) tPos.graha.badgeColor.copy(alpha = dimFactor) else tPos.graha.badgeColor
+                            val tStrokeCol = tPos.graha.badgeColor.copy(alpha = 0.85f * dimFactor)
                             Box(
                                 modifier = Modifier
                                     .drawBehind {

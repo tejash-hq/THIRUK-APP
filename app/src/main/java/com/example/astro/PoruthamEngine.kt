@@ -1,6 +1,7 @@
 package com.example.astro
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -18,6 +19,8 @@ enum class PoruthamStatus(
     CAUTION("Moderate Caution", "கவனம்", 0xFFF59E0B),
     CLASH("Clash Detected", "மோதல்", 0xFFEF4444);
 
+    val statusColor: Color = Color(colorHex)
+
     fun label(lang: AppLanguage): String = if (lang == AppLanguage.TA) taLabel else enLabel
 }
 
@@ -29,6 +32,8 @@ enum class DashaFavorabilityTier(
     FAVORABLE("Favorable", "சாதகம்", 0xFF10B981),
     MIXED("Mixed", "மத்திமம்", 0xFFF59E0B),
     UNFAVORABLE("Challenging", "பாதகம் / சவால்", 0xFFEF4444);
+
+    val tierColor: Color = Color(colorHex)
 
     fun label(lang: AppLanguage): String = if (lang == AppLanguage.TA) taLabel else enLabel
 }
@@ -43,6 +48,8 @@ enum class ParallelSegmentStatus(
     ASYMMETRIC_CLASH("Asymmetric Dasha Clash", "எதிர்மறை தசா மோதல்", 0xFFF59E0B),
     DOUBLE_CHALLENGING("Double Challenging", "இருவருக்கும் சவால் காலம்", 0xFFEF4444);
 
+    val statusColor: Color = Color(colorHex)
+
     fun label(lang: AppLanguage): String = if (lang == AppLanguage.TA) taLabel else enLabel
 }
 
@@ -53,6 +60,8 @@ enum class DashaSandhiSeverity(
 ) {
     SEVERE("Severe (< 6 mos)", "கடுமையான தசா சந்தி (< 6 மா)", 0xFFEF4444),
     MODERATE("Moderate (6–12 mos)", "மிதமான தசா சந்தி (6–12 மா)", 0xFFF59E0B);
+
+    val severityColor: Color = Color(colorHex)
 
     fun label(lang: AppLanguage): String = if (lang == AppLanguage.TA) taLabel else enLabel
 }

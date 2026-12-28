@@ -625,6 +625,7 @@ fun BirthInputsCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {

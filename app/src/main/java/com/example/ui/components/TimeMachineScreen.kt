@@ -138,6 +138,7 @@ fun TimeMachineSandboxCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -267,7 +268,7 @@ fun TimeMachineSandboxCard(
                                         val isSelected = !isPlaced && state.selectedPoolGraha == g
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),
-                                            color = if (isSelected) Color(g.badgeColorHex) else pal.container,
+                                            color = if (isSelected) g.badgeColor else pal.container,
                                             border = BorderStroke(
                                                 width = if (isSelected) 2.dp else 1.dp,
                                                 color = if (isSelected) colors.accentGold else pal.border
@@ -412,7 +413,7 @@ fun TimeMachineSandboxCard(
                                             "${sel.taName} வைக்க ராசியைத் தொடவும்"
                                         ),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(sel.badgeColorHex),
+                                        color = sel.badgeColor,
                                         fontWeight = FontWeight.Bold,
                                         textAlign = TextAlign.Center,
                                         maxFontSize = 10.5.sp,
@@ -532,6 +533,7 @@ fun TimeMachineControlsCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -908,6 +910,7 @@ fun TimeMachineResultsHeaderCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -1160,7 +1163,7 @@ private fun SandboxRasiCell(
                                 modifier = Modifier
                                     .size(4.dp)
                                     .clip(CircleShape)
-                                    .background(Color(g.badgeColorHex))
+                                    .background(g.badgeColor)
                             )
                             Text(
                                 text = g.shortLabel(lang),

@@ -1,6 +1,7 @@
 package com.example.data
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
 import com.example.astro.AppLanguage
 import com.example.astro.AyanamsaType
 import com.example.astro.EphemerisEngine
@@ -21,6 +22,8 @@ enum class StudyCategory(
     LEADERS("leaders", "LEADERS", "தலைவர்கள்", 0xFF3B82F6),
     SCIENCE_TECH("science_tech", "SCIENCE & TECH", "அறிவியல்", 0xFF10B981),
     ICONS_ARTS("icons_arts", "ICONS & ARTS", "கலை & சாதனையாளர்", 0xFFEC4899);
+
+    val accentColor: Color = Color(accentHex)
 
     fun label(lang: AppLanguage): String = if (lang == AppLanguage.TA) taLabel else enLabel
 }

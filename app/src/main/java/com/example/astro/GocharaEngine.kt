@@ -1,6 +1,7 @@
 package com.example.astro
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.floor
 
@@ -15,6 +16,8 @@ enum class SaniTransitTag(
     ARDHASTAMA("Ardhastama Sani", "அர்த்தாஷ்டமச் சனி", 0xFF8B5CF6),
     KANDAKA("Kandaka Sani", "கண்டகச் சனி", 0xFFEC4899),
     ASHTAMA("Ashtama Sani", "அஷ்டமச் சனி", 0xFFDC2626);
+
+    val tagColor: Color = Color(colorHex)
 
     fun label(lang: AppLanguage): String = if (lang == AppLanguage.TA) taLabel else enLabel
 }

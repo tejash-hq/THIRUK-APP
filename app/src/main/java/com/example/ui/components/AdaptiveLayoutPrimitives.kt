@@ -37,13 +37,72 @@ fun computeAdaptiveColumns(availableWidth: Dp, minCardWidth: Dp, maxCols: Int = 
     return (availableWidth / minCardWidth).toInt().coerceIn(1, maxCols)
 }
 
+private data class LiveFitCacheKey(
+    val text: String,
+    val fontSizeSp: Float,
+    val fontWeight: Int,
+    val bucketedMaxWidthPx: Int,
+    val fontScale: Float,
+    val isTamil: Boolean
+)
+
+private data class LiveFitSignatureKey(
+    val text: String,
+    val fontSizeSp: Float,
+    val fontWeight: Int,
+    val fontScale: Float,
+    val isTamil: Boolean
+)
+
+private object LiveFitTextCache {
+    private const val MAX_ENTRIES = 512
+    private val lock = Any()
+
+    private val sizeCache = object : LinkedHashMap<LiveFitCacheKey, TextUnit>(128, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<LiveFitCacheKey, TextUnit>?): Boolean {
+            return size > MAX_ENTRIES
+        }
+    }
+
+    private val lastWidthBucketCache = object : LinkedHashMap<LiveFitSignatureKey, Int>(128, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<LiveFitSignatureKey, Int>?): Boolean {
+            return size > MAX_ENTRIES
+        }
+    }
+
+    fun bucketWidth(widthPx: Int): Int = if (widthPx <= 0) -1 else (widthPx / 8) * 8
+
+    fun get(key: LiveFitCacheKey): TextUnit? = synchronized(lock) { sizeCache[key] }
+
+    fun getLastWidthBucket(signature: LiveFitSignatureKey): Int = synchronized(lock) {
+        lastWidthBucketCache[signature] ?: -1
+    }
+
+    fun put(signature: LiveFitSignatureKey, bucketedWidthPx: Int, fitted: TextUnit) {
+        if (bucketedWidthPx <= 0) return
+        val key = LiveFitCacheKey(
+            text = signature.text,
+            fontSizeSp = signature.fontSizeSp,
+            fontWeight = signature.fontWeight,
+            bucketedMaxWidthPx = bucketedWidthPx,
+            fontScale = signature.fontScale,
+            isTamil = signature.isTamil
+        )
+        synchronized(lock) {
+            sizeCache[key] = fitted
+            lastWidthBucketCache[signature] = bucketedWidthPx
+        }
+    }
+}
+
 /**
  * Zero-jank self-fitting text primitive that never clips static labels, headings, degrees,
  * Rasis, or Nakshatras with an ellipsis ("...").
  *
  * Uses a direct [Text] node (no nested BoxWithConstraints) so it supports intrinsic
  * measurements safely inside [LiveSplitRow], [Row] weights, and LazyColumn items at 120fps.
- * Automatically resets its cached font size when the available width expands (rotation/unfold).
+ * Uses a bounded 512-entry LRU cache so recycled/re-entered list rows render at their exact
+ * fitted font size on frame #1 with zero second-pass re-measurement.
  */
 @Composable
 fun LiveFitText(
@@ -62,24 +121,54 @@ fun LiveFitText(
     val isTamil = lang == AppLanguage.TA || text.any { it in '\u0B80'..'\u0BFF' }
     val resolvedMaxSp = maxFontSize.value.coerceAtLeast(minFontSize.value)
     val resolvedMinSp = minFontSize.value.coerceAtLeast(6f)
+    val resolvedWeight = fontWeight ?: style.fontWeight
+    val weightKey = resolvedWeight?.weight ?: -1
+    val styleFontSizeSp = if (style.fontSize.isSpecified) style.fontSize.value else resolvedMaxSp
+    val signature = remember(text, styleFontSizeSp, weightKey, fontScale, isTamil) {
+        LiveFitSignatureKey(
+            text = text,
+            fontSizeSp = styleFontSizeSp,
+            fontWeight = weightKey,
+            fontScale = fontScale,
+            isTamil = isTamil
+        )
+    }
 
-    var lastWidthPx by remember(text, maxFontSize, minFontSize, fontScale) {
+    var lastWidthPx by remember(signature, resolvedMaxSp, resolvedMinSp) {
         mutableIntStateOf(-1)
     }
-    var currentSizeSp by remember(
-        text,
+    var currentFontSize by remember(
+        signature,
         style.fontFamily,
         style.letterSpacing,
-        fontWeight,
         maxLines,
         resolvedMaxSp,
-        resolvedMinSp,
-        fontScale
+        resolvedMinSp
     ) {
-        mutableStateOf(resolvedMaxSp)
+        val lastBucket = LiveFitTextCache.getLastWidthBucket(signature)
+        val cached = if (lastBucket > 0) {
+            LiveFitTextCache.get(
+                LiveFitCacheKey(
+                    text = text,
+                    fontSizeSp = styleFontSizeSp,
+                    fontWeight = weightKey,
+                    bucketedMaxWidthPx = lastBucket,
+                    fontScale = fontScale,
+                    isTamil = isTamil
+                )
+            )
+        } else {
+            null
+        }
+        val initial = if (cached != null && cached.value in resolvedMinSp..resolvedMaxSp) {
+            cached
+        } else {
+            resolvedMaxSp.sp
+        }
+        mutableStateOf(initial)
     }
 
-    val appliedFontSize = currentSizeSp.coerceIn(resolvedMinSp, resolvedMaxSp).sp
+    val appliedFontSize = currentFontSize.value.coerceIn(resolvedMinSp, resolvedMaxSp).sp
     val minLineHeightFactor = if (isTamil) 1.38f else 1.15f
     val appliedLineHeight = if (style.lineHeight.isSpecified && resolvedMaxSp > 0f) {
         val scaled = style.lineHeight.value * (appliedFontSize.value / resolvedMaxSp)
@@ -91,7 +180,7 @@ fun LiveFitText(
     val resolvedStyle = style.copy(
         fontSize = appliedFontSize,
         lineHeight = appliedLineHeight,
-        fontWeight = fontWeight ?: style.fontWeight
+        fontWeight = resolvedWeight
     )
 
     Text(
@@ -108,21 +197,47 @@ fun LiveFitText(
             } else {
                 layoutResult.didOverflowHeight || layoutResult.hasVisualOverflow
             }
-            if (overflows && currentSizeSp > resolvedMinSp) {
-                val steppedDown = min(currentSizeSp * 0.92f, currentSizeSp - 0.5f)
-                val nextSizeSp = max(resolvedMinSp, steppedDown)
-                if (nextSizeSp < currentSizeSp) {
-                    currentSizeSp = nextSizeSp
+            val bucket = LiveFitTextCache.bucketWidth(layoutResult.size.width)
+            val currentSp = currentFontSize.value
+            if (overflows && currentSp > resolvedMinSp) {
+                val steppedDown = min(currentSp * 0.92f, currentSp - 0.5f)
+                val nextSize = max(resolvedMinSp, steppedDown).sp
+                if (nextSize.value < currentSp) {
+                    currentFontSize = nextSize
+                    if (bucket > 0) {
+                        LiveFitTextCache.put(signature, bucket, nextSize)
+                    }
                 }
+            } else if (bucket > 0) {
+                LiveFitTextCache.put(signature, bucket, appliedFontSize)
             }
         },
         modifier = modifier.onSizeChanged { size ->
-            // Re-expand cleanly if container grows (rotation, split-screen resize, foldable unfold).
-            if (lastWidthPx in 1 until size.width - 4 && currentSizeSp < resolvedMaxSp) {
-                currentSizeSp = resolvedMaxSp
-            }
-            if (size.width > 0 && abs(size.width - lastWidthPx) > 1) {
+            if (size.width <= 0) return@onSizeChanged
+            val prevWidth = lastWidthPx
+            if (abs(size.width - prevWidth) > 1) {
                 lastWidthPx = size.width
+            }
+            if (prevWidth in 1 until size.width - 4) {
+                val bucket = LiveFitTextCache.bucketWidth(size.width)
+                val cachedForNewWidth = LiveFitTextCache.get(
+                    LiveFitCacheKey(
+                        text = text,
+                        fontSizeSp = styleFontSizeSp,
+                        fontWeight = weightKey,
+                        bucketedMaxWidthPx = bucket,
+                        fontScale = fontScale,
+                        isTamil = isTamil
+                    )
+                )
+                val target = if (cachedForNewWidth != null && cachedForNewWidth.value in resolvedMinSp..resolvedMaxSp) {
+                    cachedForNewWidth
+                } else {
+                    resolvedMaxSp.sp
+                }
+                if (target != currentFontSize) {
+                    currentFontSize = target
+                }
             }
         }
     )

@@ -350,6 +350,7 @@ fun StudyChartsFilterHeaderCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -439,7 +440,7 @@ fun StudyChartsFilterHeaderCard(
                     StudyCategoryChip(
                         label = "${cat.label(lang)}$countSuffix",
                         selected = state.selectedCategory == cat,
-                        accentColor = Color(cat.accentHex),
+                        accentColor = cat.accentColor,
                         testTag = "study_cat_${cat.id}",
                         onClick = {
                             onSelectCategory(if (state.selectedCategory == cat) null else cat)
@@ -644,12 +645,13 @@ fun StudyChartItemCard(
 ) {
     val colors = LocalJyotishColors.current
     val record = card.record
-    val categoryColor = Color(record.category.accentHex)
+    val categoryColor = record.category.accentColor
     val titleFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily
 
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = modifier
             .fillMaxWidth()
@@ -915,6 +917,7 @@ fun StudyChartsLoadingCard(lang: AppLanguage) {
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -954,6 +957,7 @@ fun StudyChartsEmptyResultCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {

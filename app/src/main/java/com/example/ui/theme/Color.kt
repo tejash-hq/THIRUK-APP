@@ -168,22 +168,26 @@ data class GrahaPillPalette(
     val content: Color
 )
 
-fun grahaPillPalette(graha: Graha, isDark: Boolean): GrahaPillPalette {
-    val base = Color(graha.badgeColorHex)
-    return if (isDark) {
-        GrahaPillPalette(
-            container = base.copy(alpha = 0.22f),
-            border = base.copy(alpha = 0.74f),
-            content = blendWithWhite(base, 0.46f)
-        )
-    } else {
-        GrahaPillPalette(
-            container = base.copy(alpha = 0.13f),
-            border = base.copy(alpha = 0.64f),
-            content = blendWithBlack(base, 0.36f)
-        )
-    }
+private val GRAHA_PILL_DARK: Array<GrahaPillPalette> = Array(Graha.entries.size) { idx ->
+    val base = Graha.entries[idx].badgeColor
+    GrahaPillPalette(
+        container = base.copy(alpha = 0.22f),
+        border = base.copy(alpha = 0.74f),
+        content = blendWithWhite(base, 0.46f)
+    )
 }
+
+private val GRAHA_PILL_LIGHT: Array<GrahaPillPalette> = Array(Graha.entries.size) { idx ->
+    val base = Graha.entries[idx].badgeColor
+    GrahaPillPalette(
+        container = base.copy(alpha = 0.13f),
+        border = base.copy(alpha = 0.64f),
+        content = blendWithBlack(base, 0.36f)
+    )
+}
+
+fun grahaPillPalette(graha: Graha, isDark: Boolean): GrahaPillPalette =
+    if (isDark) GRAHA_PILL_DARK[graha.ordinal] else GRAHA_PILL_LIGHT[graha.ordinal]
 
 fun dignityPillPalette(colorHex: Long, isDark: Boolean): GrahaPillPalette {
     val base = Color(colorHex)

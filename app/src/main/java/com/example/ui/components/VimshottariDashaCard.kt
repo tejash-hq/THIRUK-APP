@@ -149,6 +149,7 @@ fun VimshottariDashaHeaderCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -544,7 +545,7 @@ fun DashaFlatRowItem(
     onToggleNode: (DashaNode) -> Unit
 ) {
     val colors = LocalJyotishColors.current
-    val planetColor = Color(row.lord.badgeColorHex)
+    val planetColor = row.lord.badgeColor
     val indentDp = ((row.level - 1) * 16).dp
     val isHighlighted = row.isLookupMatch || row.isFocusHighlight || row.isActiveNow
 

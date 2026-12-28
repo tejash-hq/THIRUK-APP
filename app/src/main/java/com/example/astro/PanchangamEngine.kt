@@ -1,6 +1,7 @@
 package com.example.astro
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
 import com.example.data.LocalDateTimeParts
 import com.example.data.LocationAndTimezoneService
 import com.example.data.SavedProfile
@@ -49,6 +50,8 @@ data class VratamTag(
     val taLabel: String,
     val colorHex: Long
 ) {
+    val tagColor: Color = Color(colorHex)
+
     fun label(lang: AppLanguage): String = if (lang == AppLanguage.TA) taLabel else enLabel
 }
 
@@ -82,6 +85,8 @@ data class HoraSlot(
     val natureTa: String,
     val natureColorHex: Long
 ) {
+    val natureColor: Color = Color(natureColorHex)
+
     fun nature(lang: AppLanguage): String = if (lang == AppLanguage.TA) natureTa else natureEn
     fun contains(epochMs: Long): Boolean = epochMs in startMillis until endMillis
     fun progressFraction(epochMs: Long): Float {

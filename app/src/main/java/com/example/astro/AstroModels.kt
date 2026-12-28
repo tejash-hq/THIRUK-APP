@@ -1,6 +1,7 @@
 package com.example.astro
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
 import java.util.Locale
 import kotlin.math.floor
 
@@ -78,6 +79,8 @@ enum class Graha(
     RAHU("rahu", "Rahu", "ராகு", "Ra", "ரா", "T-Ra", "கோ-ராகு", false, 0xFF8B5CF6),
     KETU("ketu", "Ketu", "கேது", "Ke", "கே", "T-Ke", "கோ-கேது", false, 0xFF14B8A6);
 
+    val badgeColor: Color = Color(badgeColorHex)
+
     fun displayName(lang: AppLanguage): String = if (lang == AppLanguage.TA) taName else enName
     fun shortLabel(lang: AppLanguage): String = if (lang == AppLanguage.TA) taShort else enShort
     fun transitLabel(lang: AppLanguage): String = if (lang == AppLanguage.TA) taTransitCode else enTransitCode
@@ -104,6 +107,8 @@ enum class Dignity(
     ENEMY("Enemy", "பகை", 0xFFF97316),
     DEBILITATED("Debilitated", "நீச்சம்", 0xFFEF4444),
     NONE("—", "—", 0xFF64748B);
+
+    val statusColor: Color = Color(colorHex)
 
     fun label(lang: AppLanguage): String = if (lang == AppLanguage.TA) taLabel else enLabel
 }

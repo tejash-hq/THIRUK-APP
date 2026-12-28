@@ -256,6 +256,7 @@ fun PoruthamInputsSection(
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = colors.card),
+            elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
             border = colors.cardHairlineBorder(),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -492,6 +493,7 @@ private fun PoruthamPersonInputCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = modifier.testTag(if (isBride) "porutham_bride_card" else "porutham_groom_card")
     ) {
@@ -979,6 +981,7 @@ fun PoruthamSideBySideChartsCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -1210,7 +1213,7 @@ private fun MiniRasiCell(
                         modifier = Modifier
                             .size(3.5.dp)
                             .clip(CircleShape)
-                            .background(Color(pos.graha.badgeColorHex))
+                            .background(pos.graha.badgeColor)
                     )
                     Text(
                         text = pos.graha.shortLabel(lang),
@@ -1238,18 +1241,19 @@ fun PoruthamSummaryAndSignaturesCard(
 ) {
     val colors = LocalJyotishColors.current
     val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
-    val overallCol = Color(analysis.overallStatus.colorHex)
-    val lagnaCol = Color(analysis.lagnaHarmonyStatus.colorHex)
+    val overallCol = analysis.overallStatus.statusColor
+    val lagnaCol = analysis.lagnaHarmonyStatus.statusColor
     val dashaCol = when {
         analysis.dashaAlignmentPercent >= 70 -> Color(0xFF10B981)
         analysis.dashaAlignmentPercent >= 50 -> Color(0xFFF59E0B)
         else -> Color(0xFFEF4444)
     }
-    val sandhiCol = Color(analysis.sandhiStatus.colorHex)
+    val sandhiCol = analysis.sandhiStatus.statusColor
 
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -1608,7 +1612,7 @@ private fun LagnaSignatureMiniCard(
                 color = colors.accentGold
             )
             activeDasha?.let { ad ->
-                val tierCol = Color(ad.mahaTier.colorHex)
+                val tierCol = ad.mahaTier.tierColor
                 HorizontalDivider(color = colors.border.copy(alpha = 0.55f), thickness = 0.6.dp)
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -1647,6 +1651,7 @@ fun PoruthamClashHeaderCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -1683,7 +1688,7 @@ fun PoruthamClashCheckRow(
     lang: AppLanguage
 ) {
     val colors = LocalJyotishColors.current
-    val statusCol = Color(check.status.colorHex)
+    val statusCol = check.status.statusColor
     val bgTint = when (check.status) {
         PoruthamStatus.CLASH -> statusCol.copy(alpha = if (colors.isDark) 0.12f else 0.07f)
         PoruthamStatus.CAUTION -> statusCol.copy(alpha = if (colors.isDark) 0.08f else 0.05f)
@@ -1794,6 +1799,7 @@ fun PoruthamTimelineAndSandhiCard(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
+        elevation = CardDefaults.cardElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
         border = colors.cardHairlineBorder(),
         modifier = Modifier
             .fillMaxWidth()
@@ -1832,9 +1838,9 @@ fun PoruthamTimelineAndSandhiCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                LegendDot(DashaFavorabilityTier.FAVORABLE.label(lang), Color(DashaFavorabilityTier.FAVORABLE.colorHex))
-                LegendDot(DashaFavorabilityTier.MIXED.label(lang), Color(DashaFavorabilityTier.MIXED.colorHex))
-                LegendDot(DashaFavorabilityTier.UNFAVORABLE.label(lang), Color(DashaFavorabilityTier.UNFAVORABLE.colorHex))
+                LegendDot(DashaFavorabilityTier.FAVORABLE.label(lang), DashaFavorabilityTier.FAVORABLE.tierColor)
+                LegendDot(DashaFavorabilityTier.MIXED.label(lang), DashaFavorabilityTier.MIXED.tierColor)
+                LegendDot(DashaFavorabilityTier.UNFAVORABLE.label(lang), DashaFavorabilityTier.UNFAVORABLE.tierColor)
             }
 
             // Dual-Track Visual 30-Year Parallel Bar
@@ -1880,7 +1886,7 @@ fun PoruthamTimelineAndSandhiCard(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     segments.items.forEachIndexed { idx, seg ->
                         key(seg.id) {
-                            val segCol = Color(seg.status.colorHex)
+                            val segCol = seg.status.statusColor
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1916,7 +1922,7 @@ fun PoruthamTimelineAndSandhiCard(
                                             modifier = Modifier
                                                 .size(6.dp)
                                                 .clip(CircleShape)
-                                                .background(Color(seg.brideTier.colorHex))
+                                                .background(seg.brideTier.tierColor)
                                         )
                                         Text(
                                             text = "${t(lang, "B", "பெ")}: ${seg.brideLord.displayName(lang)} (${seg.brideTier.label(lang)})",
@@ -1935,7 +1941,7 @@ fun PoruthamTimelineAndSandhiCard(
                                             modifier = Modifier
                                                 .size(6.dp)
                                                 .clip(CircleShape)
-                                                .background(Color(seg.groomTier.colorHex))
+                                                .background(seg.groomTier.tierColor)
                                         )
                                         Text(
                                             text = "${t(lang, "G", "ஆ")}: ${seg.groomLord.displayName(lang)} (${seg.groomTier.label(lang)})",
@@ -1997,7 +2003,7 @@ fun PoruthamTimelineAndSandhiCard(
                 } else {
                     sandhiOverlaps.items.forEach { overlap ->
                         key(overlap.id) {
-                            val sevCol = Color(overlap.severity.colorHex)
+                            val sevCol = overlap.severity.severityColor
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = sevCol.copy(alpha = if (colors.isDark) 0.12f else 0.07f),
@@ -2075,7 +2081,7 @@ private fun ParallelTrackBar(
         segments.items.forEach { seg ->
             val tier = if (isBride) seg.brideTier else seg.groomTier
             val lord = if (isBride) seg.brideLord else seg.groomLord
-            val bg = Color(tier.colorHex)
+            val bg = tier.tierColor
             Box(
                 modifier = Modifier
                     .weight(seg.widthFraction.coerceAtLeast(0.02f))
