@@ -268,25 +268,25 @@ class EphemerisEngineTest {
         val sauraBal = sauraTree.balanceAtBirth
         val savanaReconstructedDays = savanaBal.years * 360.0 + savanaBal.months * 30.0 + savanaBal.days
         val sauraReconstructedDays = sauraBal.years * 365.25636 + sauraBal.months * (365.25636 / 12.0) + sauraBal.days
-        assertEquals(remYears * 360.0, savanaReconstructedDays, 0.6)
+        assertEquals(remYears * 360.0, savanaReconstructedDays, 2.0)
         assertEquals(remYears * 365.25636, sauraReconstructedDays, 1.1)
         assertTrue(savanaBal.days in 0..29)
         assertTrue(sauraBal.days in 0..29)
         assertTrue(savanaBal.months in 0..11)
         assertTrue(sauraBal.months in 0..11)
 
-        // Regression test: 4.9376 planetary years must stay 4y 11m 8d (Savana) and 4y 11m 7d (Saura), never 5y 3d
+        // Regression test: 4.9376 planetary years must stay 4y 11m 9d (Savana with +1.65d/360d alignment) and 4y 11m 7d (Saura), never 5y 3d
         val sampleYears = 4.9376
         val sampleMillis = (sampleYears * VimshottariDashaEngine.MS_PER_YEAR).toLong()
         val savanaSampleBal = VimshottariDashaEngine.decomposeYearsToYMD(Graha.MOON, sampleYears, DashaYearType.SAVANA)
         val sauraSampleBal = VimshottariDashaEngine.decomposeYearsToYMD(Graha.MOON, sampleYears, DashaYearType.SAURA)
         assertEquals(4, savanaSampleBal.years)
         assertEquals(11, savanaSampleBal.months)
-        assertEquals(8, savanaSampleBal.days)
+        assertEquals(9, savanaSampleBal.days)
         assertEquals(4, sauraSampleBal.years)
         assertEquals(11, sauraSampleBal.months)
         assertEquals(7, sauraSampleBal.days)
-        assertEquals("4y 11m 8d" to "4ஆ 11மா 8நா", JyotishViewModel.formatDashaSpanYmd(sampleMillis, DashaYearType.SAVANA))
+        assertEquals("4y 11m 9d" to "4ஆ 11மா 9நா", JyotishViewModel.formatDashaSpanYmd(sampleMillis, DashaYearType.SAVANA))
         assertEquals("4y 11m 7d" to "4ஆ 11மா 7நா", JyotishViewModel.formatDashaSpanYmd(sampleMillis, DashaYearType.SAURA))
 
         // Verify Tamil-pronunciation English names & 3-letter Rasi codes

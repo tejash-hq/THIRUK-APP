@@ -25,6 +25,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -655,14 +656,31 @@ private fun Mode1BirthChartLazyList(
 
     // Smoothly auto-scroll directly to the exact virtualized Dasha row index
     LaunchedEffect(dashaState.scrollToDashaIdEvent) {
-        val event = dashaState.scrollToDashaIdEvent ?: return@LaunchedEffect
-        val targetId = event.substringBefore(':')
+        val rawEvent = dashaState.scrollToDashaIdEvent ?: return@LaunchedEffect
+        val targetId = rawEvent.substringBefore(':')
         val rowIndex = dashaState.flatVisibleRows.items.indexOfFirst { it.id == targetId }
         if (rowIndex >= 0) {
-            lazyListState.animateScrollToItem(
-                index = MODE1_DASHA_ROWS_START_INDEX + rowIndex,
-                scrollOffset = -140
-            )
+            withFrameNanos { }
+            val targetIndex = MODE1_DASHA_ROWS_START_INDEX + rowIndex
+            val layoutInfo = lazyListState.layoutInfo
+            val visibleItem = layoutInfo.visibleItemsInfo.firstOrNull { it.index == targetIndex }
+            val isAlreadyComfortablyVisible = visibleItem != null &&
+                visibleItem.offset >= 24 &&
+                (visibleItem.offset + visibleItem.size) <= (layoutInfo.viewportEndOffset - 24)
+            if (!isAlreadyComfortablyVisible) {
+                if (visibleItem != null) {
+                    val delta = when {
+                        visibleItem.offset < 24 -> (visibleItem.offset - 48).toFloat()
+                        else -> (visibleItem.offset + visibleItem.size - layoutInfo.viewportEndOffset + 48).toFloat()
+                    }
+                    lazyListState.animateScrollBy(delta)
+                } else {
+                    lazyListState.animateScrollToItem(
+                        index = targetIndex,
+                        scrollOffset = -64
+                    )
+                }
+            }
         }
         viewModel.consumeScrollToDashaEvent()
     }

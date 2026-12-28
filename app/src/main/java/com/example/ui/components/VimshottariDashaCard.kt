@@ -572,8 +572,8 @@ fun DashaFlatRowItem(
         LaunchedEffect(isTargetFocus, row.focusPulseNonce) {
             if (isTargetFocus) {
                 pulse.snapTo(0f)
-                pulse.animateTo(1f, animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing))
-                pulse.animateTo(0f, animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing))
+                pulse.animateTo(1f, animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing))
+                pulse.animateTo(0f, animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing))
             } else {
                 pulse.snapTo(0f)
             }

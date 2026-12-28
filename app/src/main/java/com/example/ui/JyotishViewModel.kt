@@ -871,7 +871,11 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
         val utcOffsetMin = cState.utcOffsetMinutes
 
         transitJob = viewModelScope.launch {
-            _transitsState.update { it.copy(isLoadingTransits = true, transitTargetDateLabel = syncedDateLabel) }
+            if (_transitsState.value.formattedCards.isEmpty()) {
+                _transitsState.update { it.copy(isLoadingTransits = true, transitTargetDateLabel = syncedDateLabel) }
+            } else if (_transitsState.value.transitTargetDateLabel != syncedDateLabel) {
+                _transitsState.update { it.copy(transitTargetDateLabel = syncedDateLabel) }
+            }
             val result = withContext(Dispatchers.Default) {
                 val snapshot = GocharaEngine.computeGocharaSnapshot(
                     targetEpochMillis = targetEpochMillis,
@@ -1075,17 +1079,23 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
         val nowMs = System.currentTimeMillis()
         val nextNonce = cur.focusPulseNonce + 1
 
+        val clampedNowOrTarget = if (!isCustomLookup && targetMillis in (tree.birthEpochMillis - 60_000L)..tree.birthEpochMillis) {
+            tree.birthEpochMillis
+        } else {
+            targetMillis
+        }
+
         dashaExpandJob = viewModelScope.launch {
             val computed = withContext(Dispatchers.Default) {
-                val path = VimshottariDashaEngine.findActiveAntaramPath(tree, targetMillis)
+                val path = VimshottariDashaEngine.findActiveAntaramPath(tree, clampedNowOrTarget)
                     ?: return@withContext null
                 val bhuktis = VimshottariDashaEngine.computeChildren(path.maha, tree.birthEpochMillis).toImmutableList()
                 val antarams = VimshottariDashaEngine.computeChildren(path.bhukti, tree.birthEpochMillis).toImmutableList()
-                val nextExpanded = setOf(path.maha.id, path.bhukti.id).toImmutableSet()
+                val nextExpanded = (cur.expandedDashaIds.set + path.maha.id + path.bhukti.id).toImmutableSet()
                 val nextChildren = (cur.dashaChildrenMap.map +
                     (path.maha.id to bhuktis) +
                     (path.bhukti.id to antarams)).toImmutableMap()
-                val targetLookupMs = if (isCustomLookup) targetMillis else null
+                val targetLookupMs = if (isCustomLookup) clampedNowOrTarget else null
                 val targetLabel = if (isCustomLookup) formattedDateLabel else null
                 val flatRows = flattenDashaTree(
                     tree = tree,
@@ -1110,6 +1120,16 @@ class JyotishViewModel(application: Application) : AndroidViewModel(application)
                                 lang,
                                 "Date outside 120-year Dasha span",
                                 "120 ஆண்டு தசை வரம்பிற்கு வெளியே உள்ளது"
+                            )
+                        )
+                    }
+                } else {
+                    _chartState.update {
+                        it.copy(
+                            snackbarMessage = BilingualStrings.t(
+                                lang,
+                                "Today is outside this chart's 120-year Dasha span",
+                                "இன்றைய தேதி 120 ஆண்டு தசை வரம்பிற்கு வெளியே உள்ளது"
                             )
                         )
                     }
