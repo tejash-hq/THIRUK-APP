@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -72,6 +73,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,7 +104,10 @@ import com.example.ui.BilingualStrings.t
 import com.example.ui.ImmutableList
 import com.example.ui.ImmutableMap
 import com.example.ui.theme.LocalJyotishColors
+import com.example.ui.theme.NotoSansTamilFontFamily
+import com.example.ui.theme.PlusJakartaSansFontFamily
 import com.example.ui.theme.jyotishFilledTextFieldColors
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -948,6 +953,7 @@ fun CalculationAndThemeBottomSheet(
 ) {
     val colors = LocalJyotishColors.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
     val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
 
     ModalBottomSheet(
@@ -959,10 +965,15 @@ fun CalculationAndThemeBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 12.dp)
+        ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
             Text(
                 text = t(lang, "Calculation & Appearance", "கணிப்பு & தோற்றம்"),
@@ -1223,7 +1234,55 @@ fun CalculationAndThemeBottomSheet(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(6.dp))
+        }
+
+        HorizontalDivider(
+            color = colors.border.copy(alpha = 0.35f),
+            thickness = 0.5.dp
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = colors.accentGold.copy(alpha = if (colors.isDark) 0.15f else 0.11f),
+                border = BorderStroke(1.dp, colors.accentGold.copy(alpha = 0.72f)),
+                modifier = Modifier
+                    .height(34.dp)
+                    .widthIn(min = 68.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .tactileClickable {
+                        scope.launch { sheetState.hide() }.invokeOnCompletion {
+                            if (!sheetState.isVisible) {
+                                onDismiss()
+                            }
+                        }
+                    }
+                    .testTag("settings_ok_button")
+            ) {
+                Box(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = t(lang, "OK", "சரி"),
+                        fontFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else PlusJakartaSansFontFamily,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = if (lang == AppLanguage.EN) 1.1.sp else 0.sp,
+                        color = colors.accentGold,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+        }
         }
         }
     }
