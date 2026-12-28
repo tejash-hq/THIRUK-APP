@@ -47,6 +47,8 @@
 -keep class com.example.astro.PanchangamLimbEntry { *; }
 -keep class com.example.astro.VratamTag { *; }
 -keep class com.example.astro.DailyTimingSlot { *; }
+-keep class com.example.astro.TamilCalendarIndicator { *; }
+-keep class com.example.astro.TamilCalendarSection { *; }
 -keep class com.example.astro.HoraSlot { *; }
 -keep class com.example.astro.ChandrashtamaInfo { *; }
 -keep class com.example.astro.PanchangamSnapshot { *; }

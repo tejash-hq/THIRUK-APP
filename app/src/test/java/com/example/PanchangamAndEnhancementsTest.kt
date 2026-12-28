@@ -255,4 +255,110 @@ class PanchangamAndEnhancementsTest {
         assertEquals(2, refreshed.activeHoraIndex)
         assertTrue(refreshed.activeHoraProgress in 0.45f..0.55f)
     }
+
+    @Test
+    fun tamilCalendar_dec28_2026_timingsIndicatorsAndKariNaal() {
+        val chennai = LocationAndTimezoneService.CHENNAI_DEFAULT
+        val monDec28 = LocalDateTimeParts(2026, 12, 28, 12, 0, 0)
+        val snap = PanchangamEngine.computePanchangam(
+            date = monDec28,
+            latDeg = chennai.latitude,
+            lonDeg = chennai.longitude,
+            utcOffsetMinutes = 330,
+            ayanamsaType = AyanamsaType.THIRUKANIDHA
+        )
+
+        // Monday Dec 28, 2026 => Margazhi 13 (weekdayIndex = 1)
+        assertEquals(1, snap.weekdayIndex)
+        assertEquals("Margazhi", snap.tamilSolarDate.monthEn)
+        assertEquals(13, snap.tamilSolarDate.dayNumber)
+
+        val tc = snap.tamilCalendar
+        assertEquals(7, tc.timings.size)
+        assertEquals(4, tc.indicators.size)
+
+        val tcMap = tc.timings.associateBy { it.id }
+        assertEquals("06:15 AM – 07:15 AM", tcMap.getValue("tc_nalla_morning").timeRangeText)
+        assertEquals("04:45 PM – 05:45 PM", tcMap.getValue("tc_nalla_evening").timeRangeText)
+        assertEquals("09:15 AM – 10:15 AM", tcMap.getValue("tc_gowri_morning").timeRangeText)
+        assertEquals("07:30 PM – 08:30 PM", tcMap.getValue("tc_gowri_evening").timeRangeText)
+        assertEquals("07:30 AM – 09:00 AM", tcMap.getValue("tc_rahu_kalam").timeRangeText)
+        assertEquals("10:30 AM – 12:00 PM", tcMap.getValue("tc_yamagandam").timeRangeText)
+        assertEquals("01:30 PM – 03:00 PM", tcMap.getValue("tc_kuligai").timeRangeText)
+
+        val indMap = tc.indicators.associateBy { it.id }
+        // Monday Shoolam: East / Remedy: Curd
+        assertEquals("East", indMap.getValue("shoolam").valueEn)
+        assertTrue(indMap.getValue("shoolam").subValueEn.contains("Curd"))
+
+        // If Magam at sunrise on Dec 28, 2026, Nokku Naal must be Keezh Nokku Naal & Yogam Marana Yogam
+        if (snap.nakshatra.nameEn == "Magam") {
+            assertEquals("Keezh Nokku Naal", indMap.getValue("nokku_naal").valueEn)
+            assertEquals("Marana Yogam", indMap.getValue("natchathira_yogam").valueEn)
+        } else {
+            assertTrue(indMap.getValue("nokku_naal").valueEn.endsWith("Nokku Naal"))
+            assertTrue(indMap.getValue("natchathira_yogam").valueEn.endsWith("Yogam"))
+        }
+
+        // Margazhi 13 is NOT a Kari Naal
+        assertFalse(tc.dayBadges.any { it.id == "kari_naal" })
+
+        // Two days earlier (Dec 26, 2026 = Margazhi 11) IS a Kari Naal
+        val dec26 = PanchangamEngine.shiftDateByDays(monDec28, -2)
+        val dec26Snap = PanchangamEngine.computePanchangam(
+            date = dec26,
+            latDeg = chennai.latitude,
+            lonDeg = chennai.longitude,
+            utcOffsetMinutes = 330,
+            ayanamsaType = AyanamsaType.THIRUKANIDHA
+        )
+        assertEquals("Margazhi", dec26Snap.tamilSolarDate.monthEn)
+        assertEquals(11, dec26Snap.tamilSolarDate.dayNumber)
+        assertEquals("Kari Naal", dec26Snap.tamilCalendar.indicators.first { it.id == "day_status" }.valueEn)
+        assertTrue(dec26Snap.tamilCalendar.dayBadges.any { it.id == "kari_naal" })
+    }
+
+    @Test
+    fun tamilCalendar_kuligaiShiftsUniquelyAcrossAllWeekdays() {
+        val chennai = LocationAndTimezoneService.CHENNAI_DEFAULT
+        val sundayStart = LocalDateTimeParts(2026, 12, 27, 12, 0, 0)
+        val kuligaiRanges = (0..6).map { offset ->
+            val d = PanchangamEngine.shiftDateByDays(sundayStart, offset)
+            val snap = PanchangamEngine.computePanchangam(
+                date = d,
+                latDeg = chennai.latitude,
+                lonDeg = chennai.longitude,
+                utcOffsetMinutes = 330,
+                ayanamsaType = AyanamsaType.THIRUKANIDHA
+            )
+            assertEquals(offset, snap.weekdayIndex)
+            snap.tamilCalendar.timings.first { it.id == "tc_kuligai" }.timeRangeText
+        }
+        assertEquals(7, kuligaiRanges.toSet().size)
+        // Sunday octant 6 => 03:00 PM – 04:30 PM; Saturday octant 0 => 06:00 AM – 07:30 AM
+        assertEquals("03:00 PM – 04:30 PM", kuligaiRanges[0])
+        assertEquals("06:00 AM – 07:30 AM", kuligaiRanges[6])
+    }
+
+    @Test
+    fun tamilCalendar_natchathiraYogamCoversFullLunarCycleWithoutErrors() {
+        val chennai = LocationAndTimezoneService.CHENNAI_DEFAULT
+        val start = LocalDateTimeParts(2026, 12, 1, 12, 0, 0)
+        val yogamValues = mutableSetOf<String>()
+        for (offset in 0..29) {
+            val d = PanchangamEngine.shiftDateByDays(start, offset)
+            val snap = PanchangamEngine.computePanchangam(
+                date = d,
+                latDeg = chennai.latitude,
+                lonDeg = chennai.longitude,
+                utcOffsetMinutes = 330,
+                ayanamsaType = AyanamsaType.THIRUKANIDHA
+            )
+            val ind = snap.tamilCalendar.indicators.first { it.id == "natchathira_yogam" }
+            assertTrue(ind.valueEn.endsWith("Yogam"))
+            yogamValues += ind.valueEn
+        }
+        assertTrue(yogamValues.size >= 3)
+    }
 }
+

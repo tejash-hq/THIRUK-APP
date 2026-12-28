@@ -106,6 +106,29 @@ data class ChandrashtamaInfo(
 }
 
 @Immutable
+data class TamilCalendarIndicator(
+    val id: String,
+    val labelEn: String,
+    val labelTa: String,
+    val valueEn: String,
+    val valueTa: String,
+    val subValueEn: String,
+    val subValueTa: String,
+    val category: DailyTimingCategory
+) {
+    fun label(lang: AppLanguage): String = if (lang == AppLanguage.TA) labelTa else labelEn
+    fun value(lang: AppLanguage): String = if (lang == AppLanguage.TA) valueTa else valueEn
+    fun subValue(lang: AppLanguage): String = if (lang == AppLanguage.TA) subValueTa else subValueEn
+}
+
+@Immutable
+data class TamilCalendarSection(
+    val timings: List<DailyTimingSlot>,
+    val indicators: List<TamilCalendarIndicator>,
+    val dayBadges: List<VratamTag>
+)
+
+@Immutable
 data class PanchangamSnapshot(
     val date: LocalDateTimeParts,
     val gregorianDateText: String,
@@ -125,6 +148,7 @@ data class PanchangamSnapshot(
     val karana: PanchangamLimbEntry,
     val vratamTags: List<VratamTag>,
     val dailyTimings: List<DailyTimingSlot>,
+    val tamilCalendar: TamilCalendarSection,
     val horas: List<HoraSlot>,
     val activeHoraIndex: Int?, // 0..23 if now falls in [sunrise, nextSunrise)
     val activeHoraProgress: Float,
@@ -227,6 +251,66 @@ object PanchangamEngine {
     private val NALLA_NERAM_EVENING = arrayOf(
         "03:30 PM – 04:30 PM", "04:30 PM – 05:30 PM", "04:30 PM – 05:30 PM",
         "04:30 PM – 05:30 PM", "04:30 PM – 05:30 PM", "04:30 PM – 05:30 PM", "04:30 PM – 05:30 PM"
+    )
+
+    // Printed Tamil Daily Calendar standard 6:00 AM – 6:00 PM timing tables (Sun(0)..Sat(6))
+    private val TC_NALLA_NERAM_AM = arrayOf(
+        "07:30 AM – 08:30 AM", "06:15 AM – 07:15 AM", "07:45 AM – 08:45 AM",
+        "09:15 AM – 10:15 AM", "10:45 AM – 11:45 AM", "09:15 AM – 10:15 AM", "07:45 AM – 08:45 AM"
+    )
+    private val TC_NALLA_NERAM_PM = arrayOf(
+        "03:15 PM – 04:15 PM", "04:45 PM – 05:45 PM", "04:45 PM – 05:45 PM",
+        "04:45 PM – 05:45 PM", "06:30 PM – 07:30 PM", "04:45 PM – 05:45 PM", "04:45 PM – 05:45 PM"
+    )
+    private val TC_GOWRI_AM = arrayOf(
+        "10:45 AM – 11:45 AM", "09:15 AM – 10:15 AM", "10:45 AM – 11:45 AM",
+        "10:45 AM – 11:45 AM", "12:15 PM – 01:15 PM", "12:15 PM – 01:15 PM", "10:45 AM – 11:45 AM"
+    )
+    private val TC_GOWRI_PM = arrayOf(
+        "01:30 PM – 02:30 PM", "07:30 PM – 08:30 PM", "07:30 PM – 08:30 PM",
+        "06:30 PM – 07:30 PM", "06:30 PM – 07:30 PM", "06:30 PM – 07:30 PM", "09:30 PM – 10:30 PM"
+    )
+
+    // Traditional Shoolam (Direction) & Pariharam (Remedy) per weekday Sun(0)..Sat(6)
+    private val SHOOLAM_DIR_EN = arrayOf("West", "East", "North", "North", "South", "West", "East")
+    private val SHOOLAM_DIR_TA = arrayOf("மேற்கு", "கிழக்கு", "வடக்கு", "வடக்கு", "தெற்கு", "மேற்கு", "கிழக்கு")
+    private val SHOOLAM_REMEDY_EN = arrayOf("Jaggery", "Curd", "Milk", "Milk", "Sesame Oil", "Jaggery", "Curd")
+    private val SHOOLAM_REMEDY_TA = arrayOf("வெல்லம்", "தயிர்", "பால்", "பால்", "தைலம்", "வெல்லம்", "தயிர்")
+
+    // Traditional Nokku Naal sets (0=Ashwini .. 26=Revathi)
+    private val MEL_NOKKU_NAKSHATRAS = setOf(3, 5, 7, 11, 20, 21, 22, 23, 25)
+    private val KEEZH_NOKKU_NAKSHATRAS = setOf(1, 2, 8, 9, 10, 15, 18, 19, 24)
+    // Remaining 9 (0, 4, 6, 12, 13, 14, 16, 17, 26) are Sama Nokku Naal
+
+    // Traditional auspicious marriage/muhurtham Nakshatras
+    private val MUHURTHAM_NAKSHATRAS = setOf(3, 4, 9, 11, 12, 14, 16, 18, 20, 21, 25, 26)
+
+    // Exact 34 traditional Tamil Solar Kari Naal (monthIndex 0=Chithirai..11=Panguni, dayNumber)
+    private val KARI_NAAL_DAYS: Map<Int, Set<Int>> = mapOf(
+        0 to setOf(6, 15),       // Chithirai
+        1 to setOf(7, 16, 17),   // Vaikasi
+        2 to setOf(1, 6),        // Aani
+        3 to setOf(2, 10, 20),   // Aadi
+        4 to setOf(2, 9, 28),    // Aavani
+        5 to setOf(16, 29),      // Purattasi
+        6 to setOf(6, 20),       // Aippasi
+        7 to setOf(1, 10, 17),   // Karthigai
+        8 to setOf(6, 9, 11),    // Margazhi
+        9 to setOf(1, 2, 3, 11, 17), // Thai
+        10 to setOf(15, 16, 17), // Maasi
+        11 to setOf(6, 15, 19)   // Panguni
+    )
+
+    // Classical 7-Weekday × 27-Nakshatra Amirthadi / Natchathira Yogam table
+    // A = Amirtha Yogam, S = Siddha Yogam, M = Marana Yogam, P = Prabalarishta Yogam
+    private val NATCHATHIRA_YOGAM: Array<String> = arrayOf(
+        "SPSSSSSSSMSASSSMMMSSSASSSSS", // 0: Sun
+        "SSMASSASSMSSSPAMSMSSMSSSASS", // 1: Mon
+        "SSSASMSSSSSASSSMSMMSSASMSSS", // 2: Tue
+        "MSASSSSSSSAAMSSSSMMSSASMSSS", // 3: Wed
+        "ASMMMMASSASMSSAASSSSSMSSASS", // 4: Thu
+        "ASSMSSSMMMSSASSSASASSSASSSS", // 5: Fri
+        "SSSASSSSMASMMMSSASMSMSSSSSM"  // 6: Sat
     )
 
     fun computePanchangam(
@@ -345,6 +429,15 @@ object PanchangamEngine {
             savedProfiles = savedProfiles
         )
 
+        val tamilCalendar = computeTamilCalendarSection(
+            weekdayIdx = weekdayIdx,
+            tamilSolarDate = tamilSolarDate,
+            sunriseMs = sunriseMs,
+            nextSunriseMs = nextSunriseMs,
+            utcOffsetMinutes = utcOffsetMinutes,
+            ayanamsaType = ayanamsaType
+        )
+
         val noonEpoch = LocationAndTimezoneService.localToEpochMillis(cleanDate, utcOffsetMinutes)
         return PanchangamSnapshot(
             date = cleanDate,
@@ -365,11 +458,256 @@ object PanchangamEngine {
             karana = karanaEntry,
             vratamTags = vratamTags,
             dailyTimings = dailyTimings,
+            tamilCalendar = tamilCalendar,
             horas = horas,
             activeHoraIndex = activeIdx,
             activeHoraProgress = activeProgress,
             chandrashtama = chandrashtama
         )
+    }
+
+    private fun computeTamilCalendarSection(
+        weekdayIdx: Int,
+        tamilSolarDate: TamilSolarDateInfo,
+        sunriseMs: Long,
+        nextSunriseMs: Long,
+        utcOffsetMinutes: Int,
+        ayanamsaType: AyanamsaType
+    ): TamilCalendarSection {
+        val timings = listOf(
+            DailyTimingSlot(
+                id = "tc_nalla_morning",
+                titleEn = "Nalla Neram (Morning)",
+                titleTa = "நல்ல நேரம் (காலை)",
+                timeRangeText = TC_NALLA_NERAM_AM[weekdayIdx],
+                category = DailyTimingCategory.AUSPICIOUS
+            ),
+            DailyTimingSlot(
+                id = "tc_nalla_evening",
+                titleEn = "Nalla Neram (Evening)",
+                titleTa = "நல்ல நேரம் (மாலை)",
+                timeRangeText = TC_NALLA_NERAM_PM[weekdayIdx],
+                category = DailyTimingCategory.AUSPICIOUS
+            ),
+            DailyTimingSlot(
+                id = "tc_gowri_morning",
+                titleEn = "Gowri Nalla Neram (AM)",
+                titleTa = "கௌரி நல்ல நேரம் (காலை)",
+                timeRangeText = TC_GOWRI_AM[weekdayIdx],
+                category = DailyTimingCategory.AUSPICIOUS
+            ),
+            DailyTimingSlot(
+                id = "tc_gowri_evening",
+                titleEn = "Gowri Nalla Neram (PM)",
+                titleTa = "கௌரி நல்ல நேரம் (மாலை)",
+                timeRangeText = TC_GOWRI_PM[weekdayIdx],
+                category = DailyTimingCategory.AUSPICIOUS
+            ),
+            DailyTimingSlot(
+                id = "tc_rahu_kalam",
+                titleEn = "Rahu Kalam",
+                titleTa = "ராகு காலம்",
+                timeRangeText = formatStandardOctantRange(RAHU_OCTANT[weekdayIdx]),
+                category = DailyTimingCategory.INAUSPICIOUS
+            ),
+            DailyTimingSlot(
+                id = "tc_yamagandam",
+                titleEn = "Yamagandam",
+                titleTa = "எமகண்டம்",
+                timeRangeText = formatStandardOctantRange(YAMA_OCTANT[weekdayIdx]),
+                category = DailyTimingCategory.INAUSPICIOUS
+            ),
+            DailyTimingSlot(
+                id = "tc_kuligai",
+                titleEn = "Kuligai",
+                titleTa = "குளிகை",
+                timeRangeText = formatStandardOctantRange(KULIGAI_OCTANT[weekdayIdx]),
+                category = DailyTimingCategory.NEUTRAL_REPEAT
+            )
+        )
+
+        // 1. Shoolam & Pariharam
+        val shoolamIndicator = TamilCalendarIndicator(
+            id = "shoolam",
+            labelEn = "Shoolam & Pariharam",
+            labelTa = "சூலம் & பரிகாரம்",
+            valueEn = SHOOLAM_DIR_EN[weekdayIdx],
+            valueTa = SHOOLAM_DIR_TA[weekdayIdx],
+            subValueEn = "Remedy: ${SHOOLAM_REMEDY_EN[weekdayIdx]}",
+            subValueTa = "பரிகாரம்: ${SHOOLAM_REMEDY_TA[weekdayIdx]}",
+            category = DailyTimingCategory.NEUTRAL_REPEAT
+        )
+
+        // Nakshatra & transition time before next sunrise
+        val span = 360.0 / 27.0
+        val moonRiseLon = siderealLonAt(Graha.MOON, sunriseMs, ayanamsaType)
+        val nakIdx = floor(moonRiseLon / span).toInt().coerceIn(0, 26)
+        val nextNakIdx = (nakIdx + 1) % 27
+        val targetDeg = EphemerisEngine.normalize360((nakIdx + 1) * span)
+        val nakEndMs = findForwardAngleBoundary(sunriseMs, targetDeg, 36) { t ->
+            siderealLonAt(Graha.MOON, t, ayanamsaType)
+        }
+        val transitionsBeforeNextSunrise = nakEndMs in (sunriseMs + 60_000L) until nextSunriseMs
+        val nakEndTimeText = formatLocalTime(nakEndMs, utcOffsetMinutes)
+
+        // 2. Nokku Naal
+        val (nokkuEn, nokkuTa, nokkuCat) = describeNokkuNaal(nakIdx)
+        val (nextNokkuEn, nextNokkuTa, _) = describeNokkuNaal(nextNakIdx)
+        val nokkuShortEn = nextNokkuEn.removeSuffix(" Naal")
+        val nokkuShortTa = nextNokkuTa.removeSuffix(" நாள்")
+        val curNak = AstroConstants.NAKSHATRAS[nakIdx]
+        val nokkuSubEn = if (transitionsBeforeNextSunrise) {
+            "Until $nakEndTimeText, then $nokkuShortEn"
+        } else {
+            "Full day • ${curNak.enName}"
+        }
+        val nokkuSubTa = if (transitionsBeforeNextSunrise) {
+            "$nakEndTimeText வரை, பின் $nokkuShortTa"
+        } else {
+            "முழு நாள் • ${curNak.taName}"
+        }
+        val nokkuIndicator = TamilCalendarIndicator(
+            id = "nokku_naal",
+            labelEn = "Nokku Naal",
+            labelTa = "நோக்கு நாள்",
+            valueEn = nokkuEn,
+            valueTa = nokkuTa,
+            subValueEn = nokkuSubEn,
+            subValueTa = nokkuSubTa,
+            category = nokkuCat
+        )
+
+        // 3. Siddha / Amirtha / Marana Yogam (weekday × nakshatra lookup)
+        val yogamCode = NATCHATHIRA_YOGAM[weekdayIdx][nakIdx]
+        val (yogamEn, yogamTa, yogamCat) = describeNatchathiraYogam(yogamCode)
+        val nextYogamCode = NATCHATHIRA_YOGAM[weekdayIdx][nextNakIdx]
+        val (nextYogamEn, nextYogamTa, _) = describeNatchathiraYogam(nextYogamCode)
+        val yogamSubEn = if (transitionsBeforeNextSunrise) {
+            "Until $nakEndTimeText, then $nextYogamEn"
+        } else {
+            "Full day"
+        }
+        val yogamSubTa = if (transitionsBeforeNextSunrise) {
+            "$nakEndTimeText வரை, பின் $nextYogamTa"
+        } else {
+            "முழு நாள்"
+        }
+        val yogamIndicator = TamilCalendarIndicator(
+            id = "natchathira_yogam",
+            labelEn = "Natchathira Yogam",
+            labelTa = "நட்சத்திர யோகம்",
+            valueEn = yogamEn,
+            valueTa = yogamTa,
+            subValueEn = yogamSubEn,
+            subValueTa = yogamSubTa,
+            category = yogamCat
+        )
+
+        // 4. Day Status / Kari Naal & Subha Muhurtham
+        val isKariNaal = KARI_NAAL_DAYS[tamilSolarDate.monthIndex]?.contains(tamilSolarDate.dayNumber) == true
+        val tithiRiseIdx = floor(tithiAngleAt(sunriseMs, ayanamsaType) / 12.0).toInt().coerceIn(0, 29)
+        val isAshtami = tithiRiseIdx == 7 || tithiRiseIdx == 22
+        val isNavami = tithiRiseIdx == 8 || tithiRiseIdx == 23
+        val isRiktaOrAmavasai = tithiRiseIdx in setOf(3, 8, 13, 18, 23, 28, 29)
+        val isGoodYogam = yogamCode == 'A' || yogamCode == 'S'
+        val isSubhaMuhurtham = !isKariNaal && isGoodYogam && !isAshtami && !isNavami &&
+            !isRiktaOrAmavasai && nakIdx in MUHURTHAM_NAKSHATRAS
+
+        val dayBadges = ArrayList<VratamTag>(2)
+        val dayStatusIndicator = when {
+            isKariNaal -> {
+                dayBadges += VratamTag("kari_naal", "KARI NAAL", "கரிநாள்", 0xFFEF4444)
+                TamilCalendarIndicator(
+                    id = "day_status",
+                    labelEn = "Day Status",
+                    labelTa = "நாள் சிறப்பு",
+                    valueEn = "Kari Naal",
+                    valueTa = "கரிநாள்",
+                    subValueEn = "Avoid new auspicious ventures",
+                    subValueTa = "புதிய சுப காரியங்களைத் தவிர்க்கவும்",
+                    category = DailyTimingCategory.INAUSPICIOUS
+                )
+            }
+            isAshtami || isNavami -> {
+                val badgeId = if (isAshtami) "ashtami" else "navami"
+                val enLabel = if (isAshtami) "Ashtami Caution" else "Navami Caution"
+                val taLabel = if (isAshtami) "அஷ்டமி" else "நவமி"
+                dayBadges += VratamTag(badgeId, enLabel.uppercase(Locale.US), taLabel, 0xFFF59E0B)
+                TamilCalendarIndicator(
+                    id = "day_status",
+                    labelEn = "Day Status",
+                    labelTa = "நாள் சிறப்பு",
+                    valueEn = enLabel,
+                    valueTa = taLabel,
+                    subValueEn = "Avoid auspicious beginnings",
+                    subValueTa = "சுப துவக்கங்களைத் தவிர்க்கவும்",
+                    category = DailyTimingCategory.NEUTRAL_REPEAT
+                )
+            }
+            isSubhaMuhurtham -> {
+                dayBadges += VratamTag("muhurtham", "SUBHA MUHURTHAM", "சுப முகூர்த்தம்", 0xFF10B981)
+                TamilCalendarIndicator(
+                    id = "day_status",
+                    labelEn = "Day Status",
+                    labelTa = "நாள் சிறப்பு",
+                    valueEn = "Subha Muhurtham",
+                    valueTa = "சுப முகூர்த்தத்திற்கு உகந்தது",
+                    subValueEn = "Auspicious for ceremonies",
+                    subValueTa = "சுப நிகழ்வுகளுக்கு உகந்தது",
+                    category = DailyTimingCategory.AUSPICIOUS
+                )
+            }
+            else -> {
+                TamilCalendarIndicator(
+                    id = "day_status",
+                    labelEn = "Day Status",
+                    labelTa = "நாள் சிறப்பு",
+                    valueEn = "Normal Routine Day",
+                    valueTa = "சாதாரண நன்னாள்",
+                    subValueEn = "Suitable for daily routine",
+                    subValueTa = "வழக்கமான பணிகளுக்கு உகந்தது",
+                    category = DailyTimingCategory.NEUTRAL_REPEAT
+                )
+            }
+        }
+
+        return TamilCalendarSection(
+            timings = timings,
+            indicators = listOf(shoolamIndicator, nokkuIndicator, yogamIndicator, dayStatusIndicator),
+            dayBadges = dayBadges
+        )
+    }
+
+    private fun formatStandardOctantRange(octantIdx: Int): String {
+        val startMin = 6 * 60 + octantIdx * 90
+        val endMin = startMin + 90
+        return "${formatMinutes12h(startMin)} – ${formatMinutes12h(endMin)}"
+    }
+
+    private fun formatMinutes12h(totalMinutes: Int): String {
+        val wrapped = ((totalMinutes % 1440) + 1440) % 1440
+        val hour24 = wrapped / 60
+        val min = wrapped % 60
+        val amPm = if (hour24 < 12) "AM" else "PM"
+        val hour12 = when {
+            hour24 == 0 -> 12
+            hour24 > 12 -> hour24 - 12
+            else -> hour24
+        }
+        return String.format(Locale.US, "%02d:%02d %s", hour12, min, amPm)
+    }
+
+    private fun describeNokkuNaal(nakIdx: Int): Triple<String, String, DailyTimingCategory> = when (nakIdx) {
+        in MEL_NOKKU_NAKSHATRAS -> Triple("Mel Nokku Naal", "மேல்நோக்கு நாள்", DailyTimingCategory.AUSPICIOUS)
+        in KEEZH_NOKKU_NAKSHATRAS -> Triple("Keezh Nokku Naal", "கீழ்நோக்கு நாள்", DailyTimingCategory.NEUTRAL_REPEAT)
+        else -> Triple("Sama Nokku Naal", "சமநோக்கு நாள்", DailyTimingCategory.AUSPICIOUS)
+    }
+
+    private fun describeNatchathiraYogam(code: Char): Triple<String, String, DailyTimingCategory> = when (code) {
+        'A' -> Triple("Amirtha Yogam", "அமிர்த யோகம்", DailyTimingCategory.AUSPICIOUS)
+        'S' -> Triple("Siddha Yogam", "சித்த யோகம்", DailyTimingCategory.AUSPICIOUS)
+        'P' -> Triple("Prabalarishta Yogam", "பிரபலாரிஷ்ட யோகம்", DailyTimingCategory.INAUSPICIOUS)
+        else -> Triple("Marana Yogam", "மரண யோகம்", DailyTimingCategory.INAUSPICIOUS)
     }
 
     /**

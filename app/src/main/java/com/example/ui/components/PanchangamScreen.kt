@@ -72,10 +72,13 @@ import com.example.astro.DailyTimingSlot
 import com.example.astro.HoraSlot
 import com.example.astro.PanchangamLimbEntry
 import com.example.astro.PanchangamSnapshot
+import com.example.astro.TamilCalendarIndicator
 import com.example.ui.BilingualStrings.caps
 import com.example.ui.BilingualStrings.capsIfEn
 import com.example.ui.BilingualStrings.t
 import com.example.ui.PanchangamUiState
+import com.example.ui.theme.ArrakisDisplayFontFamily
+import com.example.ui.theme.DuneTamilFontFamily
 import com.example.ui.theme.LocalJyotishColors
 import com.example.ui.theme.cardHairlineBorder
 import com.example.ui.theme.grahaPillPalette
@@ -1078,7 +1081,169 @@ fun PanchangamDailyTimingsCard(
                     }
                 }
             }
+
+            // Subordinate Tamil Calendar sub-section (standard 6 AM–6 PM printed timings + 4 daily indicators)
+            val tc = snapshot.tamilCalendar
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.height(8.dp))
+                HorizontalDivider(
+                    thickness = 0.8.dp,
+                    color = colors.accentGold.copy(alpha = 0.22f)
+                )
+                Spacer(Modifier.height(6.dp))
+                LiveFitText(
+                    text = caps(lang, "Tamil Calendar", "தமிழ் நாள்காட்டி"),
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily,
+                        letterSpacing = if (lang == AppLanguage.EN) 0.3.sp else 0.sp
+                    ),
+                    fontWeight = FontWeight.Bold,
+                    color = colors.accentGold,
+                    maxFontSize = if (lang == AppLanguage.TA) 11.5.sp else 12.sp,
+                    minFontSize = 9.sp,
+                    maxLines = 1,
+                    modifier = Modifier.testTag("tamil_calendar_section_title")
+                )
+                Spacer(Modifier.height(6.dp))
+
+                // 7 standard 6 AM–6 PM printed timing slots (1-col < 460dp, 2-col >= 460dp)
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val tcTwoCol = maxWidth >= 460.dp
+                    val tcRows = if (tcTwoCol) tc.timings.chunked(2) else null
+                    if (tcTwoCol && tcRows != null) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            tcRows.forEachIndexed { idx, pair ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    TimingSlotTile(pair[0], lang, Modifier.weight(1f))
+                                    if (pair.size > 1) {
+                                        TimingSlotTile(pair[1], lang, Modifier.weight(1f))
+                                    } else {
+                                        Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                                if (idx < tcRows.lastIndex) {
+                                    HorizontalDivider(
+                                        color = colors.border.copy(alpha = 0.55f),
+                                        thickness = 0.6.dp
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            tc.timings.forEachIndexed { idx, slot ->
+                                TimingSlotTile(slot, lang, Modifier.fillMaxWidth())
+                                if (idx < tc.timings.lastIndex) {
+                                    HorizontalDivider(
+                                        color = colors.border.copy(alpha = 0.55f),
+                                        thickness = 0.6.dp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+
+                // 4 traditional daily indicators (1-col < 340dp, 2x2 340..<680dp, 4-col >= 680dp)
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val indicatorCols = when {
+                        maxWidth >= 680.dp -> 4
+                        maxWidth >= 340.dp -> 2
+                        else -> 1
+                    }
+                    val rows = tc.indicators.chunked(indicatorCols)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("tamil_calendar_indicators_grid"),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rows.forEach { rowItems ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                rowItems.forEach { indicator ->
+                                    TamilCalendarIndicatorTile(
+                                        indicator = indicator,
+                                        lang = lang,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                repeat(indicatorCols - rowItems.size) {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun TamilCalendarIndicatorTile(
+    indicator: TamilCalendarIndicator,
+    lang: AppLanguage,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalJyotishColors.current
+    val accent = when (indicator.category) {
+        DailyTimingCategory.AUSPICIOUS -> Color(0xFF10B981)
+        DailyTimingCategory.NEUTRAL_REPEAT -> Color(0xFFF59E0B)
+        DailyTimingCategory.INAUSPICIOUS -> Color(0xFFEF4444)
+    }
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(colors.elevated)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .testTag("tamil_calendar_indicator_${indicator.id}"),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(accent)
+            )
+            LiveFitText(
+                text = indicator.label(lang),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+                color = colors.textSecondary,
+                maxFontSize = 10.5.sp,
+                minFontSize = 7.5.sp,
+                maxLines = 2
+            )
+        }
+        LiveFitText(
+            text = indicator.value(lang),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Bold,
+            color = colors.textPrimary,
+            maxFontSize = 12.5.sp,
+            minFontSize = 9.sp,
+            maxLines = 2
+        )
+        Text(
+            text = indicator.subValue(lang),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Normal,
+            color = colors.textSecondary,
+            lineHeight = 14.sp,
+            maxLines = 3
+        )
     }
 }
 
