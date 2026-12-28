@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutoutPadding
@@ -624,14 +625,19 @@ private fun Mode1BirthChartLazyList(
         viewModel.consumeScrollToDashaEvent()
     }
 
-    val horizontalMargin = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
-    val sectionGap = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 20.dp
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val horizontalMargin = when {
+        widthDp >= 840 -> 32.dp
+        widthDp >= 600 -> 24.dp
+        else -> 14.dp
+    }
+    val sectionGap = if (widthDp >= 600) 24.dp else 20.dp
 
     LazyColumn(
         state = lazyListState,
         modifier = Modifier
             .fillMaxWidth()
-            .widthIn(max = 840.dp),
+            .widthIn(max = 1080.dp),
         contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
@@ -738,14 +744,19 @@ private fun Mode4PanchangamLazyList(
         }
     }
 
-    val horizontalMargin = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
-    val sectionGap = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 20.dp
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val horizontalMargin = when {
+        widthDp >= 840 -> 32.dp
+        widthDp >= 600 -> 24.dp
+        else -> 14.dp
+    }
+    val sectionGap = if (widthDp >= 600) 24.dp else 20.dp
 
     LazyColumn(
         state = lazyListState,
         modifier = Modifier
             .fillMaxWidth()
-            .widthIn(max = 840.dp),
+            .widthIn(max = 1080.dp),
         contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(sectionGap)
     ) {
@@ -810,14 +821,19 @@ private fun Mode2TimeMachineLazyList(
     val tmState by viewModel.timeMachineState.collectAsStateWithLifecycle()
     val lazyListState = rememberLazyListState()
 
-    val horizontalMargin = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
-    val sectionGap = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 20.dp
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val horizontalMargin = when {
+        widthDp >= 840 -> 32.dp
+        widthDp >= 600 -> 24.dp
+        else -> 14.dp
+    }
+    val sectionGap = if (widthDp >= 600) 24.dp else 20.dp
 
     LazyColumn(
         state = lazyListState,
         modifier = Modifier
             .fillMaxWidth()
-            .widthIn(max = 840.dp),
+            .widthIn(max = 1080.dp),
         contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(sectionGap)
     ) {
@@ -888,14 +904,19 @@ private fun Mode3PoruthamLazyList(
         poruthamState.clashChecks.items.filter { it.status != PoruthamStatus.HARMONIOUS }
     }
 
-    val horizontalMargin = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
-    val sectionGap = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 20.dp
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val horizontalMargin = when {
+        widthDp >= 840 -> 32.dp
+        widthDp >= 600 -> 24.dp
+        else -> 14.dp
+    }
+    val sectionGap = if (widthDp >= 600) 24.dp else 20.dp
 
     LazyColumn(
         state = lazyListState,
         modifier = Modifier
             .fillMaxWidth()
-            .widthIn(max = 840.dp),
+            .widthIn(max = 1080.dp),
         contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(sectionGap)
     ) {
@@ -987,14 +1008,21 @@ private fun Mode5StudyChartsLazyList(
 ) {
     val studyState by viewModel.studyChartsState.collectAsStateWithLifecycle()
 
-    val horizontalMargin = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 16.dp
-    val sectionGap = if (LocalConfiguration.current.screenWidthDp >= 600) 24.dp else 20.dp
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val horizontalMargin = when {
+        widthDp >= 840 -> 32.dp
+        widthDp >= 600 -> 24.dp
+        else -> 14.dp
+    }
+    val sectionGap = if (widthDp >= 600) 24.dp else 20.dp
+    val availableContentDp = minOf(widthDp, 1080) - (horizontalMargin.value.toInt() * 2)
+    val useTwoColumnStudyGrid = availableContentDp >= 640
 
     LazyColumn(
         state = lazyListState,
         modifier = Modifier
             .fillMaxWidth()
-            .widthIn(max = 840.dp),
+            .widthIn(max = 1080.dp),
         contentPadding = PaddingValues(horizontal = horizontalMargin, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(sectionGap)
     ) {
@@ -1019,6 +1047,37 @@ private fun Mode5StudyChartsLazyList(
                     lang = lang,
                     onClearFilters = viewModel::clearStudyFilters
                 )
+            }
+        } else if (useTwoColumnStudyGrid) {
+            val pairs = studyState.filteredCards.items.chunked(2)
+            items(
+                items = pairs,
+                key = { pair -> "${pair[0].record.id}_${pair.getOrNull(1)?.record?.id ?: "single"}" },
+                contentType = { "study_chart_row" }
+            ) { pair ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    StudyChartItemCard(
+                        card = pair[0],
+                        lang = lang,
+                        onOpenChart = { viewModel.loadStudyChartIntoMode1(pair[0].record) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    val second = pair.getOrNull(1)
+                    if (second != null) {
+                        StudyChartItemCard(
+                            card = second,
+                            lang = lang,
+                            onOpenChart = { viewModel.loadStudyChartIntoMode1(second.record) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
             }
         } else {
             items(

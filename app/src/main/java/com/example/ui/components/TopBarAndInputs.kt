@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
@@ -81,6 +82,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -151,7 +153,7 @@ fun JyotishTopAppBar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .widthIn(max = 840.dp)
+                        .widthIn(max = 1080.dp)
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -187,7 +189,7 @@ fun JyotishTopAppBar(
                             .padding(end = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(1.dp)
                     ) {
-                        AutoFitSingleLineText(
+                        LiveFitText(
                             text = t(lang, "THIRUKANIDHAM", "திருக்கணிதம்"),
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontFamily = if (lang == AppLanguage.TA) DuneTamilFontFamily else ArrakisDisplayFontFamily,
@@ -196,10 +198,11 @@ fun JyotishTopAppBar(
                             fontWeight = FontWeight.Bold,
                             color = colors.textPrimary,
                             maxFontSize = titleFontSize,
-                            minFontSize = 10.sp,
+                            minFontSize = 9.sp,
+                            lang = lang,
                             modifier = Modifier.fillMaxWidth()
                         )
-                        AutoFitSingleLineText(
+                        LiveFitText(
                             text = microSubtitle,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Medium,
@@ -207,7 +210,9 @@ fun JyotishTopAppBar(
                             ),
                             color = colors.textSecondary,
                             maxFontSize = 10.5.sp,
-                            minFontSize = 7.5.sp,
+                            minFontSize = 7.sp,
+                            maxLines = 2,
+                            lang = lang,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("active_screen_badge")
@@ -326,7 +331,7 @@ fun JyotishNavigationDrawerSheet(
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                Text(
+                LiveFitText(
                     text = t(lang, "MENU", "பட்டியல்"),
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontFamily = titleFamily,
@@ -334,8 +339,9 @@ fun JyotishNavigationDrawerSheet(
                         letterSpacing = if (lang == AppLanguage.EN) 0.35.sp else 0.sp
                     ),
                     color = colors.accentGold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxFontSize = 17.5.sp,
+                    minFontSize = 11.sp,
+                    lang = lang
                 )
                 HorizontalDivider(
                     color = colors.textPrimary.copy(alpha = 0.08f),
@@ -456,7 +462,7 @@ fun JyotishNavigationDrawerSheet(
                                             modifier = Modifier.size(17.dp)
                                         )
                                     }
-                                    Text(
+                                    LiveFitText(
                                         text = t(lang, "SAVED CHARTS", "சேமித்த ஜாதகங்கள்"),
                                         style = MaterialTheme.typography.titleSmall.copy(
                                             fontFamily = titleFamily,
@@ -464,8 +470,9 @@ fun JyotishNavigationDrawerSheet(
                                             letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
                                         ),
                                         color = colors.textPrimary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        maxFontSize = 13.5.sp,
+                                        minFontSize = 9.sp,
+                                        lang = lang
                                     )
                                 }
                                 if (savedProfilesCount > 0) {
@@ -564,7 +571,7 @@ private fun DrawerModeItem(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text(
+                LiveFitText(
                     text = title,
                     style = MaterialTheme.typography.titleSmall.copy(
                         fontFamily = titleFamily,
@@ -573,10 +580,11 @@ private fun DrawerModeItem(
                         letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
                     ),
                     color = if (selected) colors.accentGold else colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxFontSize = 13.sp,
+                    minFontSize = 8.5.sp,
+                    lang = lang
                 )
-                Text(
+                LiveFitText(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = subtitleFamily,
@@ -585,8 +593,9 @@ private fun DrawerModeItem(
                         letterSpacing = if (lang == AppLanguage.EN) 0.5.sp else 0.sp
                     ),
                     color = colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxFontSize = 10.sp,
+                    minFontSize = 8.sp,
+                    lang = lang
                 )
             }
         }
@@ -637,15 +646,17 @@ fun BirthInputsCard(
                         .padding(end = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(
+                    LiveFitText(
                         text = caps(lang, "Birth Details", "பிறப்பு விவரங்கள்"),
                         style = MaterialTheme.typography.titleMedium.copy(
                             letterSpacing = capsSpacing
                         ),
                         fontWeight = FontWeight.Bold,
                         color = colors.textPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxFontSize = if (lang == AppLanguage.TA) 13.5.sp else 14.sp,
+                        minFontSize = 9.5.sp,
+                        lang = lang,
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Surface(
                         shape = RoundedCornerShape(999.dp),
@@ -663,13 +674,15 @@ fun BirthInputsCard(
                                 tint = colors.accentGold,
                                 modifier = Modifier.size(12.dp)
                             )
-                            Text(
+                            LiveFitText(
                                 text = state.ageBadge(lang),
                                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.textSecondary,
-                                maxLines = 1,
-                                softWrap = false
+                                maxFontSize = 11.sp,
+                                minFontSize = 7.5.sp,
+                                maxLines = 2,
+                                lang = lang
                             )
                         }
                     }
@@ -704,184 +717,137 @@ fun BirthInputsCard(
                 }
             }
 
-            // Adaptive 2-column input grid (keeps 3 compact rows on phones >= 235dp, stacks only in ultra-narrow split-screen)
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val stackInputs = maxWidth < 235.dp
-
-                val dobBox: @Composable (Modifier) -> Unit = { mod ->
-                    InputSelectorBox(
-                        label = caps(lang, "Date of Birth", "பிறந்த தேதி"),
-                        value = state.dateDisplayText,
-                        icon = Icons.Default.CalendarMonth,
-                        lang = lang,
-                        testTag = "dob_picker_button",
-                        modifier = mod,
-                        onClick = { showDatePicker = true }
-                    )
-                }
-                val tobBox: @Composable (Modifier) -> Unit = { mod ->
-                    InputSelectorBox(
-                        label = caps(lang, "Time of Birth", "பிறப்பு நேரம்"),
-                        value = state.timeDisplayText,
-                        icon = Icons.Default.AccessTime,
-                        lang = lang,
-                        testTag = "tob_picker_button",
-                        modifier = mod,
-                        onClick = { showTimeDialog = true }
-                    )
-                }
-                val locationBox: @Composable (Modifier) -> Unit = { mod ->
-                    InputSelectorBox(
-                        label = caps(lang, "Location", "பிறந்த ஊர்"),
-                        value = state.cityName,
-                        icon = Icons.Default.LocationOn,
-                        lang = lang,
-                        testTag = "city_selector_button",
-                        modifier = mod,
-                        onClick = onOpenCitySheet
-                    )
-                }
-                val utcBox: @Composable (Modifier) -> Unit = { mod ->
-                    Box(modifier = mod) {
-                        InputSelectorBox(
-                            label = caps(lang, "UTC Offset", "நேர மண்டலம்"),
-                            value = state.utcOffsetDisplayText,
-                            icon = Icons.Default.Public,
-                            lang = lang,
-                            testTag = "utc_offset_dropdown",
-                            isLoading = state.isResolvingCoordTz,
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = { showUtcMenu = true }
-                        )
-                        DropdownMenu(
-                            expanded = showUtcMenu,
-                            onDismissRequest = { showUtcMenu = false },
-                            containerColor = colors.card,
-                            modifier = Modifier.height(320.dp)
-                        ) {
-                            if (state.isTimezoneManualOverride) {
-                                DropdownMenuItem(
-                                    leadingIcon = {
-                                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    },
-                                    text = {
-                                        Text(
-                                            text = t(lang, "Reset to Auto (${state.ianaTimezone})", "தானியங்கி (${state.ianaTimezone})"),
-                                            color = colors.accentGold,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    },
-                                    onClick = {
-                                        showUtcMenu = false
-                                        onResetAutoTimezone()
-                                    }
-                                )
-                                HorizontalDivider(color = colors.border)
-                            }
-                            LocationAndTimezoneService.STANDARD_UTC_OFFSETS_MINUTES.forEach { offsetMin ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = LocationAndTimezoneService.formatUtcOffset(offsetMin),
-                                            fontWeight = if (offsetMin == state.utcOffsetMinutes) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (offsetMin == state.utcOffsetMinutes) colors.accentGold else colors.textPrimary
-                                        )
-                                    },
-                                    onClick = {
-                                        showUtcMenu = false
-                                        onSelectManualUtcOffset(offsetMin)
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-                val latitudeField: @Composable (Modifier) -> Unit = { mod ->
-                    OutlinedTextField(
-                        value = state.latitudeText,
-                        onValueChange = { onCoordsEdited(it, state.longitudeText) },
-                        label = {
-                            Text(
-                                text = caps(lang, "Latitude (°N / -°S)", "அட்சரேகை (°வ / -°தெ)"),
-                                fontSize = 10.sp,
-                                letterSpacing = if (lang == AppLanguage.EN) 0.7.sp else 0.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        colors = jyotishFilledTextFieldColors(colors),
-                        modifier = mod.testTag("latitude_input")
-                    )
-                }
-                val longitudeField: @Composable (Modifier) -> Unit = { mod ->
-                    OutlinedTextField(
-                        value = state.longitudeText,
-                        onValueChange = { onCoordsEdited(state.latitudeText, it) },
-                        label = {
-                            Text(
-                                text = caps(lang, "Longitude (°E / -°W)", "தீர்க்கரேகை (°கி / -°மே)"),
-                                fontSize = 10.sp,
-                                letterSpacing = if (lang == AppLanguage.EN) 0.7.sp else 0.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        colors = jyotishFilledTextFieldColors(colors),
-                        modifier = mod.testTag("longitude_input")
-                    )
-                }
-
-                Column(
+            // Intrinsic self-measuring 2-column input grid (stacks gracefully on ultra-narrow panes)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                LiveSplitRow(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    if (stackInputs) {
-                        dobBox(Modifier.fillMaxWidth())
-                        tobBox(Modifier.fillMaxWidth())
-                        locationBox(Modifier.fillMaxWidth())
-                        utcBox(Modifier.fillMaxWidth())
-                        latitudeField(Modifier.fillMaxWidth())
-                        longitudeField(Modifier.fillMaxWidth())
-                    } else {
-                        Row(
+                    gap = 12.dp,
+                    minColumnWidth = 112.dp,
+                    left = {
+                        InputSelectorBox(
+                            label = caps(lang, "Date of Birth", "பிறந்த தேதி"),
+                            value = state.dateDisplayText,
+                            icon = Icons.Default.CalendarMonth,
+                            lang = lang,
+                            testTag = "dob_picker_button",
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            dobBox(Modifier.weight(1f))
-                            tobBox(Modifier.weight(1f))
-                        }
-                        Row(
+                            onClick = { showDatePicker = true }
+                        )
+                    },
+                    right = {
+                        InputSelectorBox(
+                            label = caps(lang, "Time of Birth", "பிறப்பு நேரம்"),
+                            value = state.timeDisplayText,
+                            icon = Icons.Default.AccessTime,
+                            lang = lang,
+                            testTag = "tob_picker_button",
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            locationBox(Modifier.weight(1f))
-                            utcBox(Modifier.weight(1f))
-                        }
-                        Row(
+                            onClick = { showTimeDialog = true }
+                        )
+                    }
+                )
+
+                LiveSplitRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    gap = 12.dp,
+                    minColumnWidth = 112.dp,
+                    left = {
+                        InputSelectorBox(
+                            label = caps(lang, "Location", "பிறந்த ஊர்"),
+                            value = state.cityName,
+                            icon = Icons.Default.LocationOn,
+                            lang = lang,
+                            testTag = "city_selector_button",
+                            allowValueEllipsis = true,
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            latitudeField(Modifier.weight(1f))
-                            longitudeField(Modifier.weight(1f))
+                            onClick = onOpenCitySheet
+                        )
+                    },
+                    right = {
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            InputSelectorBox(
+                                label = caps(lang, "UTC Offset", "நேர மண்டலம்"),
+                                value = state.utcOffsetDisplayText,
+                                icon = Icons.Default.Public,
+                                lang = lang,
+                                testTag = "utc_offset_dropdown",
+                                isLoading = state.isResolvingCoordTz,
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = { showUtcMenu = true }
+                            )
+                            DropdownMenu(
+                                expanded = showUtcMenu,
+                                onDismissRequest = { showUtcMenu = false },
+                                containerColor = colors.card,
+                                modifier = Modifier.height(320.dp)
+                            ) {
+                                if (state.isTimezoneManualOverride) {
+                                    DropdownMenuItem(
+                                        leadingIcon = {
+                                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        },
+                                        text = {
+                                            Text(
+                                                text = t(lang, "Reset to Auto (${state.ianaTimezone})", "தானியங்கி (${state.ianaTimezone})"),
+                                                color = colors.accentGold,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        },
+                                        onClick = {
+                                            showUtcMenu = false
+                                            onResetAutoTimezone()
+                                        }
+                                    )
+                                    HorizontalDivider(color = colors.border)
+                                }
+                                LocationAndTimezoneService.STANDARD_UTC_OFFSETS_MINUTES.forEach { offsetMin ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = LocationAndTimezoneService.formatUtcOffset(offsetMin),
+                                                fontWeight = if (offsetMin == state.utcOffsetMinutes) FontWeight.Bold else FontWeight.Normal,
+                                                color = if (offsetMin == state.utcOffsetMinutes) colors.accentGold else colors.textPrimary
+                                            )
+                                        },
+                                        onClick = {
+                                            showUtcMenu = false
+                                            onSelectManualUtcOffset(offsetMin)
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
-                }
+                )
+
+                LiveSplitRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    gap = 12.dp,
+                    minColumnWidth = 112.dp,
+                    left = {
+                        CoordinateInputTile(
+                            label = caps(lang, "Latitude (°N/-S)", "அட்சரேகை (°வ/-தெ)"),
+                            value = state.latitudeText,
+                            lang = lang,
+                            testTag = "latitude_input",
+                            onValueChange = { onCoordsEdited(it, state.longitudeText) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    },
+                    right = {
+                        CoordinateInputTile(
+                            label = caps(lang, "Longitude (°E/-W)", "தீர்க்கரேகை (°கி/-மே)"),
+                            value = state.longitudeText,
+                            lang = lang,
+                            testTag = "longitude_input",
+                            onValueChange = { onCoordsEdited(state.latitudeText, it) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                )
             }
 
             // Active IANA Timezone + AYANAMSA metadata strip (adaptive FlowRow, deduplicated GMT/UTC offset)
@@ -979,6 +945,59 @@ fun BirthInputsCard(
 }
 
 @Composable
+private fun CoordinateInputTile(
+    label: String,
+    value: String,
+    lang: AppLanguage,
+    testTag: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalJyotishColors.current
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = colors.elevated,
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            LiveFitText(
+                text = label,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 9.5.sp,
+                    letterSpacing = if (lang == AppLanguage.EN) 0.3.sp else 0.sp
+                ),
+                fontWeight = FontWeight.SemiBold,
+                color = colors.textSecondary,
+                maxFontSize = 9.5.sp,
+                minFontSize = 7.5.sp,
+                lang = lang,
+                modifier = Modifier.fillMaxWidth()
+            )
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                cursorBrush = SolidColor(colors.accentGold),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    color = colors.textPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum"
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(testTag)
+            )
+        }
+    }
+}
+
+@Composable
 private fun InputSelectorBox(
     label: String,
     value: String,
@@ -987,6 +1006,7 @@ private fun InputSelectorBox(
     testTag: String,
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
+    allowValueEllipsis: Boolean = false,
     onClick: () -> Unit
 ) {
     val colors = LocalJyotishColors.current
@@ -1002,15 +1022,18 @@ private fun InputSelectorBox(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
+            LiveFitText(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
+                    fontSize = 9.5.sp,
+                    letterSpacing = if (lang == AppLanguage.EN) 0.35.sp else 0.sp
                 ),
                 fontWeight = FontWeight.SemiBold,
                 color = colors.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                maxFontSize = 9.5.sp,
+                minFontSize = 7.5.sp,
+                lang = lang,
+                modifier = Modifier.fillMaxWidth()
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1030,15 +1053,28 @@ private fun InputSelectorBox(
                         modifier = Modifier.size(15.dp)
                     )
                 }
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
+                if (allowValueEllipsis) {
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else {
+                    LiveFitText(
+                        text = value,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textPrimary,
+                        maxFontSize = 14.sp,
+                        minFontSize = 9.sp,
+                        lang = lang,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
     }

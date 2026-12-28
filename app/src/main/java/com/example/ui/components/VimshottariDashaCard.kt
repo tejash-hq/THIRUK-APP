@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -361,145 +362,85 @@ fun VimshottariDashaHeaderCard(
                 )
             }
 
-            // Birth Nakshatra & Balance at Birth Metadata Banner (clean borderless elevated tile)
+            // Birth Nakshatra & Balance at Birth Metadata Banner (intrinsic LiveSplitRow)
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = colors.elevated,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                BoxWithConstraints(
+                val balanceText = if (lang == AppLanguage.TA) {
+                    "${bal.lord.taName}: ${bal.years}ஆ ${bal.months}மா ${bal.days}நா"
+                } else {
+                    "${bal.lord.enName}: ${bal.years}y ${bal.months}m ${bal.days}d"
+                }
+                val nakshatraText = "${state.dashaTree.birthNakshatra.name(lang)}-${state.dashaTree.birthPada}"
+                LiveSplitRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp)
-                ) {
-                    val stacked = maxWidth < 210.dp
-                    val balanceText = if (lang == AppLanguage.TA) {
-                        "${bal.lord.taName}: ${bal.years}ஆ ${bal.months}மா ${bal.days}நா"
-                    } else {
-                        "${bal.lord.enName}: ${bal.years}y ${bal.months}m ${bal.days}d"
-                    }
-                    val nakshatraText = "${state.dashaTree.birthNakshatra.name(lang)}-${state.dashaTree.birthPada}"
-                    if (stacked) {
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    gap = 10.dp,
+                    minColumnWidth = 106.dp,
+                    left = {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalAlignment = Alignment.Start,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            Column(
-                                horizontalAlignment = Alignment.Start,
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                AutoFitSingleLineText(
-                                    text = caps(lang, "Birth Nakshatra", "ஜென்ம நட்சத்திரம்"),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
-                                    ),
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.textSecondary,
-                                    maxFontSize = 11.sp,
-                                    minFontSize = 8.5.sp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                AutoFitSingleLineText(
-                                    text = nakshatraText,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.textPrimary,
-                                    maxFontSize = 14.sp,
-                                    minFontSize = 9.5.sp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            Column(
-                                horizontalAlignment = Alignment.Start,
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                AutoFitSingleLineText(
-                                    text = caps(lang, "Balance at Birth", "ஜென்ம தசை இருப்பு"),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
-                                    ),
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.textSecondary,
-                                    maxFontSize = 11.sp,
-                                    minFontSize = 8.5.sp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                AutoFitSingleLineText(
-                                    text = balanceText,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxFontSize = 14.sp,
-                                    minFontSize = 9.5.sp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
+                            LiveFitText(
+                                text = caps(lang, "Birth Nakshatra", "ஜென்ம நட்சத்திரம்"),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
+                                ),
+                                fontWeight = FontWeight.Bold,
+                                color = colors.textSecondary,
+                                maxFontSize = 11.sp,
+                                minFontSize = 8.sp,
+                                lang = lang,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            LiveFitText(
+                                text = nakshatraText,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.textPrimary,
+                                maxFontSize = 14.sp,
+                                minFontSize = 9.sp,
+                                lang = lang,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
-                    } else {
-                        Row(
+                    },
+                    right = {
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.Top
+                            horizontalAlignment = Alignment.Start,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                horizontalAlignment = Alignment.Start,
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                AutoFitSingleLineText(
-                                    text = caps(lang, "Birth Nakshatra", "ஜென்ம நட்சத்திரம்"),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
-                                    ),
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.textSecondary,
-                                    maxFontSize = 11.sp,
-                                    minFontSize = 8.5.sp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                AutoFitSingleLineText(
-                                    text = nakshatraText,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.textPrimary,
-                                    maxFontSize = 14.sp,
-                                    minFontSize = 9.5.sp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                AutoFitSingleLineText(
-                                    text = caps(lang, "Balance at Birth", "ஜென்ம தசை இருப்பு"),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
-                                    ),
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.textSecondary,
-                                    textAlign = TextAlign.End,
-                                    maxFontSize = 11.sp,
-                                    minFontSize = 8.5.sp,
-                                    contentAlignment = Alignment.CenterEnd,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                AutoFitSingleLineText(
-                                    text = balanceText,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    textAlign = TextAlign.End,
-                                    maxFontSize = 14.sp,
-                                    minFontSize = 9.5.sp,
-                                    contentAlignment = Alignment.CenterEnd,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
+                            LiveFitText(
+                                text = caps(lang, "Balance at Birth", "ஜென்ம தசை இருப்பு"),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
+                                ),
+                                fontWeight = FontWeight.Bold,
+                                color = colors.textSecondary,
+                                maxFontSize = 11.sp,
+                                minFontSize = 8.sp,
+                                lang = lang,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            LiveFitText(
+                                text = balanceText,
+                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxFontSize = 14.sp,
+                                minFontSize = 9.sp,
+                                lang = lang,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
-                }
+                )
             }
         }
     }
@@ -568,7 +509,7 @@ private fun DashaLookupInputBar(
             colors = jyotishFilledTextFieldColors(colors),
             modifier = Modifier
                 .weight(1f)
-                .height(50.dp)
+                .heightIn(min = 56.dp)
                 .testTag("dasha_date_input")
         )
 
@@ -684,13 +625,14 @@ fun DashaFlatRowItem(
                             softWrap = false
                         )
 
-                        Text(
+                        LiveFitText(
                             text = BilingualStrings.dashaLevelName(lang, row.level),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Normal,
                             color = colors.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            maxFontSize = if (lang == AppLanguage.TA) 10.sp else 10.5.sp,
+                            minFontSize = 7.5.sp,
+                            lang = lang,
                             modifier = Modifier.weight(1f, fill = false)
                         )
 
@@ -763,16 +705,17 @@ fun DashaFlatRowItem(
                         }
                     }
                 }
-                Text(
-                    text = dateLineText,
+                LiveFitText(
+                    text = if (durLabel != null) "${row.dateRangeText}  •  $durLabel" else row.dateRangeText,
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontFeatureSettings = "tnum"
                     ),
                     fontWeight = if (isHighlighted) FontWeight.SemiBold else FontWeight.Normal,
                     color = if (isHighlighted) colors.textPrimary else colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    softWrap = false
+                    maxFontSize = if (lang == AppLanguage.TA) 12.sp else 12.5.sp,
+                    minFontSize = 8.sp,
+                    lang = lang,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 if (row.isActiveNow) {

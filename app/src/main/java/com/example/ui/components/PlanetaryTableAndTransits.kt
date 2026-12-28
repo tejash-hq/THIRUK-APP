@@ -105,7 +105,7 @@ fun PlanetaryPositionsTableCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                AutoFitSingleLineText(
+                LiveFitText(
                     text = caps(lang, "Planetary Positions", "கிரக நிலைகள்"),
                     style = MaterialTheme.typography.titleMedium.copy(
                         letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
@@ -113,20 +113,21 @@ fun PlanetaryPositionsTableCard(
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary,
                     maxFontSize = if (lang == AppLanguage.TA) 14.sp else 14.5.sp,
-                    minFontSize = 10.sp,
+                    minFontSize = 9.sp,
+                    lang = lang,
                     modifier = Modifier
                         .weight(1f)
                         .padding(end = 8.dp)
                 )
                 if (selectedVarga == VargaType.D1) {
-                    AutoFitSingleLineText(
+                    LiveFitText(
                         text = t(lang, "Tap for Drishti", "பார்வைக்கு தொடவும்"),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Normal,
                         color = colors.textSecondary,
                         maxFontSize = 10.5.sp,
-                        minFontSize = 8.5.sp,
-                        contentAlignment = Alignment.CenterEnd
+                        minFontSize = 8.sp,
+                        lang = lang
                     )
                 }
             }
@@ -242,7 +243,6 @@ fun PlanetaryPositionsTableCard(
                                     color = colors.textSecondary,
                                     maxLines = 2,
                                     softWrap = true,
-                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier
                                         .width(colNakshatra)
                                         .padding(end = 6.dp)
@@ -462,6 +462,7 @@ private fun TableHeaderCell(label: String, width: androidx.compose.ui.unit.Dp, l
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MajorTransitsStrip(
     state: TransitsUiState,
@@ -472,7 +473,6 @@ fun MajorTransitsStrip(
 ) {
     val colors = LocalJyotishColors.current
     val capsSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
-    val isWideGrid = LocalConfiguration.current.screenWidthDp >= 640
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -504,13 +504,15 @@ fun MajorTransitsStrip(
                             .weight(1f)
                             .padding(end = 8.dp)
                     ) {
-                        AutoFitSingleLineText(
+                        LiveFitText(
                             text = caps(lang, "Major Transits", "முக்கிய கோச்சாரம்"),
                             style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                             fontWeight = FontWeight.Bold,
                             color = colors.textPrimary,
-                            maxFontSize = 16.sp,
-                            minFontSize = 11.sp,
+                            maxFontSize = if (lang == AppLanguage.TA) 13.5.sp else 14.sp,
+                            minFontSize = 9.5.sp,
+                            maxLines = 2,
+                            lang = lang,
                             modifier = Modifier.fillMaxWidth()
                         )
                         if (state.transitTargetDateLabel == null) {
@@ -562,20 +564,18 @@ fun MajorTransitsStrip(
 
                 // Header Row 2: Active custom target date badge + non-wrapping Reset to Today pill
                 if (state.transitTargetDateLabel != null) {
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Surface(
                             shape = RoundedCornerShape(999.dp),
                             color = colors.accentGold.copy(alpha = if (colors.isDark) 0.14f else 0.10f),
                             border = BorderStroke(0.6.dp, colors.accentGold.copy(alpha = 0.45f)),
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .padding(end = 8.dp)
+                            modifier = Modifier.padding(end = 8.dp)
                         ) {
-                            Text(
+                            LiveFitText(
                                 text = t(
                                     lang,
                                     "Transits on: ${state.transitTargetDateLabel}",
@@ -584,8 +584,9 @@ fun MajorTransitsStrip(
                                 style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                 color = colors.accentGold,
                                 fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                maxFontSize = 10.5.sp,
+                                minFontSize = 8.sp,
+                                lang = lang,
                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                             )
                         }
@@ -636,83 +637,36 @@ fun MajorTransitsStrip(
                     CircularProgressIndicator(color = colors.accentGold, modifier = Modifier.size(28.dp))
                 }
             } else if (cards.isNotEmpty()) {
-                if (isWideGrid) {
-                    // Wide foldables/tablets (>= 640dp): 1x4 single row
-                    Row(
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val colCount = computeAdaptiveColumns(
+                        availableWidth = maxWidth,
+                        minCardWidth = 138.dp,
+                        maxCols = 4
+                    )
+                    val rows = cards.items.chunked(colCount)
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.Top
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        for (i in 0..3) {
-                            cards.getOrNull(i)?.let { card ->
-                                key(card.data.graha) {
-                                    TransitPlanetCard(
-                                        card = card,
-                                        lang = lang,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .wrapContentHeight()
-                                    )
+                        rows.forEach { rowCards ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                rowCards.forEach { card ->
+                                    key(card.data.graha) {
+                                        TransitPlanetCard(
+                                            card = card,
+                                            lang = lang,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .wrapContentHeight()
+                                        )
+                                    }
                                 }
-                            }
-                        }
-                    }
-                } else {
-                    // Compact & standard phones (< 640dp): 2x2 grid
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            cards.getOrNull(0)?.let { card ->
-                                key(card.data.graha) {
-                                    TransitPlanetCard(
-                                        card = card,
-                                        lang = lang,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .wrapContentHeight()
-                                    )
-                                }
-                            }
-                            cards.getOrNull(1)?.let { card ->
-                                key(card.data.graha) {
-                                    TransitPlanetCard(
-                                        card = card,
-                                        lang = lang,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .wrapContentHeight()
-                                    )
-                                }
-                            }
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            cards.getOrNull(2)?.let { card ->
-                                key(card.data.graha) {
-                                    TransitPlanetCard(
-                                        card = card,
-                                        lang = lang,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .wrapContentHeight()
-                                    )
-                                }
-                            }
-                            cards.getOrNull(3)?.let { card ->
-                                key(card.data.graha) {
-                                    TransitPlanetCard(
-                                        card = card,
-                                        lang = lang,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .wrapContentHeight()
-                                    )
+                                repeat(colCount - rowCards.size) {
+                                    Spacer(modifier = Modifier.weight(1f))
                                 }
                             }
                         }
@@ -802,8 +756,7 @@ private fun TransitPlanetCard(
                 fontWeight = FontWeight.Normal,
                 color = colors.textSecondary,
                 maxLines = 2,
-                softWrap = true,
-                overflow = TextOverflow.Ellipsis
+                softWrap = true
             )
 
             Text(

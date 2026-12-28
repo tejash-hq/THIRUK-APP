@@ -18,12 +18,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -61,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
@@ -282,16 +285,14 @@ fun TimeMachineSandboxCard(
                                                     .padding(horizontal = 6.dp, vertical = 6.dp),
                                                 contentAlignment = Alignment.Center
                                             ) {
-                                                Text(
+                                                LiveFitText(
                                                     text = "${g.displayName(lang)} (${g.shortLabel(lang)})",
-                                                    style = MaterialTheme.typography.labelSmall.copy(
-                                                        fontSize = 10.5.sp
-                                                    ),
+                                                    style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
                                                     color = if (isSelected) Color.White else pal.content,
-                                                    maxLines = 1,
-                                                    softWrap = false,
-                                                    overflow = TextOverflow.Ellipsis,
+                                                    maxFontSize = 10.5.sp,
+                                                    minFontSize = 6.5.sp,
+                                                    maxLines = 2,
                                                     textAlign = TextAlign.Center
                                                 )
                                             }
@@ -309,7 +310,7 @@ fun TimeMachineSandboxCard(
             // 1:1 Square South Indian 4x4 Sandbox Grid (adaptive max side & GPU-cached)
             val adaptiveMaxChartSide = minOf(
                 460.dp,
-                (LocalConfiguration.current.screenHeightDp.dp - 136.dp).coerceAtLeast(260.dp)
+                (LocalConfiguration.current.screenHeightDp.dp - 136.dp).coerceAtLeast(240.dp)
             )
             Box(
                 modifier = Modifier
@@ -384,23 +385,27 @@ fun TimeMachineSandboxCard(
                                 .fillMaxHeight()
                                 .background(colors.elevated.copy(alpha = 0.65f))
                                 .border(0.5.dp, colors.chartHairlineColor())
-                                .padding(12.dp),
+                                .padding(horizontal = 6.dp, vertical = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                Text(
+                                LiveFitText(
                                     text = t(lang, "Placement Sandbox", "கிரக நிலை அமைப்பு"),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.accentGold,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    maxFontSize = 13.sp,
+                                    minFontSize = 8.sp,
+                                    maxLines = 2,
+                                    lang = lang
                                 )
                                 if (state.selectedPoolGraha != null) {
                                     val sel = state.selectedPoolGraha
-                                    Text(
+                                    LiveFitText(
                                         text = t(
                                             lang,
                                             "Tap any Rasi cell to place ${sel.enName}",
@@ -409,10 +414,14 @@ fun TimeMachineSandboxCard(
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color(sel.badgeColorHex),
                                         fontWeight = FontWeight.Bold,
-                                        textAlign = TextAlign.Center
+                                        textAlign = TextAlign.Center,
+                                        maxFontSize = 10.5.sp,
+                                        minFontSize = 7.sp,
+                                        maxLines = 3,
+                                        lang = lang
                                     )
                                 } else {
-                                    Text(
+                                    LiveFitText(
                                         text = t(
                                             lang,
                                             "${state.sandboxPlacements.size} of 10 bodies placed",
@@ -420,14 +429,23 @@ fun TimeMachineSandboxCard(
                                         ),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = colors.textSecondary,
-                                        textAlign = TextAlign.Center
+                                        textAlign = TextAlign.Center,
+                                        maxFontSize = 10.5.sp,
+                                        minFontSize = 7.sp,
+                                        maxLines = 2,
+                                        lang = lang
                                     )
                                 }
-                                Text(
+                                LiveFitText(
                                     text = "${state.tmStartYearText} – ${state.tmEndYearText}",
                                     style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                                     color = colors.textPrimary,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    maxFontSize = 11.5.sp,
+                                    minFontSize = 7.5.sp,
+                                    maxLines = 1,
+                                    lang = lang
                                 )
                                 Text(
                                     text = state.tmLocation.name,
@@ -524,56 +542,93 @@ fun TimeMachineControlsCard(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val stackInputs = maxWidth < 310.dp
+                val stackAll = maxWidth < 290.dp
+                val twoRowLayout = maxWidth < 400.dp
                 val startYearField: @Composable (Modifier) -> Unit = { mod ->
-                    OutlinedTextField(
-                        value = state.tmStartYearText,
-                        onValueChange = { onUpdateYears(it, state.tmEndYearText) },
-                        label = {
-                            Text(
-                                text = caps(lang, "Start Year", "தொடக்க ஆண்டு"),
-                                fontSize = 10.sp,
-                                letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        singleLine = true,
+                    Surface(
                         shape = RoundedCornerShape(12.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        colors = jyotishFilledTextFieldColors(colors),
-                        modifier = mod.testTag("tm_start_year_input")
-                    )
+                        color = colors.elevated,
+                        modifier = mod
+                            .height(56.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            LiveFitText(
+                                text = caps(lang, "Start Year", "தொடக்க ஆண்டு"),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    letterSpacing = if (lang == AppLanguage.EN) 0.3.sp else 0.sp
+                                ),
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.textSecondary,
+                                maxFontSize = 9.5.sp,
+                                minFontSize = 7.5.sp,
+                                maxLines = 1
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            BasicTextField(
+                                value = state.tmStartYearText,
+                                onValueChange = { onUpdateYears(it, state.tmEndYearText) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontFeatureSettings = "tnum",
+                                    color = colors.textPrimary
+                                ),
+                                cursorBrush = SolidColor(colors.accentGold),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("tm_start_year_input")
+                            )
+                        }
+                    }
                 }
                 val endYearField: @Composable (Modifier) -> Unit = { mod ->
-                    OutlinedTextField(
-                        value = state.tmEndYearText,
-                        onValueChange = { onUpdateYears(state.tmStartYearText, it) },
-                        label = {
-                            Text(
-                                text = caps(lang, "End Year", "முடிவு ஆண்டு"),
-                                fontSize = 10.sp,
-                                letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        singleLine = true,
+                    Surface(
                         shape = RoundedCornerShape(12.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontFeatureSettings = "tnum"
-                        ),
-                        colors = jyotishFilledTextFieldColors(colors),
-                        modifier = mod.testTag("tm_end_year_input")
-                    )
+                        color = colors.elevated,
+                        modifier = mod
+                            .height(56.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            LiveFitText(
+                                text = caps(lang, "End Year", "முடிவு ஆண்டு"),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    letterSpacing = if (lang == AppLanguage.EN) 0.3.sp else 0.sp
+                                ),
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.textSecondary,
+                                maxFontSize = 9.5.sp,
+                                minFontSize = 7.5.sp,
+                                maxLines = 1
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            BasicTextField(
+                                value = state.tmEndYearText,
+                                onValueChange = { onUpdateYears(state.tmStartYearText, it) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontFeatureSettings = "tnum",
+                                    color = colors.textPrimary
+                                ),
+                                cursorBrush = SolidColor(colors.accentGold),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("tm_end_year_input")
+                            )
+                        }
+                    }
                 }
                 val refCityField: @Composable (Modifier) -> Unit = { mod ->
                     Box(modifier = mod) {
@@ -599,12 +654,16 @@ fun TimeMachineControlsCard(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Column {
-                                    Text(
+                                    LiveFitText(
                                         text = caps(lang, "Lagna Ref City", "லக்ன ஊர்"),
-                                        fontSize = 9.5.sp,
-                                        letterSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            letterSpacing = if (lang == AppLanguage.EN) 0.3.sp else 0.sp
+                                        ),
                                         fontWeight = FontWeight.Normal,
-                                        color = colors.textSecondary
+                                        color = colors.textSecondary,
+                                        maxFontSize = 9.5.sp,
+                                        minFontSize = 7.5.sp,
+                                        maxLines = 1
                                     )
                                     Text(
                                         text = state.tmLocation.name,
@@ -636,8 +695,8 @@ fun TimeMachineControlsCard(
                     }
                 }
 
-                if (stackInputs) {
-                    Column(
+                when {
+                    stackAll -> Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -645,8 +704,20 @@ fun TimeMachineControlsCard(
                         endYearField(Modifier.fillMaxWidth())
                         refCityField(Modifier.fillMaxWidth())
                     }
-                } else {
-                    Row(
+                    twoRowLayout -> Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            startYearField(Modifier.weight(1f))
+                            endYearField(Modifier.weight(1f))
+                        }
+                        refCityField(Modifier.fillMaxWidth())
+                    }
+                    else -> Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -764,7 +835,7 @@ fun TimeMachineControlsCard(
                     colors = ButtonDefaults.buttonColors(containerColor = colors.accentGold),
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("tm_search_button")
                 ) {
                     Icon(
@@ -862,7 +933,7 @@ fun TimeMachineResultsHeaderCard(
                     style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary,
-                    maxLines = 2,
+                    maxLines = 3,
                     softWrap = true,
                     modifier = Modifier
                         .weight(1f)
@@ -940,13 +1011,16 @@ fun TimeMachineMatchRowItem(
                 }
             }
 
-            Text(
+            LiveFitText(
                 text = if (lang == AppLanguage.TA) item.durationDaysTa else item.durationDaysEn,
                 style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                 fontWeight = FontWeight.Normal,
                 color = colors.textSecondary,
                 textAlign = TextAlign.End,
-                modifier = Modifier.width(72.dp)
+                maxFontSize = 12.sp,
+                minFontSize = 8.5.sp,
+                maxLines = 1,
+                modifier = Modifier.widthIn(min = 52.dp, max = 76.dp)
             )
 
             Surface(
@@ -1017,16 +1091,21 @@ private fun SandboxRasiCell(
             .clickable(enabled = highlightTarget, onClick = onCellClick)
             .testTag("sandbox_cell_$rasiIndex")
     ) {
+        val isUltraCompactCell = maxWidth < 60.dp
         val isCompactCell = maxWidth < 72.dp
-        val cellPad = if (isCompactCell) 3.dp else 4.dp
+        val cellPad = when {
+            isUltraCompactCell -> 2.dp
+            isCompactCell -> 3.dp
+            else -> 4.dp
+        }
         Box(modifier = Modifier.fillMaxSize().padding(cellPad)) {
         Text(
             text = capsIfEn(lang, AstroConstants.RASIS[rasiIndex].shortName(lang)),
             style = MaterialTheme.typography.titleSmall.copy(
-                fontSize = 8.sp,
-                lineHeight = 9.sp,
+                fontSize = if (isUltraCompactCell) 6.5.sp else 8.sp,
+                lineHeight = if (isUltraCompactCell) 7.5.sp else 9.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = if (lang == AppLanguage.EN) 0.7.sp else 0.sp
+                letterSpacing = if (lang == AppLanguage.EN) 0.45.sp else 0.sp
             ),
             color = colors.textSecondary.copy(alpha = 0.82f),
             modifier = Modifier.align(Alignment.TopEnd)
@@ -1038,7 +1117,11 @@ private fun SandboxRasiCell(
             count == 2 -> 10.sp
             else -> 8.5.sp
         }
-        val fontSize = if (isCompactCell) (baseFontSize.value - 1f).coerceAtLeast(7f).sp else baseFontSize
+        val fontSize = when {
+            isUltraCompactCell -> (baseFontSize.value - 2f).coerceAtLeast(6.5f).sp
+            isCompactCell -> (baseFontSize.value - 1f).coerceAtLeast(7f).sp
+            else -> baseFontSize
+        }
         val baseHPad = when {
             count <= 1 -> 5.dp
             count == 2 -> 4.dp

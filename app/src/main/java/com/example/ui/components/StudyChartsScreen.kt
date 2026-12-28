@@ -265,7 +265,7 @@ private fun ReturnToStudyListPill(
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = titleFamily,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = if (lang == AppLanguage.EN) 0.5.sp else 0.sp
+                    letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
                 ),
                 color = colors.onAccentPrimary,
                 maxLines = 1,
@@ -308,7 +308,7 @@ private fun ClearStudyChartPill(
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = titleFamily,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = if (lang == AppLanguage.EN) 0.5.sp else 0.sp
+                    letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
                 ),
                 color = clearAccent,
                 maxLines = 1,
@@ -321,6 +321,7 @@ private fun ClearStudyChartPill(
 /**
  * Top Filter & Search Header Card for Drawer Screen #5: STUDY CHARTS.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StudyChartsFilterHeaderCard(
     state: StudyChartsUiState,
@@ -448,10 +449,10 @@ fun StudyChartsFilterHeaderCard(
             }
 
             // Compact FILTER BY LAGNA Dropdown + Result Counter / Clear
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Box {
                     val selectedRasi = state.selectedLagnaRasiIndex?.let { AstroConstants.RASIS.getOrNull(it) }
@@ -490,7 +491,7 @@ fun StudyChartsFilterHeaderCard(
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontFamily = titleFamily,
                                     fontWeight = FontWeight.SemiBold,
-                                    letterSpacing = if (lang == AppLanguage.EN) 0.45.sp else 0.sp
+                                    letterSpacing = if (lang == AppLanguage.EN) 0.25.sp else 0.sp
                                 ),
                                 color = if (selectedRasi != null) colors.accentGold else colors.textPrimary,
                                 maxLines = 1,
@@ -638,7 +639,8 @@ private fun StudyCategoryChip(
 fun StudyChartItemCard(
     card: ComputedStudyChartCard,
     lang: AppLanguage,
-    onOpenChart: () -> Unit
+    onOpenChart: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val colors = LocalJyotishColors.current
     val record = card.record
@@ -649,7 +651,7 @@ fun StudyChartItemCard(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
         border = colors.cardHairlineBorder(),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onOpenChart)
@@ -710,13 +712,14 @@ fun StudyChartItemCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
+                LiveFitText(
                     text = "${record.formattedDobDisplay()} • ${record.formattedTobShort()} (${record.offsetLabel})",
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                     fontWeight = FontWeight.Normal,
                     color = colors.textSecondary,
+                    maxFontSize = 11.sp,
+                    minFontSize = 8.5.sp,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.align(Alignment.CenterVertically)
                 )
                 Row(
@@ -789,8 +792,8 @@ fun StudyChartItemCard(
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Normal,
                     color = colors.textPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 4,
+                    softWrap = true,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                 )
             }
@@ -808,8 +811,8 @@ fun StudyChartItemCard(
                             style = MaterialTheme.typography.bodySmall.copy(lineHeight = 20.sp),
                             fontWeight = FontWeight.Normal,
                             color = colors.textSecondary,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 5,
+                            softWrap = true,
                             modifier = Modifier.widthIn(max = 560.dp)
                         )
                         Surface(
@@ -858,8 +861,8 @@ fun StudyChartItemCard(
                             style = MaterialTheme.typography.bodySmall.copy(lineHeight = 20.sp),
                             fontWeight = FontWeight.Normal,
                             color = colors.textSecondary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 4,
+                            softWrap = true,
                             modifier = Modifier
                                 .weight(1f)
                                 .widthIn(max = 560.dp)

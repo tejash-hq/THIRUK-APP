@@ -63,7 +63,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.astro.AppLanguage
@@ -124,7 +123,7 @@ fun PanchangamDateAndCityCard(
                     shape = RoundedCornerShape(10.dp),
                     color = colors.elevated,
                     modifier = Modifier
-                        .height(36.dp)
+                        .heightIn(min = 36.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .clickable { onStepDay(-1) }
                         .testTag("panchangam_prev_day_btn")
@@ -154,7 +153,7 @@ fun PanchangamDateAndCityCard(
                     shape = RoundedCornerShape(10.dp),
                     color = colors.accentGold.copy(alpha = if (colors.isDark) 0.16f else 0.12f),
                     modifier = Modifier
-                        .height(36.dp)
+                        .heightIn(min = 36.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .clickable(onClick = onToday)
                         .testTag("panchangam_today_btn")
@@ -184,7 +183,7 @@ fun PanchangamDateAndCityCard(
                     shape = RoundedCornerShape(10.dp),
                     color = colors.elevated,
                     modifier = Modifier
-                        .height(36.dp)
+                        .heightIn(min = 36.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .clickable { onStepDay(1) }
                         .testTag("panchangam_next_day_btn")
@@ -214,7 +213,7 @@ fun PanchangamDateAndCityCard(
                     shape = RoundedCornerShape(10.dp),
                     color = colors.elevated,
                     modifier = Modifier
-                        .height(36.dp)
+                        .heightIn(min = 36.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .clickable { showDatePicker = true }
                         .testTag("panchangam_pick_date_btn")
@@ -747,8 +746,7 @@ private fun HoraScheduleRow(
                     fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
                     color = colors.textPrimary,
                     maxLines = 2,
-                    softWrap = true,
-                    overflow = TextOverflow.Ellipsis
+                    softWrap = true
                 )
                 Text(
                     text = slot.timeRangeText,
@@ -804,11 +802,15 @@ fun PanchangamFiveLimbsCard(
                     tint = colors.accentGold,
                     modifier = Modifier.size(18.dp)
                 )
-                Text(
+                LiveFitText(
                     text = caps(lang, "Five Panchangam Limbs", "பஞ்சாங்கத்தின் ஐந்து அங்கங்கள்"),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary
+                    color = colors.textPrimary,
+                    maxFontSize = 16.sp,
+                    minFontSize = 10.5.sp,
+                    maxLines = 2,
+                    modifier = Modifier.weight(1f)
                 )
             }
 
@@ -958,8 +960,7 @@ private fun LimbRow(
                     .padding(end = 8.dp)
                     .align(Alignment.CenterVertically),
                 maxLines = 2,
-                softWrap = true,
-                overflow = TextOverflow.Ellipsis
+                softWrap = true
             )
             Text(
                 text = entry.subLabel(lang),
@@ -1045,7 +1046,7 @@ fun PanchangamDailyTimingsCard(
 
             // Responsive 1-col / 2-col unified hairline-divided timing slots
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val twoCol = maxWidth >= 460.dp
+                val twoCol = computeAdaptiveColumns(maxWidth, minCardWidth = 220.dp, maxCols = 2) >= 2
                 val rows = if (twoCol) snapshot.dailyTimings.chunked(2) else null
                 if (twoCol && rows != null) {
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1105,13 +1106,14 @@ private fun SunHorizonPill(
             modifier = Modifier.size(18.dp)
         )
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            AutoFitSingleLineText(
+            LiveFitText(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Normal,
                 color = colors.textSecondary,
                 maxFontSize = 11.sp,
-                minFontSize = 8.5.sp
+                minFontSize = 7.5.sp,
+                maxLines = 2
             )
             AutoFitSingleLineText(
                 text = timeText,

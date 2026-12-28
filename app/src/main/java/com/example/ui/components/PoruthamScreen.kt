@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -265,137 +266,159 @@ fun PoruthamInputsSection(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Row 1: Match Start Year Selector
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = caps(lang, "Match Start Year", "பொருத்தத் தொடக்க ஆண்டு"),
-                            style = MaterialTheme.typography.labelMedium.copy(letterSpacing = capsSpacing),
-                            fontWeight = FontWeight.Bold,
-                            color = colors.textPrimary,
-                            maxLines = 2,
-                            softWrap = true,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = t(
-                                lang,
-                                "30-Yr Parallel Dasha Span: ${state.matchStartYear} – ${state.matchStartYear + 30}",
-                                "30 ஆண்டு தசா ஒப்பீடு: ${state.matchStartYear} – ${state.matchStartYear + 30}"
-                            ),
-                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                            color = colors.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = colors.elevated,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable { onUpdateStartYear(state.matchStartYear - 1) }
-                                .testTag("porutham_year_minus")
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val stackYearRow = maxWidth < 290.dp
+                    val yearTitleBlock: @Composable (Modifier) -> Unit = { mod ->
+                        Column(
+                            modifier = mod,
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Remove,
-                                    contentDescription = "Previous year",
-                                    tint = colors.textPrimary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
+                            LiveFitText(
+                                text = caps(lang, "Match Start Year", "பொருத்தத் தொடக்க ஆண்டு"),
+                                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = capsSpacing),
+                                fontWeight = FontWeight.Bold,
+                                color = colors.textPrimary,
+                                maxFontSize = 12.sp,
+                                minFontSize = 9.sp,
+                                maxLines = 2
+                            )
+                            Text(
+                                text = t(
+                                    lang,
+                                    "30-Yr Parallel Dasha Span: ${state.matchStartYear} – ${state.matchStartYear + 30}",
+                                    "30 ஆண்டு தசா ஒப்பீடு: ${state.matchStartYear} – ${state.matchStartYear + 30}"
+                                ),
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                color = colors.textSecondary,
+                                maxLines = 3,
+                                softWrap = true
+                            )
                         }
-
-                        Box {
+                    }
+                    val yearStepper: @Composable () -> Unit = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = colors.accentGold.copy(alpha = if (colors.isDark) 0.14f else 0.10f),
+                                color = colors.elevated,
                                 modifier = Modifier
-                                    .height(36.dp)
+                                    .size(36.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .clickable { showYearMenu = true }
-                                    .testTag("porutham_year_dropdown")
+                                    .clickable { onUpdateStartYear(state.matchStartYear - 1) }
+                                    .testTag("porutham_year_minus")
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(
-                                        text = state.matchStartYear.toString(),
-                                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-                                        fontWeight = FontWeight.Bold,
-                                        color = colors.accentGold,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
+                                Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Default.KeyboardArrowDown,
-                                        contentDescription = "Pick start year",
-                                        tint = colors.accentGold,
-                                        modifier = Modifier.size(15.dp)
+                                        imageVector = Icons.Default.Remove,
+                                        contentDescription = "Previous year",
+                                        tint = colors.textPrimary,
+                                        modifier = Modifier.size(16.dp)
                                     )
                                 }
                             }
-                            DropdownMenu(
-                                expanded = showYearMenu,
-                                onDismissRequest = { showYearMenu = false },
-                                containerColor = colors.card,
-                                modifier = Modifier.height(280.dp)
+
+                            Box {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = colors.accentGold.copy(alpha = if (colors.isDark) 0.14f else 0.10f),
+                                    modifier = Modifier
+                                        .height(36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable { showYearMenu = true }
+                                        .testTag("porutham_year_dropdown")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            text = state.matchStartYear.toString(),
+                                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                            fontWeight = FontWeight.Bold,
+                                            color = colors.accentGold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Default.KeyboardArrowDown,
+                                            contentDescription = "Pick start year",
+                                            tint = colors.accentGold,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                }
+                                DropdownMenu(
+                                    expanded = showYearMenu,
+                                    onDismissRequest = { showYearMenu = false },
+                                    containerColor = colors.card,
+                                    modifier = Modifier.height(280.dp)
+                                ) {
+                                    for (yr in 1980..2060) {
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    text = "$yr – ${yr + 30}",
+                                                    fontWeight = if (yr == state.matchStartYear) FontWeight.Bold else FontWeight.Normal,
+                                                    color = if (yr == state.matchStartYear) colors.accentGold else colors.textPrimary
+                                                )
+                                            },
+                                            onClick = {
+                                                showYearMenu = false
+                                                onUpdateStartYear(yr)
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = colors.elevated,
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { onUpdateStartYear(state.matchStartYear + 1) }
+                                    .testTag("porutham_year_plus")
                             ) {
-                                for (yr in 1980..2060) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = "$yr – ${yr + 30}",
-                                                fontWeight = if (yr == state.matchStartYear) FontWeight.Bold else FontWeight.Normal,
-                                                color = if (yr == state.matchStartYear) colors.accentGold else colors.textPrimary
-                                            )
-                                        },
-                                        onClick = {
-                                            showYearMenu = false
-                                            onUpdateStartYear(yr)
-                                        }
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.Add,
+                                        contentDescription = "Next year",
+                                        tint = colors.textPrimary,
+                                        modifier = Modifier.size(16.dp)
                                     )
                                 }
                             }
                         }
-
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = colors.elevated,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable { onUpdateStartYear(state.matchStartYear + 1) }
-                                .testTag("porutham_year_plus")
+                    }
+                    if (stackYearRow) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Add,
-                                    contentDescription = "Next year",
-                                    tint = colors.textPrimary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
+                            yearTitleBlock(Modifier.fillMaxWidth())
+                            Box(modifier = Modifier.align(Alignment.End)) { yearStepper() }
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            yearTitleBlock(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp)
+                            )
+                            yearStepper()
                         }
                     }
                 }
+
+
 
                 HorizontalDivider(color = colors.border.copy(alpha = 0.55f), thickness = 0.6.dp)
 
@@ -423,8 +446,8 @@ fun PoruthamInputsSection(
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = colors.textPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 3,
+                            softWrap = true
                         )
                     }
                     Switch(
@@ -699,6 +722,7 @@ private fun PoruthamPersonInputCard(
                 icon = Icons.Default.LocationOn,
                 label = "${person.cityName} (${person.utcOffsetDisplayText})",
                 onClick = onOpenCityPicker,
+                allowEllipsis = true,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -713,13 +737,14 @@ private fun PoruthamPersonInputCard(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Text(
+                        LiveFitText(
                             text = "${t(lang, "Lagna", "லக்னம்")}: ${ch.lagna.rasi.name(lang)} ${ch.lagna.formatCompactDeg()}",
                             style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                             fontWeight = FontWeight.Bold,
                             color = colors.accentGold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            maxFontSize = 11.sp,
+                            minFontSize = 8.5.sp,
+                            maxLines = 1
                         )
                         Text(
                             text = "${t(lang, "Moon", "ராசி")}: ${ch.moon.rasi.name(lang)} • ${ch.moon.nakshatra.name(lang)} (${ch.moon.pada})",
@@ -727,8 +752,7 @@ private fun PoruthamPersonInputCard(
                             fontWeight = FontWeight.Normal,
                             color = colors.textSecondary,
                             maxLines = 2,
-                            softWrap = true,
-                            overflow = TextOverflow.Ellipsis
+                            softWrap = true
                         )
                     }
                 }
@@ -794,7 +818,8 @@ private fun CompactPickerChip(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    allowEllipsis: Boolean = false
 ) {
     val colors = LocalJyotishColors.current
     Surface(
@@ -815,14 +840,26 @@ private fun CompactPickerChip(
                 tint = colors.accentGold,
                 modifier = Modifier.size(15.dp)
             )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.Normal,
-                color = colors.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (allowEllipsis) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    fontWeight = FontWeight.Normal,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            } else {
+                LiveFitText(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    fontWeight = FontWeight.Normal,
+                    color = colors.textPrimary,
+                    maxFontSize = 12.sp,
+                    minFontSize = 8.5.sp,
+                    maxLines = 1
+                )
+            }
         }
     }
 }
@@ -929,7 +966,6 @@ fun PoruthamSideBySideChartsCard(
 ) {
     val colors = LocalJyotishColors.current
     val density = LocalDensity.current
-    val isCompactNarrow = LocalConfiguration.current.screenWidthDp < 350
 
     val drawCache = remember(density) {
         with(density) {
@@ -948,71 +984,78 @@ fun PoruthamSideBySideChartsCard(
             .fillMaxWidth()
             .testTag("porutham_side_by_side_charts")
     ) {
-        if (isCompactNarrow) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                CompactSouthIndianD1Grid(
-                    title = t(lang, "Bride D1", "பெண் D1"),
-                    subtitle = bride.profileName ?: bride.dateDisplayText,
-                    accentColor = Color(0xFFEC4899),
-                    bodiesByRasi = bride.d1BodiesByRasi,
-                    lagnaRasiIndex = bride.lagnaRasiIndex,
-                    drawCache = drawCache,
-                    lang = lang,
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val sideBySide = computeAdaptiveColumns(maxWidth, minCardWidth = 175.dp, maxCols = 2) >= 2
+            if (!sideBySide) {
+                Column(
                     modifier = Modifier
-                        .widthIn(max = 320.dp)
                         .fillMaxWidth()
-                )
-                CompactSouthIndianD1Grid(
-                    title = t(lang, "Groom D1", "ஆண் D1"),
-                    subtitle = groom.profileName ?: groom.dateDisplayText,
-                    accentColor = Color(0xFF3B82F6),
-                    bodiesByRasi = groom.d1BodiesByRasi,
-                    lagnaRasiIndex = groom.lagnaRasiIndex,
-                    drawCache = drawCache,
-                    lang = lang,
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CompactSouthIndianD1Grid(
+                        title = t(lang, "Bride D1", "பெண் D1"),
+                        subtitle = bride.profileName ?: bride.dateDisplayText,
+                        allowSubtitleEllipsis = bride.profileName != null,
+                        accentColor = Color(0xFFEC4899),
+                        bodiesByRasi = bride.d1BodiesByRasi,
+                        lagnaRasiIndex = bride.lagnaRasiIndex,
+                        drawCache = drawCache,
+                        lang = lang,
+                        modifier = Modifier
+                            .widthIn(max = 320.dp)
+                            .fillMaxWidth()
+                    )
+                    CompactSouthIndianD1Grid(
+                        title = t(lang, "Groom D1", "ஆண் D1"),
+                        subtitle = groom.profileName ?: groom.dateDisplayText,
+                        allowSubtitleEllipsis = groom.profileName != null,
+                        accentColor = Color(0xFF3B82F6),
+                        bodiesByRasi = groom.d1BodiesByRasi,
+                        lagnaRasiIndex = groom.lagnaRasiIndex,
+                        drawCache = drawCache,
+                        lang = lang,
+                        modifier = Modifier
+                            .widthIn(max = 320.dp)
+                            .fillMaxWidth()
+                    )
+                }
+            } else {
+                Row(
                     modifier = Modifier
-                        .widthIn(max = 320.dp)
                         .fillMaxWidth()
-                )
-            }
-        } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                CompactSouthIndianD1Grid(
-                    title = t(lang, "Bride D1", "பெண் D1"),
-                    subtitle = bride.profileName ?: bride.dateDisplayText,
-                    accentColor = Color(0xFFEC4899),
-                    bodiesByRasi = bride.d1BodiesByRasi,
-                    lagnaRasiIndex = bride.lagnaRasiIndex,
-                    drawCache = drawCache,
-                    lang = lang,
-                    modifier = Modifier
-                        .weight(1f)
-                        .widthIn(max = 390.dp)
-                )
-                CompactSouthIndianD1Grid(
-                    title = t(lang, "Groom D1", "ஆண் D1"),
-                    subtitle = groom.profileName ?: groom.dateDisplayText,
-                    accentColor = Color(0xFF3B82F6),
-                    bodiesByRasi = groom.d1BodiesByRasi,
-                    lagnaRasiIndex = groom.lagnaRasiIndex,
-                    drawCache = drawCache,
-                    lang = lang,
-                    modifier = Modifier
-                        .weight(1f)
-                        .widthIn(max = 390.dp)
-                )
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    CompactSouthIndianD1Grid(
+                        title = t(lang, "Bride D1", "பெண் D1"),
+                        subtitle = bride.profileName ?: bride.dateDisplayText,
+                        allowSubtitleEllipsis = bride.profileName != null,
+                        accentColor = Color(0xFFEC4899),
+                        bodiesByRasi = bride.d1BodiesByRasi,
+                        lagnaRasiIndex = bride.lagnaRasiIndex,
+                        drawCache = drawCache,
+                        lang = lang,
+                        modifier = Modifier
+                            .weight(1f)
+                            .widthIn(max = 390.dp)
+                    )
+                    CompactSouthIndianD1Grid(
+                        title = t(lang, "Groom D1", "ஆண் D1"),
+                        subtitle = groom.profileName ?: groom.dateDisplayText,
+                        allowSubtitleEllipsis = groom.profileName != null,
+                        accentColor = Color(0xFF3B82F6),
+                        bodiesByRasi = groom.d1BodiesByRasi,
+                        lagnaRasiIndex = groom.lagnaRasiIndex,
+                        drawCache = drawCache,
+                        lang = lang,
+                        modifier = Modifier
+                            .weight(1f)
+                            .widthIn(max = 390.dp)
+                    )
+                }
             }
         }
     }
@@ -1023,6 +1066,7 @@ fun PoruthamSideBySideChartsCard(
 private fun CompactSouthIndianD1Grid(
     title: String,
     subtitle: String,
+    allowSubtitleEllipsis: Boolean = false,
     accentColor: Color,
     bodiesByRasi: ImmutableMap<Int, ImmutableList<PlanetaryPosition>>,
     lagnaRasiIndex: Int,
@@ -1081,14 +1125,26 @@ private fun CompactSouthIndianD1Grid(
                             minFontSize = 8.5.sp,
                             contentAlignment = Alignment.Center
                         )
-                        Text(
-                            text = subtitle,
-                            fontSize = 8.5.sp,
-                            color = colors.textSecondary,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        if (allowSubtitleEllipsis) {
+                            Text(
+                                text = subtitle,
+                                fontSize = 8.5.sp,
+                                color = colors.textSecondary,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        } else {
+                            LiveFitText(
+                                text = subtitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textSecondary,
+                                textAlign = TextAlign.Center,
+                                maxFontSize = 9.sp,
+                                minFontSize = 6.5.sp,
+                                maxLines = 2
+                            )
+                        }
                     }
                 }
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -1212,13 +1268,14 @@ fun PoruthamSummaryAndSignaturesCard(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        AutoFitSingleLineText(
+                        LiveFitText(
                             text = caps(lang, "Structural Compatibility Summary", "லக்ன & தசா பொருத்த சுருக்கம்"),
                             style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                             fontWeight = FontWeight.Bold,
                             color = colors.textPrimary,
                             maxFontSize = 16.sp,
                             minFontSize = 10.sp,
+                            maxLines = 2,
                             modifier = Modifier.fillMaxWidth()
                         )
                         Text(
@@ -1251,13 +1308,14 @@ fun PoruthamSummaryAndSignaturesCard(
                                 .weight(1f)
                                 .padding(end = 8.dp)
                         ) {
-                            AutoFitSingleLineText(
+                            LiveFitText(
                                 text = caps(lang, "Structural Compatibility Summary", "லக்ன & தசா பொருத்த சுருக்கம்"),
                                 style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                                 fontWeight = FontWeight.Bold,
                                 color = colors.textPrimary,
                                 maxFontSize = 16.sp,
                                 minFontSize = 10.5.sp,
+                                maxLines = 2,
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Text(
@@ -1284,39 +1342,75 @@ fun PoruthamSummaryAndSignaturesCard(
             }
 
             // 3 Metric Tiles: Lagna Harmony | Dasha Alignment % | Dasha Sandhi Status
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SummaryMetricTile(
-                    title = caps(lang, "Lagna Harmony", "லக்ன இணக்கம்"),
-                    value = "${analysis.harmoniousCheckCount}/7",
-                    subtitle = if (analysis.clashCount == 0) {
-                        t(lang, "No Clashes", "மோதல் இல்லை")
-                    } else {
-                        t(lang, "${analysis.clashCount} Clash${if (analysis.clashCount == 1) "" else "es"}", "${analysis.clashCount} மோதல்")
-                    },
-                    accent = lagnaCol,
-                    modifier = Modifier.weight(1f)
-                )
-                SummaryMetricTile(
-                    title = caps(lang, "Dasha Match", "தசா ஒத்திசைவு"),
-                    value = "${analysis.dashaAlignmentPercent}%",
-                    subtitle = "${analysis.matchStartYear}–${analysis.matchEndYear}",
-                    accent = dashaCol,
-                    modifier = Modifier.weight(1f)
-                )
-                SummaryMetricTile(
-                    title = caps(lang, "Dasha Sandhi", "தசா சந்தி"),
-                    value = if (analysis.dashaSandhiOverlaps.isEmpty()) {
-                        t(lang, "Clear", "இல்லை")
-                    } else {
-                        "${analysis.dashaSandhiOverlaps.size}"
-                    },
-                    subtitle = analysis.sandhiStatus.label(lang),
-                    accent = sandhiCol,
-                    modifier = Modifier.weight(1f)
-                )
+            val metricFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val metricCols = computeAdaptiveColumns(maxWidth, minCardWidth = (104f * metricFontScale).dp, maxCols = 3)
+                val t1: @Composable (Modifier) -> Unit = { m ->
+                    SummaryMetricTile(
+                        title = caps(lang, "Lagna Harmony", "லக்ன இணக்கம்"),
+                        value = "${analysis.harmoniousCheckCount}/7",
+                        subtitle = if (analysis.clashCount == 0) {
+                            t(lang, "No Clashes", "மோதல் இல்லை")
+                        } else {
+                            t(lang, "${analysis.clashCount} Clash${if (analysis.clashCount == 1) "" else "es"}", "${analysis.clashCount} மோதல்")
+                        },
+                        accent = lagnaCol,
+                        modifier = m
+                    )
+                }
+                val t2: @Composable (Modifier) -> Unit = { m ->
+                    SummaryMetricTile(
+                        title = caps(lang, "Dasha Match", "தசா ஒத்திசைவு"),
+                        value = "${analysis.dashaAlignmentPercent}%",
+                        subtitle = "${analysis.matchStartYear}–${analysis.matchEndYear}",
+                        accent = dashaCol,
+                        modifier = m
+                    )
+                }
+                val t3: @Composable (Modifier) -> Unit = { m ->
+                    SummaryMetricTile(
+                        title = caps(lang, "Dasha Sandhi", "தசா சந்தி"),
+                        value = if (analysis.dashaSandhiOverlaps.isEmpty()) {
+                            t(lang, "Clear", "இல்லை")
+                        } else {
+                            "${analysis.dashaSandhiOverlaps.size}"
+                        },
+                        subtitle = analysis.sandhiStatus.label(lang),
+                        accent = sandhiCol,
+                        modifier = m
+                    )
+                }
+                when {
+                    metricCols >= 3 -> Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        t1(Modifier.weight(1f))
+                        t2(Modifier.weight(1f))
+                        t3(Modifier.weight(1f))
+                    }
+                    metricCols == 2 -> Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            t1(Modifier.weight(1f))
+                            t2(Modifier.weight(1f))
+                        }
+                        t3(Modifier.fillMaxWidth())
+                    }
+                    else -> Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        t1(Modifier.fillMaxWidth())
+                        t2(Modifier.fillMaxWidth())
+                        t3(Modifier.fillMaxWidth())
+                    }
+                }
             }
 
             HorizontalDivider(color = colors.border.copy(alpha = 0.55f), thickness = 0.6.dp)
@@ -1329,47 +1423,49 @@ fun PoruthamSummaryAndSignaturesCard(
                 color = colors.textSecondary
             )
 
-            val isWide = LocalConfiguration.current.screenWidthDp >= 560
-            if (isWide) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    LagnaSignatureMiniCard(
-                        roleLabel = t(lang, "Bride Lagna", "பெண் லக்னம்"),
-                        accent = Color(0xFFEC4899),
-                        sig = analysis.brideSignature,
-                        activeDasha = analysis.brideActiveDasha,
-                        lang = lang,
-                        modifier = Modifier.weight(1f)
-                    )
-                    LagnaSignatureMiniCard(
-                        roleLabel = t(lang, "Groom Lagna", "ஆண் லக்னம்"),
-                        accent = Color(0xFF3B82F6),
-                        sig = analysis.groomSignature,
-                        activeDasha = analysis.groomActiveDasha,
-                        lang = lang,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LagnaSignatureMiniCard(
-                        roleLabel = t(lang, "Bride Lagna", "பெண் லக்னம்"),
-                        accent = Color(0xFFEC4899),
-                        sig = analysis.brideSignature,
-                        activeDasha = analysis.brideActiveDasha,
-                        lang = lang,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    LagnaSignatureMiniCard(
-                        roleLabel = t(lang, "Groom Lagna", "ஆண் லக்னம்"),
-                        accent = Color(0xFF3B82F6),
-                        sig = analysis.groomSignature,
-                        activeDasha = analysis.groomActiveDasha,
-                        lang = lang,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val twoSigCols = computeAdaptiveColumns(maxWidth, minCardWidth = 240.dp, maxCols = 2) >= 2
+                if (twoSigCols) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        LagnaSignatureMiniCard(
+                            roleLabel = t(lang, "Bride Lagna", "பெண் லக்னம்"),
+                            accent = Color(0xFFEC4899),
+                            sig = analysis.brideSignature,
+                            activeDasha = analysis.brideActiveDasha,
+                            lang = lang,
+                            modifier = Modifier.weight(1f)
+                        )
+                        LagnaSignatureMiniCard(
+                            roleLabel = t(lang, "Groom Lagna", "ஆண் லக்னம்"),
+                            accent = Color(0xFF3B82F6),
+                            sig = analysis.groomSignature,
+                            activeDasha = analysis.groomActiveDasha,
+                            lang = lang,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LagnaSignatureMiniCard(
+                            roleLabel = t(lang, "Bride Lagna", "பெண் லக்னம்"),
+                            accent = Color(0xFFEC4899),
+                            sig = analysis.brideSignature,
+                            activeDasha = analysis.brideActiveDasha,
+                            lang = lang,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        LagnaSignatureMiniCard(
+                            roleLabel = t(lang, "Groom Lagna", "ஆண் லக்னம்"),
+                            accent = Color(0xFF3B82F6),
+                            sig = analysis.groomSignature,
+                            activeDasha = analysis.groomActiveDasha,
+                            lang = lang,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
         }
@@ -1395,15 +1491,15 @@ private fun SummaryMetricTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            AutoFitSingleLineText(
+            LiveFitText(
                 text = title,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Normal,
                 color = colors.textSecondary,
                 maxFontSize = 9.5.sp,
                 minFontSize = 7.5.sp,
+                maxLines = 2,
                 textAlign = TextAlign.Center,
-                contentAlignment = Alignment.Center,
                 modifier = Modifier.fillMaxWidth()
             )
             AutoFitSingleLineText(
@@ -1416,15 +1512,15 @@ private fun SummaryMetricTile(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.fillMaxWidth()
             )
-            AutoFitSingleLineText(
+            LiveFitText(
                 text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Normal,
                 color = colors.textSecondary,
                 maxFontSize = 10.sp,
                 minFontSize = 7.5.sp,
+                maxLines = 2,
                 textAlign = TextAlign.Center,
-                contentAlignment = Alignment.Center,
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -1467,13 +1563,14 @@ private fun LagnaSignatureMiniCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
+                LiveFitText(
                     text = "$roleLabel: ${sig.lagnaRasi.name(lang)}",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = accent,
+                    maxFontSize = 14.sp,
+                    minFontSize = 9.sp,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .padding(end = 8.dp)
                         .align(Alignment.CenterVertically)
@@ -1518,13 +1615,14 @@ private fun LagnaSignatureMiniCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(
+                    LiveFitText(
                         text = "${t(lang, "Now", "நடப்பு")}: ${ad.mahaLord.displayName(lang)} / ${ad.bhuktiLord.displayName(lang)}",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.textPrimary,
+                        maxFontSize = 11.sp,
+                        minFontSize = 8.5.sp,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .padding(end = 6.dp)
                             .align(Alignment.CenterVertically)
@@ -1558,13 +1656,14 @@ fun PoruthamClashHeaderCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            AutoFitSingleLineText(
+            LiveFitText(
                 text = caps(lang, "Lagna Character & Aspect Clashes", "லக்ன இயல்பு & பார்வை மோதல்கள்"),
                 style = MaterialTheme.typography.titleMedium.copy(letterSpacing = capsSpacing),
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary,
                 maxFontSize = 16.sp,
                 minFontSize = 10.sp,
+                maxLines = 2,
                 modifier = Modifier.fillMaxWidth()
             )
             Text(
@@ -1824,8 +1923,8 @@ fun PoruthamTimelineAndSandhiCard(
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.Normal,
                                             color = colors.textSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            maxLines = 2,
+                                            softWrap = true
                                         )
                                     }
                                     Row(
@@ -1843,8 +1942,8 @@ fun PoruthamTimelineAndSandhiCard(
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.Normal,
                                             color = colors.textSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                            maxLines = 2,
+                                            softWrap = true
                                         )
                                     }
                                 }
@@ -1969,7 +2068,7 @@ private fun ParallelTrackBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(26.dp)
+            .heightIn(min = 26.dp)
             .clip(RoundedCornerShape(7.dp)),
         horizontalArrangement = Arrangement.spacedBy(1.dp)
     ) {
@@ -1980,8 +2079,8 @@ private fun ParallelTrackBar(
             Box(
                 modifier = Modifier
                     .weight(seg.widthFraction.coerceAtLeast(0.02f))
-                    .fillMaxHeight()
-                    .background(bg.copy(alpha = if (colors.isDark) 0.78f else 0.85f)),
+                    .background(bg.copy(alpha = if (colors.isDark) 0.78f else 0.85f))
+                    .padding(vertical = 6.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (seg.widthFraction >= 0.075f) {

@@ -112,7 +112,7 @@ fun CitySearchBottomSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val capsSpacing = if (lang == AppLanguage.EN) 0.6.sp else 0.sp
 
-    val maxCityListHeight = (LocalConfiguration.current.screenHeightDp * 0.50f).dp.coerceIn(180.dp, 420.dp)
+    val maxCityListHeight = (LocalConfiguration.current.screenHeightDp * 0.48f).dp.coerceIn(180.dp, 460.dp)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -593,8 +593,8 @@ fun SavedProfilesBottomSheet(
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
                 } else {
-                    val maxListHeight = (LocalConfiguration.current.screenHeightDp * if (isPickerOnly) 0.55f else 0.42f)
-                        .dp.coerceIn(180.dp, 420.dp)
+                    val maxListHeight = (LocalConfiguration.current.screenHeightDp * if (isPickerOnly) 0.48f else 0.42f)
+                        .dp.coerceIn(180.dp, 460.dp)
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()

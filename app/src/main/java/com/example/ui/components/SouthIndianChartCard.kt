@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -234,7 +235,7 @@ fun SouthIndianChartCard(
                         shape = RoundedCornerShape(10.dp),
                         color = colors.elevated,
                         modifier = Modifier
-                            .height(36.dp)
+                            .heightIn(min = 36.dp)
                             .testTag("varga_dropdown")
                             .clip(RoundedCornerShape(10.dp))
                             .clickable { showVargaMenu = true }
@@ -319,7 +320,7 @@ fun SouthIndianChartCard(
             // Strict 1:1 Square South Indian 4x4 Fixed Clockwise Rasi Grid (edge-to-edge 6.dp framing & GPU-cached)
             val adaptiveMaxChartSide = minOf(
                 560.dp,
-                (LocalConfiguration.current.screenHeightDp.dp - 132.dp).coerceAtLeast(260.dp)
+                (LocalConfiguration.current.screenHeightDp.dp - 132.dp).coerceAtLeast(240.dp)
             )
             Box(
                 modifier = Modifier
@@ -417,14 +418,15 @@ fun SouthIndianChartCard(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text(
+                                LiveFitText(
                                     text = state.selectedVarga.title(lang),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = colors.accentGold,
                                     textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    maxFontSize = 14.sp,
+                                    minFontSize = 8.5.sp,
+                                    lang = lang,
                                     modifier = Modifier.alpha(if (hasTopFloatingPill) 0f else 1f)
                                 )
                                 Text(
@@ -492,16 +494,17 @@ fun SouthIndianChartCard(
                                                     .clip(CircleShape)
                                                     .background(Color(g.badgeColorHex))
                                             )
-                                            Text(
+                                            LiveFitText(
                                                 text = "${g.displayName(lang)} ${t(lang, "Drishti", "பார்வை")}",
                                                 style = MaterialTheme.typography.labelSmall.copy(
                                                     fontSize = if (lang == AppLanguage.TA) 10.sp else 10.5.sp
                                                 ),
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = pillPal.content,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis,
+                                                maxFontSize = if (lang == AppLanguage.TA) 10.sp else 10.5.sp,
+                                                minFontSize = 7.sp,
+                                                maxLines = 2,
+                                                lang = lang,
                                                 modifier = Modifier.weight(1f, fill = false)
                                             )
                                             Icon(
@@ -541,7 +544,7 @@ fun SouthIndianChartCard(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                                         ) {
-                                            Text(
+                                            LiveFitText(
                                                 text = spot.relationLabel(lang),
                                                 style = MaterialTheme.typography.labelSmall.copy(
                                                     fontSize = if (lang == AppLanguage.TA) 9.sp else 9.5.sp,
@@ -549,8 +552,9 @@ fun SouthIndianChartCard(
                                                 ),
                                                 fontWeight = FontWeight.Bold,
                                                 color = relCol,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
+                                                maxFontSize = if (lang == AppLanguage.TA) 9.sp else 9.5.sp,
+                                                minFontSize = 7.sp,
+                                                lang = lang,
                                                 modifier = Modifier.weight(1f, fill = false)
                                             )
                                             Icon(
@@ -693,8 +697,15 @@ private fun RasiCell(
                 }
             }
     ) {
-        val isCompactCell = maxWidth < 72.dp
-        val cellPad = if (isCompactCell) 4.dp else 6.dp
+        val cellWidthDp = maxWidth
+        val isUltraCompactCell = cellWidthDp < 60.dp
+        val isCompactCell = cellWidthDp < 72.dp
+        val cellPad = when {
+            isUltraCompactCell -> 3.dp
+            isCompactCell -> 4.dp
+            else -> 6.dp
+        }
+        val cornerScale = (maxWidth.value / 82f).coerceIn(0.78f, 1.15f)
         Box(modifier = Modifier.fillMaxSize().padding(cellPad)) {
         // House number (1–12) anchored at bottom-left, followed by MD/BD ownership dots when D1 Spotlight is active
         val houseNumber = ((rasiIndex - lagnaRasiIndex + 12) % 12) + 1
@@ -707,8 +718,8 @@ private fun RasiCell(
             Text(
                 text = houseNumber.toString(),
                 style = MaterialTheme.typography.titleSmall.copy(
-                    fontSize = 8.sp,
-                    lineHeight = 9.sp,
+                    fontSize = (8f * cornerScale).coerceIn(6.5f, 9.5f).sp,
+                    lineHeight = (9f * cornerScale).coerceIn(8f, 11f).sp,
                     fontWeight = FontWeight.Bold,
                     fontFeatureSettings = "tnum"
                 ),
@@ -738,10 +749,10 @@ private fun RasiCell(
             text = capsIfEn(lang, AstroConstants.RASIS[rasiIndex].shortName(lang)),
             style = MaterialTheme.typography.titleSmall.copy(
                 fontFamily = if (lang == AppLanguage.TA) NotoSansTamilFontFamily else MaterialTheme.typography.titleSmall.fontFamily,
-                fontSize = if (lang == AppLanguage.TA) 7.5.sp else 8.sp,
-                lineHeight = if (lang == AppLanguage.TA) 11.5.sp else 9.5.sp,
+                fontSize = ((if (lang == AppLanguage.TA) 7.5f else 8f) * cornerScale).coerceIn(6.5f, 9.5f).sp,
+                lineHeight = ((if (lang == AppLanguage.TA) 11.5f else 9.5f) * cornerScale).coerceIn(8.5f, 13.5f).sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = if (lang == AppLanguage.EN) 0.55.sp else 0.sp
+                letterSpacing = if (lang == AppLanguage.EN) 0.45.sp else 0.sp
             ),
             color = colors.textSecondary.copy(alpha = 0.85f),
             maxLines = 1,
@@ -756,7 +767,12 @@ private fun RasiCell(
             count <= 4 -> 9.sp
             else -> 8.sp
         }
-        val fontSize = if (isCompactCell) (baseFontSize.value - 1f).coerceAtLeast(7f).sp else baseFontSize
+        val fontSize = when {
+            isUltraCompactCell -> (baseFontSize.value * 0.76f).coerceAtLeast(6.5f).sp
+            isCompactCell -> (baseFontSize.value - 1f).coerceAtLeast(7f).sp
+            cellWidthDp > 96.dp -> (baseFontSize.value * 1.12f).coerceAtMost(14f).sp
+            else -> baseFontSize
+        }
         val baseHPad = when {
             count <= 1 -> 7.dp
             count == 2 -> 5.dp
@@ -767,8 +783,16 @@ private fun RasiCell(
             count == 2 -> 2.5.dp
             else -> 1.5.dp
         }
-        val hPad = if (isCompactCell) (baseHPad - 1.dp).coerceAtLeast(2.dp) else baseHPad
-        val vPad = if (isCompactCell) (baseVPad - 1.dp).coerceAtLeast(1.dp) else baseVPad
+        val hPad = when {
+            isUltraCompactCell -> (baseHPad - 2.dp).coerceAtLeast(1.5.dp)
+            isCompactCell -> (baseHPad - 1.dp).coerceAtLeast(2.dp)
+            else -> baseHPad
+        }
+        val vPad = when {
+            isUltraCompactCell -> (baseVPad - 1.5.dp).coerceAtLeast(0.5.dp)
+            isCompactCell -> (baseVPad - 1.dp).coerceAtLeast(1.dp)
+            else -> baseVPad
+        }
 
         Column(
             modifier = Modifier

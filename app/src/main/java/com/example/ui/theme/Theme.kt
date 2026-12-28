@@ -79,6 +79,8 @@ val LocalJyotishColors = staticCompositionLocalOf {
     )
 }
 
+val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.EN }
+
 @Composable
 fun ThirukanidhaTheme(
     themePreference: ThemePreference,
@@ -180,12 +182,13 @@ fun ThirukanidhaTheme(
     val clampedDensity = remember(currentDensity) {
         Density(
             density = currentDensity.density,
-            fontScale = currentDensity.fontScale.coerceIn(0.85f, 1.15f)
+            fontScale = currentDensity.fontScale.coerceIn(0.85f, 1.25f)
         )
     }
 
     CompositionLocalProvider(
         LocalJyotishColors provides extended,
+        LocalAppLanguage provides language,
         LocalDensity provides clampedDensity
     ) {
         MaterialTheme(
